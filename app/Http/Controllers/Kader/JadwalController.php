@@ -60,10 +60,29 @@ class JadwalController extends Controller
             'lokasi' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
         ], [
+            'jenis_kegiatan.required' => 'Nama atau jenis kegiatan wajib diisi.',
+            'jenis_kegiatan.string' => 'Nama atau jenis kegiatan harus berupa teks.',
+            'jenis_kegiatan.max' => 'Nama atau jenis kegiatan maksimal 100 karakter.',
             'jenis_kegiatan.regex' => 'Nama atau jenis kegiatan tidak boleh mengandung simbol.',
-            'tanggal.after_or_equal' => 'Tanggal tidak boleh hari yang sudah lewat.',
-            'tanggal.before_or_equal' => 'Tanggal hanya bisa untuk 7 hari ke depan.',
+            'tanggal.required' => 'Tanggal pelaksanaan kegiatan wajib diisi.',
+            'tanggal.date' => 'Format tanggal pelaksanaan tidak valid.',
+            'tanggal.after' => 'Tanggal pelaksanaan tidak boleh hari ini atau hari yang sudah lewat (minimal H-1 sebelum acara).',
+            'lokasi.string' => 'Lokasi harus berupa teks.',
+            'lokasi.max' => 'Lokasi posyandu maksimal 255 karakter.',
+            'keterangan.string' => 'Keterangan harus berupa teks.',
         ]);
+
+        $sudahAda = Jadwal::where('jenis_kegiatan', $request->jenis_kegiatan)
+            ->whereDate('tanggal', $request->tanggal)
+            ->exists();
+
+        if ($sudahAda) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'jenis_kegiatan' => 'Jadwal kegiatan dengan nama dan tanggal tersebut sudah terdaftar.',
+                ]);
+        }
 
         Jadwal::create([
             'users_id' => Auth::id(),
