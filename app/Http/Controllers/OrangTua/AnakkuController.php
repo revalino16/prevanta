@@ -383,6 +383,12 @@ class AnakkuController extends Controller
                     ->diffInMonths(now())
                 : '-',
 
+            'tanggal_lahir' => $tglLahir ? Carbon::parse($tglLahir) : null,
+
+            'foto_profil' => $balita->foto_profil ?? null,
+
+            'inisial' => $balita->inisial ?? 'A',
+
             // Foto profil berdasarkan jenis kelamin
             'foto' => asset(
                 $isLaki

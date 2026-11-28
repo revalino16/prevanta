@@ -49,17 +49,54 @@
     </div>
 
     {{-- ---------- Anak terpilih ---------- --}}
+    @php
+        $jk = $anak->is_laki ? 'L' : 'P';
+        $inisial = $anak->inisial ?? (!empty($anak->nama) ? strtoupper(mb_substr($anak->nama, 0, 1)) : 'A');
+
+        // Format usia (Tahun & Bulan) persis seperti di anakku.blade.php
+        $tglLahir = !empty($anak->tanggal_lahir) ? \Carbon\Carbon::parse($anak->tanggal_lahir) : null;
+        $now = \Carbon\Carbon::now('Asia/Jakarta');
+        $usiaTeks = '';
+        if ($tglLahir) {
+            $diff = $tglLahir->diff($now);
+            $tahun = $diff->y;
+            $bulan = $diff->m;
+            if ($tahun > 0) {
+                $usiaTeks .= $tahun . ' Tahun ';
+            }
+            $usiaTeks .= $bulan . ' Bulan';
+        } elseif (!empty($anak->usia_bulan) && $anak->usia_bulan !== '-') {
+            $usiaTeks = $anak->usia_bulan . ' Bulan';
+        } else {
+            $usiaTeks = '-';
+        }
+    @endphp
     <section class="rw-child">
         <div class="rw-child-row">
             <div class="rw-child-photo">
-                <img src="{{ $anak->foto }}" alt="Foto {{ $anak->nama }}">
-                <span>{{ $anak->is_laki ? '♂L' : '♀P' }}</span>
+                @if(!empty($anak->foto_profil))
+                    <img src="{{ asset($anak->foto_profil) }}" alt="Foto {{ $anak->nama }}" class="rw-avatar-img">
+                @else
+                    <div class="rw-avatar-initial">
+                        {{ $inisial }}
+                    </div>
+                @endif
+                <span class="rw-gender-badge rw-gender-{{ $jk }}">{{ $jk }}</span>
             </div>
             <div class="rw-child-info">
                 <small>Anak yang Dipilih:</small>
-                <small class="rw-meta">{{ $anak->usia_bulan }} Bulan • {{ $anak->jk_label }}</small>
-                <h2>{{ $anak->nama }}</h2>
-                <div class="rw-nik">NIK: <code>{{ $anak->nik }}</code> &nbsp;•&nbsp; {{ $anak->posyandu_nama ?? '-' }}</div>
+                <div class="rw-child-name-row">
+                    <h2>{{ $anak->nama }}</h2>
+                    <span class="rw-age-pill">
+                        <i class="fa-solid fa-cake-candles"></i>
+                        {{ $usiaTeks }}
+                    </span>
+                    @if($tglLahir)
+                        <span class="rw-meta-dot">&bull;</span>
+                        <span class="rw-meta-birth">Lahir: {{ $tglLahir->translatedFormat('d M Y') }}</span>
+                    @endif
+                </div>
+                <div class="rw-nik">NIK: <code>{{ $anak->nik }}</code> &nbsp;•&nbsp; {{ $anak->posyandu_nama ?? '-' }} &nbsp;•&nbsp; {{ $anak->jk_label }}</div>
             </div>
 
             @if($daftarAnak->count() > 1)
