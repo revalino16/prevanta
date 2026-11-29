@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Balita;
 use App\Models\OrangTua;
-use App\Models\Pengukuran;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class BalitaController extends Controller
@@ -19,27 +19,27 @@ class BalitaController extends Controller
 
         // Hanya terima nilai status yang valid — abaikan nilai lain agar "Semua" benar-benar semua
         $rawStatus = $request->input('status', '');
-        $status    = in_array($rawStatus, ['success', 'warning', 'danger'], true)
+        $status = in_array($rawStatus, ['success', 'warning', 'danger'], true)
             ? $rawStatus
             : '';
 
         // ── Summary counts menggunakan indexed JOIN subquery (hanya latest terverifikasi per balita) ──
         $totalBalita = Balita::count();
 
-        $counts = \Illuminate\Support\Facades\DB::table('pengukuran as p')
+        $counts = DB::table('pengukuran as p')
             ->joinSub(function ($query) {
                 $query->from('pengukuran as p2')
                     ->join('verifikasi as v2', 'v2.pengukuran_id', '=', 'p2.id')
                     ->where('v2.status', 'terverifikasi')
-                    ->select('p2.balita_id', \Illuminate\Support\Facades\DB::raw('MAX(p2.id) as max_id'))
+                    ->select('p2.balita_id', DB::raw('MAX(p2.id) as max_id'))
                     ->groupBy('p2.balita_id');
             }, 'latest', 'latest.max_id', '=', 'p.id')
-            ->select('p.status_pertumbuhan', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->select('p.status_pertumbuhan', DB::raw('count(*) as total'))
             ->groupBy('p.status_pertumbuhan')
             ->pluck('total', 'p.status_pertumbuhan');
 
-        $countNormal       = (int) ($counts['normal'] ?? 0);
-        $countPendek       = (int) ($counts['pendek'] ?? 0);
+        $countNormal = (int) ($counts['normal'] ?? 0);
+        $countPendek = (int) ($counts['pendek'] ?? 0);
         $countSangatPendek = (int) ($counts['sangat pendek'] ?? 0);
 
         // ── Filtered & paginated query ──
@@ -55,7 +55,7 @@ class BalitaController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('nik', 'like', "%{$search}%");
+                    ->orWhere('nik', 'like', "%{$search}%");
             });
         }
 
@@ -66,10 +66,10 @@ class BalitaController extends Controller
         if ($status !== '') {
             // Pemetaan status_key ke teks database
             $dbStatus = match ($status) {
-                'danger'  => 'sangat pendek',
+                'danger' => 'sangat pendek',
                 'warning' => 'pendek',
                 'success' => 'normal',
-                default   => '',
+                default => '',
             };
 
             if ($dbStatus !== '') {
@@ -80,7 +80,7 @@ class BalitaController extends Controller
                             $sub->from('pengukuran as p2')
                                 ->join('verifikasi as v2', 'v2.pengukuran_id', '=', 'p2.id')
                                 ->where('v2.status', 'terverifikasi')
-                                ->select('p2.balita_id', \Illuminate\Support\Facades\DB::raw('MAX(p2.id) as max_id'))
+                                ->select('p2.balita_id', DB::raw('MAX(p2.id) as max_id'))
                                 ->groupBy('p2.balita_id');
                         }, 'latest', 'latest.max_id', '=', 'p.id')
                         ->where('p.status_pertumbuhan', $dbStatus)
@@ -99,6 +99,7 @@ class BalitaController extends Controller
             if (! $pengukuran) {
                 $item->status_key = null;
                 $item->highlight_label = 'Belum Ada Data Terverifikasi';
+
                 continue;
             }
 
@@ -106,9 +107,9 @@ class BalitaController extends Controller
 
             [$item->status_key, $item->highlight_label] = match ($statusPertumbuhan) {
                 'sangat pendek' => ['danger', 'Perlu Rujukan'],
-                'pendek'        => ['warning', 'Perlu Pemantauan'],
-                'normal'        => ['success', 'Sesuai KMS'],
-                default         => [null, 'Pemantauan Rutin'],
+                'pendek' => ['warning', 'Perlu Pemantauan'],
+                'normal' => ['success', 'Sesuai KMS'],
+                default => [null, 'Pemantauan Rutin'],
             };
         }
 
@@ -164,13 +165,13 @@ class BalitaController extends Controller
 
         if ($request->hasFile('foto_profil')) {
             $file = $request->file('foto_profil');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
             $destination = public_path('uploads/balita');
-            if (!file_exists($destination)) {
+            if (! file_exists($destination)) {
                 mkdir($destination, 0755, true);
             }
             $file->move($destination, $filename);
-            $validated['foto_profil'] = 'uploads/balita/' . $filename;
+            $validated['foto_profil'] = 'uploads/balita/'.$filename;
         }
 
         Balita::create($validated);
@@ -214,13 +215,13 @@ class BalitaController extends Controller
                 @unlink(public_path($balita->foto_profil));
             }
             $file = $request->file('foto_profil');
-            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
             $destination = public_path('uploads/balita');
-            if (!file_exists($destination)) {
+            if (! file_exists($destination)) {
                 mkdir($destination, 0755, true);
             }
             $file->move($destination, $filename);
-            $validated['foto_profil'] = 'uploads/balita/' . $filename;
+            $validated['foto_profil'] = 'uploads/balita/'.$filename;
         }
 
         $balita->update($validated);

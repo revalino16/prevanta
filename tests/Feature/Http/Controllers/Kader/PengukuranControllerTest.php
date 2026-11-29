@@ -9,7 +9,6 @@ use App\Models\OrangTua;
 use App\Models\Pengukuran;
 use App\Models\Users;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -58,7 +57,6 @@ class PengukuranControllerTest extends TestCase
                 'tinggi_badan' => '85.73',
                 'lingkar_lengan_atas' => '14.80',
                 'lingkar_kepala' => '47.20',
-                'foto_pertumbuhan' => UploadedFile::fake()->image('pengukuran.png', 640, 480),
                 'jenis_imunisasi_id' => $immunizationType->getKey(),
                 'jenis_vitamin_id' => $vitaminType->getKey(),
                 'z_score' => 99,
@@ -89,10 +87,6 @@ class PengukuranControllerTest extends TestCase
 
         $this->assertSame('2026-01-02', $balita->imunisasi()->first()->tanggal_pemberian->toDateString());
         $this->assertSame('2026-01-02', $balita->vitamin()->first()->tanggal_pemberian->toDateString());
-
-        $photoPath = Pengukuran::query()->value('foto_pertumbuhan');
-        $this->assertIsString($photoPath);
-        Storage::disk('public')->assertExists($photoPath);
     }
 
     public function test_invalid_payload_returns_clear_indonesian_validation_messages(): void
@@ -110,7 +104,6 @@ class PengukuranControllerTest extends TestCase
                 'tinggi_badan' => '999',
                 'lingkar_lengan_atas' => '4',
                 'lingkar_kepala' => '100',
-                'foto_pertumbuhan' => UploadedFile::fake()->create('catatan.txt', 10, 'text/plain'),
             ]);
 
         $response
@@ -121,15 +114,10 @@ class PengukuranControllerTest extends TestCase
                 'tinggi_badan',
                 'lingkar_lengan_atas',
                 'lingkar_kepala',
-                'foto_pertumbuhan',
             ]);
         $this->assertSame(
             'Tanggal pengukuran tidak boleh melewati hari ini atau batas usia balita 5 tahun.',
             session('errors')->get('tanggal_pengukuran')[0],
-        );
-        $this->assertSame(
-            'Berkas dokumentasi harus berupa gambar JPG, JPEG, PNG, atau WEBP.',
-            session('errors')->get('foto_pertumbuhan')[0],
         );
         $this->assertDatabaseCount('pengukuran', 0);
     }

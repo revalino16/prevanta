@@ -9,7 +9,6 @@ use App\Models\Verifikasi;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class BidanController extends Controller
 {
@@ -81,7 +80,7 @@ class BidanController extends Controller
         $verifikasi = Verifikasi::updateOrCreate(
             ['pengukuran_id' => $pengukuran->id],
             [
-                'bidan_id' => Auth::id() ?? 8,
+                'bidan_id' => (int) $request->user()->id,
                 'tanggal_verifikasi' => now('Asia/Jakarta'),
                 'status' => 'terverifikasi',
                 'tindak_lanjut' => $validated['tindak_lanjut'],

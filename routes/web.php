@@ -25,12 +25,14 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:10,1')
     ->name('login.post');
 
 Route::get('/registrasi', [AuthController::class, 'showRegister'])
     ->name('registrasi');
 
 Route::post('/registrasi', [AuthController::class, 'register'])
+    ->middleware('throttle:10,1')
     ->name('registrasi.post');
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -88,9 +90,6 @@ Route::middleware(['auth', 'role:orang_tua'])
 
         Route::get('/balita/{balita}/kms', BalitaKmsController::class)
             ->name('balita.kms');
-
-        Route::get('/balita/{balita}/tindak-lanjut', [OrangTua\AnakkuController::class, 'tindakLanjut'])
-            ->name('balita.tindak-lanjut');
 
         Route::get('/profil', [ProfilController::class, 'edit'])
             ->name('profil.edit');

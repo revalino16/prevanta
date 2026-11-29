@@ -39,11 +39,13 @@ class Balita extends Model
             if (str_starts_with($this->foto_profil, 'http://') || str_starts_with($this->foto_profil, 'https://')) {
                 return $this->foto_profil;
             }
+
             return asset($this->foto_profil);
         }
 
         // Default avatar inisial Prevanta
         $initials = urlencode($this->inisial);
+
         return "https://ui-avatars.com/api/?name={$initials}&background=B02A5A&color=fff&size=128&bold=true";
     }
 
@@ -52,13 +54,14 @@ class Balita extends Model
         $words = explode(' ', trim($this->nama ?? ''));
         $inisial = '';
         foreach ($words as $w) {
-            if (!empty($w)) {
+            if (! empty($w)) {
                 $inisial .= mb_substr($w, 0, 1);
             }
             if (mb_strlen($inisial) >= 2) {
                 break;
             }
         }
+
         return strtoupper($inisial ?: 'B');
     }
 

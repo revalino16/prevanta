@@ -176,8 +176,8 @@ class BalitaKmsControllerTest extends TestCase
         $response
             ->assertSee('data-chart-target="bb-u"', false)
             ->assertSee('data-chart-target="bb-tb"', false)
-            ->assertSeeText('Tren berat badan aktual menurut usia')
-            ->assertSeeText('Perbandingan berat badan aktual terhadap tinggi badan')
+            ->assertSeeText('Grafik berat badan menurut umur dengan kurva baku WHO sesuai jenis kelamin.')
+            ->assertSeeText('Grafik berat badan menurut panjang atau tinggi badan dengan kurva baku WHO sesuai jenis kelamin.')
             ->assertSeeText('Riwayat Imunisasi & Suplementasi Vitamin')
             ->assertSeeText('2 Riwayat Tercatat')
             ->assertSeeText('Tanggal Pemberian')
@@ -201,9 +201,9 @@ class BalitaKmsControllerTest extends TestCase
             'balita_id' => $balita->id,
             'kader_id' => $kader->id,
             'tanggal_pengukuran' => '2025-09-20',
-            'berat_badan' => 8.45,
-            'tinggi_badan' => 77.80,
-            'z_score' => 6.00, // extreme high value (> +3 SD)
+            'berat_badan' => 30.0, // extreme high: clamped to chart top (cy=28, batas atas bb-u = 28 kg)
+            'tinggi_badan' => 110.0, // extreme high: clamped to chart top (cy=28, batas atas tb-u = 100 cm)
+            'z_score' => 6.00,
             'status_pertumbuhan' => 'normal',
         ]);
         Verifikasi::create([
@@ -217,9 +217,9 @@ class BalitaKmsControllerTest extends TestCase
             'balita_id' => $balita->id,
             'kader_id' => $kader->id,
             'tanggal_pengukuran' => '2025-10-20',
-            'berat_badan' => 8.45,
-            'tinggi_badan' => 77.80,
-            'z_score' => -7.00, // extreme low value (< -4 SD)
+            'berat_badan' => 1.0, // extreme low: clamped to chart bottom (cy=318, batas bawah bb-u = 2 kg)
+            'tinggi_badan' => 39.0, // extreme low: clamped to chart bottom (cy=318, batas bawah tb-u = 40 cm)
+            'z_score' => -7.00,
             'status_pertumbuhan' => 'sangat pendek',
         ]);
         Verifikasi::create([

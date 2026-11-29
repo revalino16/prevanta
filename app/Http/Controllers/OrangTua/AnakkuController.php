@@ -525,19 +525,6 @@ class AnakkuController extends Controller
         );
     }
 
-    /**
-     * ==============================================================
-     * TINDAK LANJUT
-     * ==============================================================
-     */
-    public function tindakLanjut($anak)
-    {
-        return view(
-            'orangtua.tindak-lanjut',
-            compact('anak')
-        );
-    }
-
     // ======================================================================
     // PEMETAAN DATA PENGUKURAN
     // ======================================================================

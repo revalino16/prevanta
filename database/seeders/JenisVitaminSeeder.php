@@ -35,4 +35,3 @@ class JenisVitaminSeeder extends Seeder
         }
     }
 }
-

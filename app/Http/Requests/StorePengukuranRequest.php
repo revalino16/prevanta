@@ -8,8 +8,6 @@ use App\Support\AnthropometricMeasurementLimits;
 use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\File;
 
 class StorePengukuranRequest extends FormRequest
 {

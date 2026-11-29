@@ -28,43 +28,8 @@
         integrity="sha512-1cK78a1o+ht2JcaW6g8OXYwqpev9+6GqOkz9kcIE9mN4MvyWD2ULqcGxFybCDhok9fRb5MWxDhxArMD3gEKh3g=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-                    },
-                    colors: {
-                        prevanta: {
-                            50: '#FDF2F5',
-                            100: '#FCEEF2',
-                            200: '#F7D6DF',
-                            300: '#EEADC0',
-                            400: '#E07C9A',
-                            500: '#CC5075',
-                            600: '#A93657',
-                            700: '#8A2743',
-                            800: '#7C2740', /* Primary Prevanta */
-                            900: '#5E1C31', /* Primary Dark Prevanta */
-                            950: '#3D0D1C',
-                        },
-                        sage: {
-                            50: '#F3F7F4',
-                            100: '#E4EDE7',
-                            200: '#C9DCD0',
-                            600: '#3D6B4E',
-                            700: '#2E533B',
-                            800: '#233E2C',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Vite Assets -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         body {

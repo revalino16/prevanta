@@ -14,4 +14,3 @@ class VitaminSeeder extends Seeder
         $this->call(JenisVitaminSeeder::class);
     }
 }
-

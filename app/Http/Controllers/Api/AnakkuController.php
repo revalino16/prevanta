@@ -45,19 +45,6 @@ class AnakkuController extends Controller
                 ->get()
             : collect();
 
-        // Fallback jika belum terkait tapi ada balita di database
-        if ($balitaList->isEmpty() && (! $orangTua || $balitaList->count() === 0)) {
-            $firstOt = OrangTua::with(['balita.pengukuran' => function ($query) {
-                $query->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
-                    ->with('verifikasi')->orderByDesc('tanggal_pengukuran')->orderByDesc('id');
-            }])->first();
-
-            if ($firstOt && $firstOt->balita->isNotEmpty()) {
-                $balitaList = $firstOt->balita;
-                $orangTua = $firstOt;
-            }
-        }
-
         $anakData = $balitaList->map(function ($anak) use ($orangTua, $user, $now) {
             $pengukuranTerakhir = $anak->pengukuran->first();
 
@@ -89,8 +76,8 @@ class AnakkuController extends Controller
             $verifikasi = $pengukuranTerakhir?->verifikasi;
 
             $namaOrtu = $orangTua && $orangTua->user
-                ? 'Orang Tua: ' . ($orangTua->user->nama ?? '-')
-                : ($user ? 'Orang Tua: ' . ($user->nama ?? '-') : 'Orang Tua: -');
+                ? 'Orang Tua: '.($orangTua->user->nama ?? '-')
+                : ($user ? 'Orang Tua: '.($user->nama ?? '-') : 'Orang Tua: -');
 
             return [
                 'id' => $anak->id,
@@ -157,9 +144,9 @@ class AnakkuController extends Controller
 
         $notifCount = Jadwal::where('tanggal', '>=', $now->toDateString())->count();
         $namaPosyandu = 'Posyandu Terpadu Prevanta';
-        $sapaan = ($user?->nama ?? $orangTua?->user?->nama ?? 'Bunda & Ayah') . '!';
+        $sapaan = ($user?->nama ?? $orangTua?->user?->nama ?? 'Bunda & Ayah').'!';
         $tglHariIni = $now->locale('id')->translatedFormat('l, d F Y');
-        $periodeSiklus = 'Siklus ' . $now->locale('id')->translatedFormat('M Y');
+        $periodeSiklus = 'Siklus '.$now->locale('id')->translatedFormat('M Y');
 
         // Edukasi terbaru dengan rentang waktu 2 minggu (14 hari) setelah diupload kader
         $batasPeriode = Carbon::now()->subDays(14);
@@ -182,7 +169,7 @@ class AnakkuController extends Controller
             $imgUrl = $item->gambar;
             if (empty($imgUrl)) {
                 $imgUrl = 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=800&q=80';
-            } elseif (!str_starts_with($imgUrl, 'http')) {
+            } elseif (! str_starts_with($imgUrl, 'http')) {
                 $imgUrl = url($imgUrl);
             }
 
@@ -238,22 +225,13 @@ class AnakkuController extends Controller
             ? $orangTua->balita()->get()
             : collect();
 
-        // Fallback jika belum terkait
-        if ($balitaList->isEmpty()) {
-            $firstOt = OrangTua::with('balita')->first();
-            if ($firstOt && $firstOt->balita->isNotEmpty()) {
-                $balitaList  = $firstOt->balita;
-                $orangTua    = $firstOt;
-            }
-        }
-
         if ($balitaList->isEmpty()) {
             return response()->json(['success' => false, 'message' => 'Belum ada data balita.'], 404);
         }
 
         // Tentukan balita yang diminta
         $balitaId = $request->query('balita_id') ?? $request->query('anak_id');
-        $balita   = $balitaId
+        $balita = $balitaId
             ? $balitaList->firstWhere('id', (int) $balitaId) ?? $balitaList->first()
             : $balitaList->first();
 
@@ -265,8 +243,8 @@ class AnakkuController extends Controller
             ->orderBy('id')
             ->get();
 
-        $birthDate   = $balita->tanggal_lahir ? Carbon::parse($balita->tanggal_lahir) : null;
-        $usiaBulan   = $birthDate ? (int) $birthDate->diffInMonths($now) : 0;
+        $birthDate = $balita->tanggal_lahir ? Carbon::parse($balita->tanggal_lahir) : null;
+        $usiaBulan = $birthDate ? (int) $birthDate->diffInMonths($now) : 0;
         $tglLahirLabel = $birthDate ? $birthDate->locale('id')->translatedFormat('d M Y') : '-';
 
         // Usia dalam format "X thn Y bln" jika >= 12 bulan
@@ -278,16 +256,16 @@ class AnakkuController extends Controller
             $usiaSekarangLabel = "{$usiaBulan} bulan";
         }
 
-        $jk          = strtoupper($balita->jenis_kelamin ?? 'L');
-        $namaOrtu    = $orangTua?->user?->nama ?? $user?->nama ?? '-';
-        $kodeBalita  = 'BLT-' . str_pad($balita->id, 3, '0', STR_PAD_LEFT);
+        $jk = strtoupper($balita->jenis_kelamin ?? 'L');
+        $namaOrtu = $orangTua?->user?->nama ?? $user?->nama ?? '-';
+        $kodeBalita = 'BLT-'.str_pad($balita->id, 3, '0', STR_PAD_LEFT);
 
         // Pengukuran terakhir (paling baru)
         $pengukuranTerakhir = $allPengukuran->last();
         $pengukuranTerakhirData = null;
 
         if ($pengukuranTerakhir) {
-            $tglUkur    = $pengukuranTerakhir->tanggal_pengukuran
+            $tglUkur = $pengukuranTerakhir->tanggal_pengukuran
                 ? Carbon::parse($pengukuranTerakhir->tanggal_pengukuran)->locale('id')->translatedFormat('d M Y')
                 : '-';
             $usiaBulanUkur = ($birthDate && $pengukuranTerakhir->tanggal_pengukuran)
@@ -295,24 +273,24 @@ class AnakkuController extends Controller
                 : $usiaBulan;
 
             $usiaUkurLabel = $usiaBulanUkur >= 12
-                ? intdiv($usiaBulanUkur, 12) . ' thn ' . ($usiaBulanUkur % 12) . ' bln'
+                ? intdiv($usiaBulanUkur, 12).' thn '.($usiaBulanUkur % 12).' bln'
                 : "{$usiaBulanUkur} Bulan";
 
-            $verif      = $pengukuranTerakhir->verifikasi;
+            $verif = $pengukuranTerakhir->verifikasi;
             $isVerified = $verif && strtolower($verif->status ?? '') === 'terverifikasi';
             $verifLabel = $isVerified
-                ? 'Terverifikasi oleh ' . ($verif->bidan?->nama ?? 'Bidan Desa')
+                ? 'Terverifikasi oleh '.($verif->bidan?->nama ?? 'Bidan Desa')
                 : 'Menunggu verifikasi bidan';
 
-            $konselor   = $isVerified
-                ? ($verif->bidan?->nama ? 'Bdn. ' . $verif->bidan->nama : 'Bidan Desa')
+            $konselor = $isVerified
+                ? ($verif->bidan?->nama ? 'Bdn. '.$verif->bidan->nama : 'Bidan Desa')
                 : 'Bidan Desa';
             $pendamping = $pengukuranTerakhir->kader?->nama
-                ? 'Kader ' . $pengukuranTerakhir->kader->nama
+                ? 'Kader '.$pengukuranTerakhir->kader->nama
                 : 'Kader Posyandu';
 
-            $status     = ucfirst($pengukuranTerakhir->status_pertumbuhan ?? 'Normal');
-            $statusL    = strtolower($status);
+            $status = ucfirst($pengukuranTerakhir->status_pertumbuhan ?? 'Normal');
+            $statusL = strtolower($status);
             if (str_contains($statusL, 'sangat pendek') || str_contains($statusL, 'sangat kurus') || str_contains($statusL, 'buruk')) {
                 $tone = 'danger';
             } elseif (str_contains($statusL, 'pendek') || str_contains($statusL, 'kurus') || str_contains($statusL, 'kurang')) {
@@ -321,14 +299,14 @@ class AnakkuController extends Controller
                 $tone = 'ok';
             }
 
-            $zScore    = $pengukuranTerakhir->z_score !== null
+            $zScore = $pengukuranTerakhir->z_score !== null
                 ? (float) number_format((float) $pengukuranTerakhir->z_score, 2, '.', '')
                 : null;
-            $zLabel    = $zScore !== null
-                ? ($zScore >= 0 ? '+' : '') . number_format($zScore, 2) . ' SD'
+            $zLabel = $zScore !== null
+                ? ($zScore >= 0 ? '+' : '').number_format($zScore, 2).' SD'
                 : '-';
 
-            $lilaVal   = (float) $pengukuranTerakhir->lingkar_lengan_atas;
+            $lilaVal = (float) $pengukuranTerakhir->lingkar_lengan_atas;
             if ($lilaVal < 11.5 && $lilaVal > 0) {
                 $lilaBadge = 'Pita Merah - Risiko Tinggi';
             } elseif ($lilaVal < 12.5 && $lilaVal > 0) {
@@ -338,66 +316,66 @@ class AnakkuController extends Controller
             }
 
             $pengukuranTerakhirData = [
-                'id'                  => $pengukuranTerakhir->id,
-                'tanggal'             => $tglUkur,
-                'usia_label'          => "Usia {$usiaUkurLabel}",
-                'is_verified'         => $isVerified,
-                'verifikasi_label'    => $verifLabel,
-                'tinggi_badan'        => (float) $pengukuranTerakhir->tinggi_badan,
-                'berat_badan'         => (float) $pengukuranTerakhir->berat_badan,
-                'lila'                => $lilaVal,
-                'lingkar_kepala'      => (float) $pengukuranTerakhir->lingkar_kepala,
-                'z_score'             => $zScore,
-                'status_pertumbuhan'  => $status,
-                'tone'                => $tone,
-                'bb_badge'            => $zLabel . ' • ' . ($tone === 'ok' ? 'BB Normal' : ucfirst($statusL)),
-                'lila_badge'          => $lilaBadge,
-                'lk_badge'            => 'Normosefali - Sesuai',
-                'tindak_lanjut'       => $verif?->tindak_lanjut ?? ($tone !== 'ok' ? 'Pemantauan lebih lanjut diperlukan.' : 'Pemantauan rutin sesuai jadwal Posyandu.'),
-                'catatan_penyuluhan'  => $verif?->catatan_penyuluhan,
-                'konselor'            => $konselor,
-                'pendamping'          => $pendamping,
+                'id' => $pengukuranTerakhir->id,
+                'tanggal' => $tglUkur,
+                'usia_label' => "Usia {$usiaUkurLabel}",
+                'is_verified' => $isVerified,
+                'verifikasi_label' => $verifLabel,
+                'tinggi_badan' => (float) $pengukuranTerakhir->tinggi_badan,
+                'berat_badan' => (float) $pengukuranTerakhir->berat_badan,
+                'lila' => $lilaVal,
+                'lingkar_kepala' => (float) $pengukuranTerakhir->lingkar_kepala,
+                'z_score' => $zScore,
+                'status_pertumbuhan' => $status,
+                'tone' => $tone,
+                'bb_badge' => $zLabel.' • '.($tone === 'ok' ? 'BB Normal' : ucfirst($statusL)),
+                'lila_badge' => $lilaBadge,
+                'lk_badge' => 'Normosefali - Sesuai',
+                'tindak_lanjut' => $verif?->tindak_lanjut ?? ($tone !== 'ok' ? 'Pemantauan lebih lanjut diperlukan.' : 'Pemantauan rutin sesuai jadwal Posyandu.'),
+                'catatan_penyuluhan' => $verif?->catatan_penyuluhan,
+                'konselor' => $konselor,
+                'pendamping' => $pendamping,
             ];
         }
 
         // Chart points: semua pengukuran → TB/U, BB/U, BB/TB
-        $chartTbU  = [];
-        $chartBbU  = [];
+        $chartTbU = [];
+        $chartBbU = [];
         $chartBbTb = [];
 
         foreach ($allPengukuran as $p) {
-            $tglP        = $p->tanggal_pengukuran ? Carbon::parse($p->tanggal_pengukuran) : null;
-            $bulanP      = ($birthDate && $tglP) ? (int) $birthDate->diffInMonths($tglP) : 0;
-            $labelX      = $bulanP >= 12
-                ? intdiv($bulanP, 12) . ' Thn ' . ($bulanP % 12) . ' Bln'
+            $tglP = $p->tanggal_pengukuran ? Carbon::parse($p->tanggal_pengukuran) : null;
+            $bulanP = ($birthDate && $tglP) ? (int) $birthDate->diffInMonths($tglP) : 0;
+            $labelX = $bulanP >= 12
+                ? intdiv($bulanP, 12).' Thn '.($bulanP % 12).' Bln'
                 : ($bulanP === 0 ? 'Lahir' : "{$bulanP} Bln");
-            $tbVal       = (float) $p->tinggi_badan;
-            $bbVal       = (float) $p->berat_badan;
-            $zVal        = $p->z_score !== null ? (float) $p->z_score : 0.0;
-            $statusChip  = ucfirst($p->status_pertumbuhan ?? 'Normal');
+            $tbVal = (float) $p->tinggi_badan;
+            $bbVal = (float) $p->berat_badan;
+            $zVal = $p->z_score !== null ? (float) $p->z_score : 0.0;
+            $statusChip = ucfirst($p->status_pertumbuhan ?? 'Normal');
 
-            $chartTbU[]  = [
-                'x'              => (float) $bulanP,
-                'y'              => $zVal,
-                'label_x'        => $labelX,
-                'callout_title'  => "TB {$tbVal} cm ({$zVal})",
-                'callout_sub'    => $statusChip,
+            $chartTbU[] = [
+                'x' => (float) $bulanP,
+                'y' => $zVal,
+                'label_x' => $labelX,
+                'callout_title' => "TB {$tbVal} cm ({$zVal})",
+                'callout_sub' => $statusChip,
             ];
 
-            $chartBbU[]  = [
-                'x'              => (float) $bulanP,
-                'y'              => $bbVal,
-                'label_x'        => $labelX,
-                'callout_title'  => "BB {$bbVal} kg",
-                'callout_sub'    => "Usia {$bulanP} Bulan",
+            $chartBbU[] = [
+                'x' => (float) $bulanP,
+                'y' => $bbVal,
+                'label_x' => $labelX,
+                'callout_title' => "BB {$bbVal} kg",
+                'callout_sub' => "Usia {$bulanP} Bulan",
             ];
 
             $chartBbTb[] = [
-                'x'              => $tbVal,
-                'y'              => $bbVal,
-                'label_x'        => "{$tbVal} cm",
-                'callout_title'  => "{$bbVal} kg / {$tbVal} cm",
-                'callout_sub'    => $statusChip,
+                'x' => $tbVal,
+                'y' => $bbVal,
+                'label_x' => "{$tbVal} cm",
+                'callout_title' => "{$bbVal} kg / {$tbVal} cm",
+                'callout_sub' => $statusChip,
             ];
         }
 
@@ -406,23 +384,23 @@ class AnakkuController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Data KMS balita berhasil dimuat.',
-            'data'    => [
-                'id'                   => $balita->id,
-                'kode_balita'          => $kodeBalita,
-                'nama'                 => $balita->nama,
-                'nik'                  => $balita->nik ?? '-',
-                'jenis_kelamin'        => $jk,
-                'tanggal_lahir_label'  => $tglLahirLabel,
-                'usia_sekarang_label'  => $usiaSekarangLabel,
-                'nama_orang_tua'       => $namaOrtu,
-                'domisili'             => $balita->alamat ?? '-',
-                'posyandu_nama'        => 'Posyandu Terpadu Prevanta',
-                'notif_count'          => $notifCount,
-                'pengukuran_terakhir'  => $pengukuranTerakhirData,
-                'imunisasi_vitamin'    => [],
-                'charts'               => [
-                    'tb-u'  => $chartTbU,
-                    'bb-u'  => $chartBbU,
+            'data' => [
+                'id' => $balita->id,
+                'kode_balita' => $kodeBalita,
+                'nama' => $balita->nama,
+                'nik' => $balita->nik ?? '-',
+                'jenis_kelamin' => $jk,
+                'tanggal_lahir_label' => $tglLahirLabel,
+                'usia_sekarang_label' => $usiaSekarangLabel,
+                'nama_orang_tua' => $namaOrtu,
+                'domisili' => $balita->alamat ?? '-',
+                'posyandu_nama' => 'Posyandu Terpadu Prevanta',
+                'notif_count' => $notifCount,
+                'pengukuran_terakhir' => $pengukuranTerakhirData,
+                'imunisasi_vitamin' => [],
+                'charts' => [
+                    'tb-u' => $chartTbU,
+                    'bb-u' => $chartBbU,
                     'bb-tb' => $chartBbTb,
                 ],
             ],
@@ -460,19 +438,6 @@ class AnakkuController extends Controller
                 ])
                 ->get()
             : collect();
-
-        // Fallback jika belum terkait
-        if ($balitaList->isEmpty() && (! $orangTua || $balitaList->count() === 0)) {
-            $firstOt = OrangTua::with(['balita.pengukuran' => function ($q) {
-                $q->whereHas('verifikasi', fn ($sq) => $sq->where('status', 'terverifikasi'))
-                    ->with(['verifikasi.bidan', 'kader'])->orderByDesc('tanggal_pengukuran')->orderByDesc('id');
-            }])->first();
-
-            if ($firstOt && $firstOt->balita->isNotEmpty()) {
-                $balitaList = $firstOt->balita;
-                $orangTua = $firstOt;
-            }
-        }
 
         if ($balitaList->isEmpty()) {
             return response()->json([
@@ -549,7 +514,7 @@ class AnakkuController extends Controller
                 : $usiaBulanAktif;
 
             $judul = "Pemeriksaan Usia {$usiaBulanUkur} Bulan";
-            $tanggalLokasi = ($tglUkur ? $tglUkur->locale('id')->translatedFormat('d F Y') : '-') . ' • Posyandu Terpadu';
+            $tanggalLokasi = ($tglUkur ? $tglUkur->locale('id')->translatedFormat('d F Y') : '-').' • Posyandu Terpadu';
 
             // Nama verifikator atau kader yang menginput
             $verifikator = 'Kader Posyandu';
@@ -578,7 +543,7 @@ class AnakkuController extends Controller
                 $badgeTb = 'Normal';
             }
 
-            $zScoreFormatted = $p->z_score !== null ? number_format((float) $p->z_score, 2, '.', '') . ' SD' : '-';
+            $zScoreFormatted = $p->z_score !== null ? number_format((float) $p->z_score, 2, '.', '').' SD' : '-';
 
             $metrikTb = [
                 'nilai' => $tbVal,
@@ -684,7 +649,7 @@ class AnakkuController extends Controller
                     'status' => ucfirst($im->status ?? 'Diberikan'),
                     'jenis' => 'vaksin',
                     'tanggal' => $tgl ? $tgl->locale('id')->translatedFormat('d F Y') : '-',
-                    'usia_label' => ($birthDateAktif && $tgl) ? 'Usia ' . (int) $birthDateAktif->diffInMonths($tgl) . ' Bulan' : '-',
+                    'usia_label' => ($birthDateAktif && $tgl) ? 'Usia '.(int) $birthDateAktif->diffInMonths($tgl).' Bulan' : '-',
                     'petugas' => $im->kader?->nama ?? 'Kader Posyandu',
                     'jabatan' => 'Kader Posyandu',
                 ]);
@@ -699,7 +664,7 @@ class AnakkuController extends Controller
                         'status' => ucfirst($vit->status ?? 'Diberikan'),
                         'jenis' => 'vitamin',
                         'tanggal' => $tgl ? $tgl->locale('id')->translatedFormat('d F Y') : '-',
-                        'usia_label' => ($birthDateAktif && $tgl) ? 'Usia ' . (int) $birthDateAktif->diffInMonths($tgl) . ' Bulan' : '-',
+                        'usia_label' => ($birthDateAktif && $tgl) ? 'Usia '.(int) $birthDateAktif->diffInMonths($tgl).' Bulan' : '-',
                         'petugas' => $vit->kader?->nama ?? 'Kader Posyandu',
                         'jabatan' => 'Kader Posyandu',
                     ]);

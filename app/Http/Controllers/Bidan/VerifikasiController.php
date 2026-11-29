@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Bidan;
 
 use App\Http\Controllers\Controller;
-use App\Models\Balita;
 use App\Models\Pengukuran;
 use App\Models\Verifikasi;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class VerifikasiController extends Controller
@@ -70,7 +68,7 @@ class VerifikasiController extends Controller
         Verifikasi::updateOrCreate(
             ['pengukuran_id' => $pengukuran->id],
             [
-                'bidan_id' => Auth::id() ?? 1,
+                'bidan_id' => (int) $request->user()->id,
                 'tanggal_verifikasi' => now('Asia/Jakarta'),
                 'status' => 'terverifikasi',
                 'tindak_lanjut' => $validated['tindak_lanjut'],
@@ -80,13 +78,13 @@ class VerifikasiController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Hasil pengukuran balita ' . $pengukuran->balita->nama . ' berhasil diverifikasi.');
+            ->with('success', 'Hasil pengukuran balita '.$pengukuran->balita->nama.' berhasil diverifikasi.');
     }
 
     public function export()
     {
         $verifikasi = Verifikasi::with([
-            'pengukuran.balita'
+            'pengukuran.balita',
         ])
             ->where('status', 'terverifikasi')
             ->orderByDesc('tanggal_verifikasi')

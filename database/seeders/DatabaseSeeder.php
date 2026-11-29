@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             JenisImunisasiSeeder::class,
             JenisVitaminSeeder::class,
             OrangTuaBalitaSeeder::class,
+            EdukasiSeeder::class,
         ]);
     }
 }

@@ -16,6 +16,12 @@ class BalitaKmsController extends Controller
 {
     public function __invoke(Balita $balita, BalitaGrowthChartBuilder $growthChartBuilder): View
     {
+        $user = request()->user();
+        if ($user && $user->role === 'orang_tua') {
+            $orangTuaId = $user->orangTua?->id;
+            abort_unless($orangTuaId && (int) $balita->orang_tua_id === (int) $orangTuaId, 403, 'Akses ditolak. Anda tidak memiliki izin untuk mengakses data balita ini.');
+        }
+
         $balita->load([
             'pengukuran' => fn ($query) => $query->oldest('tanggal_pengukuran'),
             'pengukuran.kader',

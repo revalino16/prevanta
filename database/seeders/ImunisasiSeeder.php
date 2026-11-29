@@ -14,4 +14,3 @@ class ImunisasiSeeder extends Seeder
         $this->call(JenisImunisasiSeeder::class);
     }
 }
-

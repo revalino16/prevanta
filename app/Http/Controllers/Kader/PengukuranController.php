@@ -15,10 +15,7 @@ use App\Support\HeightForAgeZScoreCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use RuntimeException;
-use Throwable;
 
 class PengukuranController extends Controller
 {
@@ -68,50 +65,42 @@ class PengukuranController extends Controller
             $posisiPengukuran,
         );
 
-        try {
-            DB::transaction(function () use ($validated, $balita, $calculator, $zScore, $request, $posisiPengukuran): void {
-                $kaderId = (int) $request->user()->getAuthIdentifier();
+        DB::transaction(function () use ($validated, $balita, $calculator, $zScore, $request, $posisiPengukuran): void {
+            $kaderId = (int) $request->user()->getAuthIdentifier();
 
-                Pengukuran::create([
+            Pengukuran::create([
+                'balita_id' => $balita->getKey(),
+                'kader_id' => $kaderId,
+                'tanggal_pengukuran' => $validated['tanggal_pengukuran'],
+                'berat_badan' => $validated['berat_badan'],
+                'tinggi_badan' => $validated['tinggi_badan'],
+                'posisi_pengukuran' => $posisiPengukuran,
+                'lingkar_lengan_atas' => $validated['lingkar_lengan_atas'],
+                'lingkar_kepala' => $validated['lingkar_kepala'],
+                'z_score' => $zScore,
+                'status_pertumbuhan' => $calculator->status($zScore),
+            ]);
+
+            if (! empty($validated['jenis_imunisasi_id'])) {
+                ImunisasiBalita::create([
                     'balita_id' => $balita->getKey(),
+                    'jenis_imunisasi_id' => $validated['jenis_imunisasi_id'],
                     'kader_id' => $kaderId,
-                    'tanggal_pengukuran' => $validated['tanggal_pengukuran'],
-                    'berat_badan' => $validated['berat_badan'],
-                    'tinggi_badan' => $validated['tinggi_badan'],
-                    'posisi_pengukuran' => $posisiPengukuran,
-                    'lingkar_lengan_atas' => $validated['lingkar_lengan_atas'],
-                    'lingkar_kepala' => $validated['lingkar_kepala'],
-                    'z_score' => $zScore,
-                    'status_pertumbuhan' => $calculator->status($zScore),
+                    'tanggal_pemberian' => $validated['tanggal_pengukuran'],
+                    'status' => 'sudah_diberikan',
                 ]);
-
-                if (! empty($validated['jenis_imunisasi_id'])) {
-                    ImunisasiBalita::create([
-                        'balita_id' => $balita->getKey(),
-                        'jenis_imunisasi_id' => $validated['jenis_imunisasi_id'],
-                        'kader_id' => $kaderId,
-                        'tanggal_pemberian' => $validated['tanggal_pengukuran'],
-                        'status' => 'sudah_diberikan',
-                    ]);
-                }
-
-                if (! empty($validated['jenis_vitamin_id'])) {
-                    VitaminBalita::create([
-                        'balita_id' => $balita->getKey(),
-                        'jenis_vitamin_id' => $validated['jenis_vitamin_id'],
-                        'kader_id' => $kaderId,
-                        'tanggal_pemberian' => $validated['tanggal_pengukuran'],
-                        'status' => 'sudah_diberikan',
-                    ]);
-                }
-            });
-        } catch (Throwable $exception) {
-            if (is_string($photoPath)) {
-                Storage::disk('public')->delete($photoPath);
             }
 
-            throw $exception;
-        }
+            if (! empty($validated['jenis_vitamin_id'])) {
+                VitaminBalita::create([
+                    'balita_id' => $balita->getKey(),
+                    'jenis_vitamin_id' => $validated['jenis_vitamin_id'],
+                    'kader_id' => $kaderId,
+                    'tanggal_pemberian' => $validated['tanggal_pengukuran'],
+                    'status' => 'sudah_diberikan',
+                ]);
+            }
+        });
 
         return redirect()
             ->route('kader.balita.kms', $balita)

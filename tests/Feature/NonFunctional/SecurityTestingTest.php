@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\NonFunctional;
 
+use App\Models\Users;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -87,7 +88,7 @@ class SecurityTestingTest extends TestCase
             'password_confirmation' => 'SandiKuat2026!',
         ])->assertCreated();
 
-        $storedHash = \App\Models\Users::where('email', 'siti@prevanta.test')->value('password');
+        $storedHash = Users::where('email', 'siti@prevanta.test')->value('password');
         $this->assertNotSame('SandiKuat2026!', $storedHash);
         $this->assertTrue(Hash::check('SandiKuat2026!', (string) $storedHash));
     }
