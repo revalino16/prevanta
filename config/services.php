@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+        'fcm' => [
+        'enabled' => filter_var(env('FCM_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'project_id' => env('FCM_PROJECT_ID'),
+        'credentials_path' => env('FCM_CREDENTIALS_PATH', 'storage/app/firebase/service-account.json'),
+        'queue_connection' => env('FCM_QUEUE_CONNECTION', env('QUEUE_CONNECTION', 'sync')),
+    ],
+
 ];

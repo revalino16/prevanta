@@ -106,6 +106,7 @@ class AnakkuController extends Controller
         // Ambil agenda jadwal posyandu mendatang
         $agendaList = Jadwal::where('tanggal', '>=', $now->toDateString())
             ->orderBy('tanggal', 'asc')
+            ->orderBy('waktu_mulai', 'asc')
             ->take(5)
             ->get()
             ->map(function ($j) use ($now) {
@@ -113,14 +114,16 @@ class AnakkuController extends Controller
                 $hariLagi = (int) $now->startOfDay()->diffInDays($tgl->copy()->startOfDay(), false);
 
                 return [
+                    'id' => $j->id,
                     'tag' => 'Jadwal',
                     'hari_lagi' => max(0, $hariLagi),
                     'hari_lagi_label' => $hariLagi === 0 ? 'Hari Ini' : ($hariLagi > 0 ? "{$hariLagi} Hari Lagi" : 'Sudah Lewat'),
                     'judul' => $j->jenis_kegiatan,
                     'deskripsi' => $j->keterangan ?? 'Posyandu rutin dan pemantauan tumbuh kembang balita.',
+                    'tanggal' => $tgl->format('Y-m-d'),
                     'tanggal_bulan' => strtoupper($tgl->locale('id')->translatedFormat('M')),
                     'tanggal_hari' => $tgl->format('d'),
-                    'waktu_label' => '08.00 - 11.30 WIB',
+                    'waktu_label' => $j->waktu_label,
                     'lokasi' => $j->lokasi ?? 'Posyandu Terpadu',
                 ];
             });

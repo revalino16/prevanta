@@ -129,6 +129,12 @@
                                             <i class="fa-regular fa-calendar"></i>
                                             {{ $item->tanggal->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
                                         </span>
+                                        
+                                        <span>
+                                            <i class="fa-regular fa-clock"></i>
+                                            {{ $item->waktu_label }}
+                                        </span>
+
                                         @if ($item->lokasi)
                                             <span>
                                                 <i class="fa-solid fa-location-dot"></i>
@@ -240,6 +246,19 @@
                                 value="{{ old('tanggal') }}"
                                 oninvalid="this.setCustomValidity('Tanggal pelaksanaan wajib diisi')"
                                 oninput="this.setCustomValidity('')" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="form-group">
+                                <label for="waktu_mulai" class="form-label">Jam Mulai <span>*</span></label>
+                                <input type="time" name="waktu_mulai" id="waktu_mulai" class="form-input"
+                                    value="{{ old('waktu_mulai', '08:00') }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="waktu_selesai" class="form-label">Jam Selesai</label>
+                                <input type="time" name="waktu_selesai" id="waktu_selesai" class="form-input"
+                                    value="{{ old('waktu_selesai', '11:30') }}">
+                            </div>
                         </div>
 
                         <div class="form-group">
