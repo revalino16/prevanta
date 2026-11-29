@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BalitaController;
 use App\Http\Controllers\Api\BidanController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DeviceTokenController;
 use App\Http\Controllers\Api\EdukasiController;
 use App\Http\Controllers\Api\JadwalController;
 use App\Http\Controllers\Api\PasswordResetOtpController;
@@ -66,6 +67,17 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/me', [AuthController::class, 'me'])
         ->name('api.me');
+    
+    // Registrasi & pengaturan FCM Push Notification (semua role aktif)
+    Route::post('/device-tokens', [DeviceTokenController::class, 'store'])
+        ->name('api.device-tokens.store');
+    Route::patch('/device-tokens/preferences', [DeviceTokenController::class, 'updatePreferences'])
+        ->name('api.device-tokens.preferences');
+    Route::delete('/device-tokens', [DeviceTokenController::class, 'destroy'])
+        ->name('api.device-tokens.destroy');
+    Route::post('/notifikasi/test', [DeviceTokenController::class, 'test'])
+        ->middleware('throttle:10,1')
+        ->name('api.notifikasi.test');
 });
 
 // =========================================================

@@ -106,6 +106,7 @@ class AnakkuController extends Controller
         // Ambil agenda jadwal posyandu mendatang
         $agendaList = Jadwal::where('tanggal', '>=', $now->toDateString())
             ->orderBy('tanggal', 'asc')
+            ->orderBy('waktu_mulai', 'asc')
             ->take(5)
             ->get()
             ->map(function ($j) use ($now) {
@@ -113,14 +114,16 @@ class AnakkuController extends Controller
                 $hariLagi = (int) $now->startOfDay()->diffInDays($tgl->copy()->startOfDay(), false);
 
                 return [
+                    'id' => $j->id,
                     'tag' => 'Jadwal',
                     'hari_lagi' => max(0, $hariLagi),
                     'hari_lagi_label' => $hariLagi === 0 ? 'Hari Ini' : ($hariLagi > 0 ? "{$hariLagi} Hari Lagi" : 'Sudah Lewat'),
                     'judul' => $j->jenis_kegiatan,
                     'deskripsi' => $j->keterangan ?? 'Posyandu rutin dan pemantauan tumbuh kembang balita.',
+                    'tanggal' => $tgl->format('Y-m-d'),
                     'tanggal_bulan' => strtoupper($tgl->locale('id')->translatedFormat('M')),
                     'tanggal_hari' => $tgl->format('d'),
-                    'waktu_label' => '08.00 - 11.30 WIB',
+                    'waktu_label' => $j->waktu_label,
                     'lokasi' => $j->lokasi ?? 'Posyandu Terpadu',
                 ];
             });
@@ -229,11 +232,19 @@ class AnakkuController extends Controller
             return response()->json(['success' => false, 'message' => 'Belum ada data balita.'], 404);
         }
 
-        // Tentukan balita yang diminta
+        // Tentukan balita yang diminta (hanya boleh milik orang tua yang login)
         $balitaId = $request->query('balita_id') ?? $request->query('anak_id');
-        $balita = $balitaId
-            ? $balitaList->firstWhere('id', (int) $balitaId) ?? $balitaList->first()
-            : $balitaList->first();
+        if ($balitaId !== null && $balitaId !== '') {
+            $balita = $balitaList->firstWhere('id', (int) $balitaId);
+            if (! $balita) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data balita tidak ditemukan.',
+                ], 404);
+            }
+        } else {
+            $balita = $balitaList->first();
+        }
 
         // Load hanya pengukuran yang sudah terverifikasi (urut dari paling lama → paling baru)
         $allPengukuran = $balita->pengukuran()
@@ -425,7 +436,7 @@ class AnakkuController extends Controller
             $orangTua = OrangTua::where('users_id', $user->id)->first();
         }
 
-        // Ambil daftar balita
+        // Ambil daftar balita milik orang tua ini
         $balitaList = $orangTua
             ? $orangTua->balita()
                 ->with([
@@ -440,21 +451,16 @@ class AnakkuController extends Controller
             : collect();
 
         if ($balitaList->isEmpty()) {
+            $notifCount = Jadwal::where('tanggal', '>=', $now->toDateString())->count();
+
             return response()->json([
                 'success' => true,
                 'message' => 'Belum ada data balita.',
                 'data' => [
                     'posyandu_nama' => 'Posyandu Terpadu Prevanta',
-                    'notif_count' => 0,
+                    'notif_count' => $notifCount,
                     'status_pendampingan' => 'Normal',
-                    'anak_aktif' => [
-                        'id' => 0,
-                        'nama' => 'Belum Ada Data',
-                        'nik' => '-',
-                        'usia_label' => '0 Bulan',
-                        'jenis_kelamin_label' => 'Laki-laki',
-                        'info_posyandu' => 'Posyandu Terpadu',
-                    ],
+                    'anak_aktif' => null,
                     'daftar_anak' => [],
                     'pengukuran' => [],
                     'imunisasi' => [],
