@@ -1247,3 +1247,129 @@
     display: inline-flex;
     align-items: center;
 }
+
+
+/* =========================================================
+   AJAX LOADING OVERLAY & MOBILE RESPONSIVE OPTIMIZATION
+   ========================================================= */
+
+.monitoring-loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    animation: fadeInOverlay .15s ease-in-out;
+}
+
+@keyframes fadeInOverlay {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.loading-spinner-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: #ffffff;
+    border: 1px solid #e8d0d8;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px -5px rgba(124, 39, 64, 0.2);
+    color: #7C2740;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.loading-spinner-box i {
+    font-size: 16px;
+    color: #9B2A4A;
+}
+
+/* Mobile responsive adjustments for tabs & monitoring panel */
+@media (max-width: 768px) {
+    .filter-panel {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .reset-link {
+        align-self: flex-end;
+    }
+
+    .search-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-box, #genderFilter {
+        width: 100%;
+    }
+
+    .balita-row {
+        padding: 12px;
+    }
+
+    .row-body {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .who {
+        width: 100%;
+    }
+
+    .measure {
+        width: 100%;
+        border-top: 1px dashed #eee;
+        padding-top: 10px;
+    }
+
+    .status-col {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .row-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .pagination-wrap {
+        padding: 16px 12px;
+        gap: 4px;
+    }
+
+    .page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+}

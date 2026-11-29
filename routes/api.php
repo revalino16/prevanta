@@ -76,10 +76,12 @@ Route::middleware(['auth:sanctum', 'role:kader'])
         // Dashboard kader
         // Identik dengan: GET /kader/dashboard → DashboardController@index
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/ekspor-excel', [\App\Http\Controllers\DashboardController::class, 'exportTrendExcel'])->name('dashboard.export-excel');
 
         // Monitoring balita (hanya view/read)
         // Identik dengan: GET /kader/monitoring-balita → BalitaController@index
         Route::get('/monitoring-balita', [BalitaController::class, 'index'])->name('monitoring-balita');
+        Route::get('/monitoring-balita/unduh-pdf', [\App\Http\Controllers\BalitaController::class, 'unduhPdf'])->name('monitoring-balita.pdf');
         Route::get('/balita/{id}/kms', [BalitaController::class, 'kms'])->name('balita.kms');
         Route::get('/pengukuran/options', [PengukuranController::class, 'options'])->name('pengukuran.options');
         Route::post('/balita/{balita}/pengukuran', [PengukuranController::class, 'store'])->name('balita.pengukuran.store');
@@ -119,9 +121,11 @@ Route::middleware(['auth:sanctum', 'role:bidan'])
         // Dashboard bidan
         // Identik dengan: GET /bidan/dashboard → DashboardController@index
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/ekspor-excel', [\App\Http\Controllers\DashboardController::class, 'exportTrendExcel'])->name('dashboard.export-excel');
 
         // Monitoring balita (bidan juga bisa lihat, sama seperti di web)
         Route::get('/monitoring-balita', [BalitaController::class, 'index'])->name('monitoring-balita');
+        Route::get('/monitoring-balita/unduh-pdf', [\App\Http\Controllers\BalitaController::class, 'unduhPdf'])->name('monitoring-balita.pdf');
         Route::get('/balita/{id}', [BalitaController::class, 'show'])->name('balita.show');
         Route::get('/balita/{id}/kms', [BalitaController::class, 'kms'])->name('balita.kms');
         Route::get('/verifikasi', [BidanController::class, 'verifikasi'])->name('verifikasi');
