@@ -126,87 +126,121 @@ class BalitaController extends Controller
     /**
      * GET /api/kader/monitoring-balita (atau /api/balita)
      * Mengambil daftar balita untuk monitoring beserta status KMS dan rekap statistik.
-     * Identik dengan App\Http\Controllers\BalitaController@index
+     * Support query params: search, gender (L|P), status (normal|pendek|sangat_pendek), page, per_page
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Balita::with([
-            'orangTua.user',
+        $perPage = min((int) ($request->query('per_page', 15)), 50);
+        $search  = $request->query('search');
+        $gender  = $request->query('gender');  // 'L' atau 'P'
+        $status  = $request->query('status');  // 'normal' | 'pendek' | 'sangat_pendek'
+
+        // ── 1. Summary Counts Cepat via Database Indexed JOIN ──
+        $counts = \Illuminate\Support\Facades\DB::table('pengukuran as p')
+            ->joinSub(function ($query) {
+                $query->from('pengukuran as p2')
+                    ->join('verifikasi as v2', 'v2.pengukuran_id', '=', 'p2.id')
+                    ->where('v2.status', 'terverifikasi')
+                    ->select('p2.balita_id', \Illuminate\Support\Facades\DB::raw('MAX(p2.id) as max_id'))
+                    ->groupBy('p2.balita_id');
+            }, 'latest', 'latest.max_id', '=', 'p.id')
+            ->select('p.status_pertumbuhan', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('p.status_pertumbuhan')
+            ->pluck('total', 'p.status_pertumbuhan');
+
+        $totalBalita       = Balita::count();
+        $countNormal       = (int) ($counts['normal'] ?? 0);
+        $countPendek       = (int) ($counts['pendek'] ?? 0);
+        $countSangatPendek = (int) ($counts['sangat pendek'] ?? 0);
+
+        // ── 2. Base query balita ──
+        $query = Balita::select([
+            'id', 'orang_tua_id', 'nama', 'nik', 'tanggal_lahir', 'jenis_kelamin', 'alamat', 'foto_profil',
+        ])->with([
+            'orangTua.user:id,nama,no_hp',
             'pengukuran' => function ($q) {
-                $q->whereHas('verifikasi', function ($sub) {
-                    $sub->where('status', 'terverifikasi');
-                })->latest('tanggal_pengukuran');
+                $q->whereHas('verifikasi', fn ($sub) => $sub->where('status', 'terverifikasi'))
+                  ->latest('tanggal_pengukuran')
+                  ->limit(1);
             },
         ]);
 
-        if ($search = $request->query('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('nik', 'like', "%{$search}%")
-                    ->orWhereHas('orangTua.user', function ($uq) use ($search) {
-                        $uq->where('nama', 'like', "%{$search}%");
-                    });
+        // ── 3. Filter Search ──
+        if ($search && trim($search) !== '') {
+            $s = trim($search);
+            $query->where(function ($q) use ($s) {
+                $q->where('nama', 'like', "%{$s}%")
+                  ->orWhere('nik', 'like', "%{$s}%")
+                  ->orWhereHas('orangTua.user', fn ($uq) => $uq->where('nama', 'like', "%{$s}%"));
             });
         }
 
-        $balita = $query->get();
+        // ── 4. Filter Gender ──
+        if ($gender && in_array(strtoupper($gender), ['L', 'P'])) {
+            $query->where('jenis_kelamin', strtoupper($gender));
+        }
 
-        $countNormal = 0;
-        $countPendek = 0;
-        $countSangatPendek = 0;
+        // ── 5. Filter Status via JOIN subquery (tidak tarik semua ke PHP) ──
+        if ($status && in_array($status, ['normal', 'pendek', 'sangat_pendek'])) {
+            $statusDb = $status === 'sangat_pendek' ? 'sangat pendek' : $status;
+            $latestSub = \Illuminate\Support\Facades\DB::table('pengukuran as p2')
+                ->join('verifikasi as v2', 'v2.pengukuran_id', '=', 'p2.id')
+                ->where('v2.status', 'terverifikasi')
+                ->where('p2.status_pertumbuhan', $statusDb)
+                ->select('p2.balita_id', \Illuminate\Support\Facades\DB::raw('MAX(p2.id) as max_id'))
+                ->groupBy('p2.balita_id');
 
-        $items = $balita->map(function ($item) use (&$countNormal, &$countPendek, &$countSangatPendek) {
+            $query->joinSub($latestSub, 'status_filter', 'status_filter.balita_id', '=', 'balita.id');
+        }
+
+        // ── 6. Paginate ──
+        $paginated = $query->orderBy('balita.nama')->paginate($perPage);
+
+        // ── 7. Map items ──
+        $items = collect($paginated->items())->map(function ($item) {
             $pengukuran = $item->pengukuran->first();
 
-            $statusKey = null;
+            $statusKey      = null;
             $highlightLabel = 'Belum Ada Data Terverifikasi';
 
             if ($pengukuran) {
                 $statusPertumbuhan = strtolower(trim($pengukuran->status_pertumbuhan ?? ''));
-
                 [$statusKey, $highlightLabel] = match ($statusPertumbuhan) {
                     'sangat pendek' => ['danger', 'Perlu Rujukan'],
-                    'pendek' => ['warning', 'Perlu Pemantauan'],
-                    'normal' => ['success', 'Sesuai KMS'],
-                    default => [null, 'Pemantauan Rutin'],
-                };
-
-                match ($statusPertumbuhan) {
-                    'sangat pendek' => $countSangatPendek++,
-                    'pendek' => $countPendek++,
-                    'normal' => $countNormal++,
-                    default => null,
+                    'pendek'        => ['warning', 'Perlu Pemantauan'],
+                    'normal'        => ['success', 'Sesuai KMS'],
+                    default         => [null, 'Pemantauan Rutin'],
                 };
             }
 
             return [
-                'id' => $item->id,
-                'nama' => $item->nama,
-                'nik' => $item->nik,
-                'tanggal_lahir' => $item->tanggal_lahir ? Carbon::parse($item->tanggal_lahir)->format('Y-m-d') : null,
-                'jenis_kelamin' => $item->jenis_kelamin,
-                'alamat' => $item->alamat,
-                'foto_profil' => $item->foto_profil,
+                'id'              => $item->id,
+                'nama'            => $item->nama,
+                'nik'             => $item->nik,
+                'tanggal_lahir'   => $item->tanggal_lahir ? Carbon::parse($item->tanggal_lahir)->format('Y-m-d') : null,
+                'jenis_kelamin'   => $item->jenis_kelamin,
+                'alamat'          => $item->alamat,
+                'foto_profil'     => $item->foto_profil,
                 'foto_profil_url' => $item->foto_profil_url,
-                'inisial' => $item->inisial,
-                'orang_tua' => $item->orangTua ? [
-                    'id' => $item->orangTua->id,
-                    'nik' => $item->orangTua->nik,
-                    'nama' => $item->orangTua->user?->nama,
-                    'no_hp' => $item->orangTua->user?->no_hp,
+                'inisial'         => $item->inisial,
+                'orang_tua'       => $item->orangTua ? [
+                    'id'                     => $item->orangTua->id,
+                    'nik'                    => $item->orangTua->nik,
+                    'nama'                   => $item->orangTua->user?->nama,
+                    'no_hp'                  => $item->orangTua->user?->no_hp,
                     'hubungan_dengan_balita' => $item->orangTua->hubungan_dengan_balita,
                 ] : null,
                 'latest_pengukuran' => $pengukuran ? [
-                    'id' => $pengukuran->id,
-                    'tanggal_pengukuran' => $pengukuran->tanggal_pengukuran ? Carbon::parse($pengukuran->tanggal_pengukuran)->format('Y-m-d') : null,
-                    'berat_badan' => $pengukuran->berat_badan,
-                    'tinggi_badan' => $pengukuran->tinggi_badan,
-                    'lingkar_kepala' => $pengukuran->lingkar_kepala,
+                    'id'                  => $pengukuran->id,
+                    'tanggal_pengukuran'  => $pengukuran->tanggal_pengukuran ? Carbon::parse($pengukuran->tanggal_pengukuran)->format('Y-m-d') : null,
+                    'berat_badan'         => $pengukuran->berat_badan,
+                    'tinggi_badan'        => $pengukuran->tinggi_badan,
+                    'lingkar_kepala'      => $pengukuran->lingkar_kepala,
                     'lingkar_lengan_atas' => $pengukuran->lingkar_lengan_atas,
-                    'z_score' => $pengukuran->z_score,
-                    'status_pertumbuhan' => $pengukuran->status_pertumbuhan,
+                    'z_score'             => $pengukuran->z_score,
+                    'status_pertumbuhan'  => $pengukuran->status_pertumbuhan,
                 ] : null,
-                'status_key' => $statusKey,
+                'status_key'      => $statusKey,
                 'highlight_label' => $highlightLabel,
             ];
         });
@@ -215,12 +249,18 @@ class BalitaController extends Controller
             'success' => true,
             'data' => [
                 'summary' => [
-                    'total' => $balita->count(),
-                    'normal' => $countNormal,
-                    'pendek' => $countPendek,
-                    'sangat_pendek' => $countSangatPendek,
+                    'total'          => $totalBalita,
+                    'normal'         => $countNormal,
+                    'pendek'         => $countPendek,
+                    'sangat_pendek'  => $countSangatPendek,
                 ],
                 'balita' => $items,
+                'meta'   => [
+                    'current_page' => $paginated->currentPage(),
+                    'last_page'    => $paginated->lastPage(),
+                    'per_page'     => $paginated->perPage(),
+                    'total'        => $paginated->total(),
+                ],
             ],
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Balita;
 use App\Models\OrangTua;
+use App\Models\Pengukuran;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,46 +14,33 @@ class BalitaController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = $request->input('search', '');
+        $search = trim($request->input('search', ''));
         $gender = $request->input('gender', '');
-        $status = $request->input('status', '');
 
-        // ── Summary counts (always full dataset, unaffected by pagination) ──
-        $totalBalita = Balita::count(); // total semua balita terdaftar
+        // Hanya terima nilai status yang valid — abaikan nilai lain agar "Semua" benar-benar semua
+        $rawStatus = $request->input('status', '');
+        $status    = in_array($rawStatus, ['success', 'warning', 'danger'], true)
+            ? $rawStatus
+            : '';
 
-        $allBalita = Balita::with([
-            'pengukuran' => function ($query) {
-                $query->whereHas('verifikasi', function ($q) {
-                    $q->where('status', 'terverifikasi');
-                })->latest('tanggal_pengukuran');
-            },
-        ])->get();
+        // ── Summary counts menggunakan indexed JOIN subquery (hanya latest terverifikasi per balita) ──
+        $totalBalita = Balita::count();
 
-        $countNormal = 0;
-        $countPendek = 0;
-        $countSangatPendek = 0;
+        $counts = \Illuminate\Support\Facades\DB::table('pengukuran as p')
+            ->joinSub(function ($query) {
+                $query->from('pengukuran as p2')
+                    ->join('verifikasi as v2', 'v2.pengukuran_id', '=', 'p2.id')
+                    ->where('v2.status', 'terverifikasi')
+                    ->select('p2.balita_id', \Illuminate\Support\Facades\DB::raw('MAX(p2.id) as max_id'))
+                    ->groupBy('p2.balita_id');
+            }, 'latest', 'latest.max_id', '=', 'p.id')
+            ->select('p.status_pertumbuhan', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('p.status_pertumbuhan')
+            ->pluck('total', 'p.status_pertumbuhan');
 
-        $statusKeyMap = [];
-        foreach ($allBalita as $item) {
-            $pengukuran = $item->pengukuran->first();
-            $statusPertumbuhan = $pengukuran?->status_pertumbuhan;
-
-            $statusKey = match ($statusPertumbuhan) {
-                'sangat pendek' => 'danger',
-                'pendek'        => 'warning',
-                'normal'        => 'success',
-                default         => null,
-            };
-
-            $statusKeyMap[$item->id] = $statusKey;
-
-            match ($statusPertumbuhan) {
-                'sangat pendek' => $countSangatPendek++,
-                'pendek'        => $countPendek++,
-                'normal'        => $countNormal++,
-                default         => null,
-            };
-        }
+        $countNormal       = (int) ($counts['normal'] ?? 0);
+        $countPendek       = (int) ($counts['pendek'] ?? 0);
+        $countSangatPendek = (int) ($counts['sangat pendek'] ?? 0);
 
         // ── Filtered & paginated query ──
         $query = Balita::with([
@@ -76,12 +64,29 @@ class BalitaController extends Controller
         }
 
         if ($status !== '') {
-            // Filter by resolved status_key — requires post-query filtering
-            // We collect IDs whose status_key matches, then apply whereIn
-            $matchIds = collect($statusKeyMap)
-                ->filter(fn ($key) => $key === $status)
-                ->keys();
-            $query->whereIn('id', $matchIds);
+            // Pemetaan status_key ke teks database
+            $dbStatus = match ($status) {
+                'danger'  => 'sangat pendek',
+                'warning' => 'pendek',
+                'success' => 'normal',
+                default   => '',
+            };
+
+            if ($dbStatus !== '') {
+                // Filter balita via joinSub cepat
+                $query->whereIn('id', function ($q) use ($dbStatus) {
+                    $q->from('pengukuran as p')
+                        ->joinSub(function ($sub) {
+                            $sub->from('pengukuran as p2')
+                                ->join('verifikasi as v2', 'v2.pengukuran_id', '=', 'p2.id')
+                                ->where('v2.status', 'terverifikasi')
+                                ->select('p2.balita_id', \Illuminate\Support\Facades\DB::raw('MAX(p2.id) as max_id'))
+                                ->groupBy('p2.balita_id');
+                        }, 'latest', 'latest.max_id', '=', 'p.id')
+                        ->where('p.status_pertumbuhan', $dbStatus)
+                        ->select('p.balita_id');
+                });
+            }
         }
 
         $balita = $query->paginate(10)->withQueryString();
@@ -105,6 +110,19 @@ class BalitaController extends Controller
                 'normal'        => ['success', 'Sesuai KMS'],
                 default         => [null, 'Pemantauan Rutin'],
             };
+        }
+
+        if ($request->ajax()) {
+            return view('kader.partials.monitoring-table', compact(
+                'balita',
+                'totalBalita',
+                'countNormal',
+                'countPendek',
+                'countSangatPendek',
+                'search',
+                'gender',
+                'status'
+            ));
         }
 
         return view('kader.monitoringbalita', compact(
