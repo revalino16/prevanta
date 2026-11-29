@@ -45,12 +45,59 @@
 
 .rw-child { background: #fff; border-radius: 18px; padding: 16px 20px; margin-top: 24px; box-shadow: 0 2px 10px rgba(60,30,30,.06); }
 .rw-child-row { display: flex; align-items: center; gap: 16px; }
-.rw-child-photo { position: relative; width: 64px; height: 64px; }
-.rw-child-photo img { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #EEE; }
-.rw-child-photo span { position: absolute; right: -4px; bottom: -4px; background: var(--rw-mint); color: #1F4D28; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px; }
+.rw-child-photo { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+.rw-avatar-img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: block; }
+.rw-avatar-initial {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #9b2a4a;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 2px 8px rgba(155, 42, 74, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.5px;
+}
+.rw-gender-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+}
+.rw-gender-badge.rw-gender-L { background: #2563eb; }
+.rw-gender-badge.rw-gender-P { background: #9b2a4a; }
+
 .rw-child-info small { color: var(--rw-muted); font-size: 11.5px; }
-.rw-child-info .rw-meta { color: var(--rw-brand); font-weight: 600; margin-left: 12px; }
-.rw-child-info h2 { font-size: 19px; font-weight: 700; margin: 2px 0; }
+.rw-child-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0; }
+.rw-child-name-row h2 { font-size: 19px; font-weight: 700; margin: 0; }
+.rw-age-pill {
+    background: #fdf0f3;
+    color: #9b2a4a;
+    border: 1px solid rgba(155, 42, 74, 0.18);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.rw-age-pill i { color: #9b2a4a; font-size: 10px; }
+.rw-meta-dot { color: var(--rw-muted); font-size: 12px; }
+.rw-meta-birth { font-size: 11.5px; color: var(--rw-muted); }
 .rw-child-info .rw-nik { font-size: 12px; color: var(--rw-muted); }
 .rw-child-info .rw-nik code { font-family: ui-monospace, monospace; font-weight: 700; color: var(--rw-ink); }
 .rw-switch { margin-left: auto; position: relative; }
