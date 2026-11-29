@@ -113,7 +113,7 @@
                                 {{-- Tanggal Box --}}
                                 <div class="jadwal-date-col">
                                     <div class="jdate-day">{{ $item->tanggal->format('d') }}</div>
-                                    <div class="jdate-mon">{{ $item->tanggal->isoFormat('MMM') }}</div>
+                                    <div class="jdate-mon">{{ $item->tanggal->locale('id')->isoFormat('MMM') }}</div>
                                 </div>
 
                                 {{-- Informasi --}}
@@ -127,7 +127,7 @@
                                     <div class="jadwal-meta">
                                         <span>
                                             <i class="fa-regular fa-calendar"></i>
-                                            {{ $item->tanggal->isoFormat('dddd, D MMMM YYYY') }}
+                                            {{ $item->tanggal->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
                                         </span>
                                         @if ($item->lokasi)
                                             <span>
@@ -180,7 +180,7 @@
                                 <div class="jadwal-item">
                                     <div class="jadwal-date-col">
                                         <div class="jdate-day">{{ $item->tanggal->format('d') }}</div>
-                                        <div class="jdate-mon">{{ $item->tanggal->isoFormat('MMM') }}</div>
+                                        <div class="jdate-mon">{{ $item->tanggal->locale('id')->isoFormat('MMM') }}</div>
                                     </div>
                                     <div class="jadwal-info">
                                         <div class="jadwal-jenis">
@@ -189,7 +189,7 @@
                                         </div>
                                         <div class="jadwal-meta">
                                             <span><i class="fa-regular fa-calendar"></i>
-                                                {{ $item->tanggal->isoFormat('dddd, D MMMM YYYY') }}</span>
+                                                {{ $item->tanggal->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</span>
                                         </div>
                                     </div>
                                     <div class="jadwal-item-actions">
@@ -220,30 +220,39 @@
                         <div class="form-panel-sub">Tambahkan kegiatan Posyandu baru</div>
                     </div>
 
-                    <form action="{{ route('kader.jadwal.store') }}" method="POST" class="form-body">
+                    <form action="{{ route('kader.jadwal.store') }}" method="POST" class="form-body"
+                        onsubmit="const btn = this.querySelector('button[type=submit]'); btn.disabled = true; btn.innerHTML = '<i class=\'fa-solid fa-spinner fa-spin\'></i> Menyimpan...';">
                         @csrf
 
                         <div class="form-group">
                             <label for="jenis_kegiatan" class="form-label">Nama/Jenis Kegiatan <span>*</span></label>
                             <input type="text" name="jenis_kegiatan" id="jenis_kegiatan" class="form-input"
-                                placeholder="Misal: Posyandu Balita & Imunisasi" required>
+                                placeholder="Misal: Posyandu Balita & Imunisasi"
+                                value="{{ old('jenis_kegiatan') }}"
+                                oninvalid="this.setCustomValidity('Nama atau jenis kegiatan wajib diisi')"
+                                oninput="this.setCustomValidity('')" required>
                         </div>
 
                         <div class="form-group">
                             <label for="tanggal" class="form-label">Tanggal Pelaksanaan <span>*</span></label>
-                            <input type="date" name="tanggal" id="tanggal" class="form-input" required>
+                            <input type="date" name="tanggal" id="tanggal" class="form-input"
+                                min="{{ date('Y-m-d', strtotime('+1 day')) }}"
+                                value="{{ old('tanggal') }}"
+                                oninvalid="this.setCustomValidity('Tanggal pelaksanaan wajib diisi')"
+                                oninput="this.setCustomValidity('')" required>
                         </div>
 
                         <div class="form-group">
                             <label for="lokasi" class="form-label">Lokasi Posyandu</label>
                             <input type="text" name="lokasi" id="lokasi" class="form-input"
-                                placeholder="Misal: Posko RW 03 Mawar Melati">
+                                placeholder="Misal: Posyandu Jambu 77"
+                                value="{{ old('lokasi') }}">
                         </div>
 
                         <div class="form-group">
                             <label for="keterangan" class="form-label">Keterangan Tambahan</label>
                             <textarea name="keterangan" id="keterangan" class="form-textarea"
-                                placeholder="Catatan untuk orang tua (contoh: Bawa KMS dan fotokopi KK)"></textarea>
+                                placeholder="Catatan untuk orang tua (contoh: Bawa KMS dan fotokopi KK)">{{ old('keterangan') }}</textarea>
                         </div>
 
                         <button type="submit" class="btn-tambah">
