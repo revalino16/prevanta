@@ -202,7 +202,7 @@ Buka menu **Select PHP Version** di cPanel:
 Buka menu **MySQL Database Wizard** di cPanel:
 
 1. **Step 1 — Create Database:** Buat nama database, misal `<cpanel_user>_prevanta`.
-2. **Step 2 — Create User:** Buat user database, misal `<cpanel_user>_prevanta_usr` dengan password acak kuat (minimal 20 karakter alfanumerik tanpa tanda kutip atau karakter yang merusak parsing `.env`).
+2. **Step 2 — Create User:** Buat user database, misal `<cpanel_user>_prevanta_usr` dengan password acak kuat (minimal 20 karakter alfanumerik tanpa tanda kutip atau karakter yang merusak parsing `.env`).4
 3. **Step 3 — Add User to Database:** Centang **ALL PRIVILEGES** → klik **Make Changes**.
 4. Catat `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` untuk file `.env` produksi.
 
