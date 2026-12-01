@@ -61,29 +61,27 @@ class EdukasiController extends Controller
             'judul' => ['required', 'string', 'max:200', 'regex:/^[a-zA-Z0-9\s]+$/'],
             'kategori' => 'required|string|max:100',
             'konten' => 'required|string',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'gambar' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'judul.required' => 'Judul materi edukasi wajib diisi.',
             'judul.max' => 'Judul maksimal 200 karakter.',
             'judul.regex' => 'Judul tidak boleh menggunakan simbol, hanya huruf dan angka.',
             'kategori.required' => 'Kategori materi wajib dipilih.',
             'konten.required' => 'Isi materi edukasi wajib diisi.',
+            'gambar.required' => 'Gambar sampul materi edukasi wajib diunggah.',
             'gambar.image' => 'File sampul harus berupa gambar yang valid.',
             'gambar.mimes' => 'Format gambar harus JPEG, PNG, JPG, atau WebP.',
             'gambar.max' => 'Ukuran gambar maksimal 3 MB.',
         ]);
 
-        $gambarPath = null;
-        if ($request->hasFile('gambar')) {
-            $file = $request->file('gambar');
-            $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
-            $destination = public_path('uploads/edukasi');
-            if (! file_exists($destination)) {
-                mkdir($destination, 0755, true);
-            }
-            $file->move($destination, $filename);
-            $gambarPath = 'uploads/edukasi/'.$filename;
+        $file = $request->file('gambar');
+        $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+        $destination = public_path('uploads/edukasi');
+        if (! file_exists($destination)) {
+            mkdir($destination, 0755, true);
         }
+        $file->move($destination, $filename);
+        $gambarPath = 'uploads/edukasi/'.$filename;
 
         Edukasi::create([
             'users_id' => Auth::id(),

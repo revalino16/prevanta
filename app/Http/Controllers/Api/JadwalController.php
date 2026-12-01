@@ -87,6 +87,9 @@ class JadwalController extends Controller
             'waktu_selesai' => $request->filled('waktu_selesai')
                 ? substr(trim((string) $request->input('waktu_selesai')), 0, 5)
                 : '11:30',
+            'lokasi' => $request->filled('lokasi')
+                ? trim((string) $request->input('lokasi'))
+                : Jadwal::DEFAULT_LOKASI,
         ]);
 
         $validated = $request->validate([
@@ -110,7 +113,7 @@ class JadwalController extends Controller
             'tanggal' => $validated['tanggal'],
             'waktu_mulai' => $validated['waktu_mulai'].':00',
             'waktu_selesai' => ! empty($validated['waktu_selesai']) ? $validated['waktu_selesai'].':00' : null,
-            'lokasi' => $validated['lokasi'] ?? null,
+            'lokasi' => $validated['lokasi'] ?? Jadwal::DEFAULT_LOKASI,
             'keterangan' => $validated['keterangan'] ?? null,
         ]);
 

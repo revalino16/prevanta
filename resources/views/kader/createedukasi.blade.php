@@ -184,7 +184,7 @@
             <div class="form-group">
                 <div class="form-label-row">
                     <label>
-                        Gambar Sampul Panduan <span class="req">(Opsional)</span>
+                        Gambar Sampul Panduan <span class="req">*</span>
                     </label>
                     <span class="field-hint-top">JPG, PNG, atau WebP (Maks 3MB)</span>
                 </div>
@@ -216,7 +216,7 @@
 
                 <div class="form-hint">
                     <i class="fa-regular fa-circle-question"></i>
-                    Jika tidak diunggah, sistem akan menggunakan gambar ilustrasi bawaan yang relevan.
+                    Gambar sampul wajib diunggah untuk setiap materi edukasi baru.
                 </div>
             </div>
 
@@ -344,6 +344,16 @@ document.addEventListener('DOMContentLoaded', () => {
         previewImg.src = '';
         previewBox.style.display = 'none';
         dropzone.style.display = 'block';
+    });
+
+    const formEdukasi = document.getElementById('formEdukasi');
+    formEdukasi.addEventListener('submit', (e) => {
+        if (!fileInput.files || fileInput.files.length === 0) {
+            e.preventDefault();
+            dropzone.style.borderColor = '#C0392B';
+            alert('Gambar sampul materi edukasi wajib diunggah.');
+            dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
     });
 
     // 3. Word counter

@@ -12,8 +12,12 @@ class Jadwal extends Model
 {
     use SoftDeletes;
 
+    public const DEFAULT_LOKASI = 'Posyandu Jambu 77';
+
     protected $table = 'jadwal';
+
     public $timestamps = false;
+
     protected $fillable = [
         'users_id',
         'jenis_kegiatan',
@@ -23,26 +27,21 @@ class Jadwal extends Model
         'lokasi',
         'keterangan',
     ];
+
     protected $casts = [
         'tanggal' => 'date',
         'deleted_at' => 'datetime',
     ];
-
-
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(Users::class, 'users_id');
     }
 
-
-
     public function notificationLogs(): HasMany
     {
         return $this->hasMany(JadwalNotificationLog::class, 'jadwal_id');
     }
-
-
 
     /**
      * Format jam tampilan: "08.00 - 11.30 WIB" (fallback aman bila kolom kosong).
@@ -59,8 +58,6 @@ class Jadwal extends Model
         return "{$mulai} WIB - Selesai";
     }
 
-
-
     public function getWaktuMulaiShortAttribute(): string
     {
         if (! $this->waktu_mulai) {
@@ -73,8 +70,6 @@ class Jadwal extends Model
             return substr((string) $this->waktu_mulai, 0, 5);
         }
     }
-
-
 
     public function getWaktuSelesaiShortAttribute(): ?string
     {
@@ -89,8 +84,6 @@ class Jadwal extends Model
         }
     }
 
-
-    
     private function formatTimeDot(?string $raw): ?string
     {
         if ($raw === null || trim($raw) === '') {

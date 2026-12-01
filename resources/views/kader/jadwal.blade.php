@@ -265,7 +265,7 @@
                             <label for="lokasi" class="form-label">Lokasi Posyandu</label>
                             <input type="text" name="lokasi" id="lokasi" class="form-input"
                                 placeholder="Misal: Posyandu Jambu 77"
-                                value="{{ old('lokasi') }}">
+                                value="{{ old('lokasi', \App\Models\Jadwal::DEFAULT_LOKASI) }}">
                         </div>
 
                         <div class="form-group">

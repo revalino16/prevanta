@@ -125,7 +125,7 @@ class JadwalNotificationService
                 'waktu_mulai' => (string) ($payload['waktu_mulai'] ?? '08:00'),
                 'waktu_selesai' => (string) ($payload['waktu_selesai'] ?? '11:30'),
                 'waktu_label' => (string) ($payload['waktu_label'] ?? '08.00 - 11.30 WIB'),
-                'lokasi' => (string) ($payload['lokasi'] ?? 'Posyandu Terpadu'),
+                'lokasi' => (string) ($payload['lokasi'] ?? Jadwal::DEFAULT_LOKASI),
                 'sound' => (string) $device->preferred_sound,
                 'channel_id' => $device->resolveAndroidChannelId(),
             ];
@@ -253,7 +253,7 @@ class JadwalNotificationService
             'waktu_mulai' => $jadwal->waktu_mulai_short,
             'waktu_selesai' => $jadwal->waktu_selesai_short,
             'waktu_label' => $jadwal->waktu_label,
-            'lokasi' => $jadwal->lokasi ?: 'Posyandu Terpadu',
+            'lokasi' => $jadwal->lokasi ?: Jadwal::DEFAULT_LOKASI,
             'keterangan' => $jadwal->keterangan,
         ];
     }
@@ -267,7 +267,7 @@ class JadwalNotificationService
         $kegiatan = (string) ($payload['jenis_kegiatan'] ?? 'Kegiatan Posyandu');
         $tanggalLabel = (string) ($payload['tanggal_label'] ?? $payload['tanggal'] ?? '');
         $waktuLabel = (string) ($payload['waktu_label'] ?? '08.00 - 11.30 WIB');
-        $lokasi = (string) ($payload['lokasi'] ?? 'Posyandu Terpadu');
+        $lokasi = (string) ($payload['lokasi'] ?? Jadwal::DEFAULT_LOKASI);
 
         return match ($eventType) {
             'created' => [

@@ -65,6 +65,9 @@ class JadwalController extends Controller
             'waktu_selesai' => $request->filled('waktu_selesai')
                 ? substr(trim((string) $request->input('waktu_selesai')), 0, 5)
                 : '11:30',
+            'lokasi' => $request->filled('lokasi')
+                ? trim((string) $request->input('lokasi'))
+                : Jadwal::DEFAULT_LOKASI,
         ]);
 
         $request->validate([
