@@ -13,7 +13,7 @@ class VerifyPasswordOtpApiRequest extends VerifyPasswordOtpRequest
     {
         return [
             ...parent::rules(),
-            'email' => ['bail', 'required', 'string', 'email', 'max:100'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255'],
         ];
     }
 }

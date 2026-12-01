@@ -13,7 +13,7 @@ class ResetPasswordWithOtpApiRequest extends ResetPasswordWithOtpRequest
     {
         return [
             ...parent::rules(),
-            'email' => ['bail', 'required', 'string', 'email', 'max:100'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255'],
             'reset_token' => ['bail', 'required', 'string', 'size:64'],
         ];
     }

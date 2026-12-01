@@ -27,7 +27,7 @@ class RequestPasswordOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['bail', 'required', 'string', 'email', 'max:100'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255'],
         ];
     }
 
@@ -39,7 +39,7 @@ class RequestPasswordOtpRequest extends FormRequest
         return [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
+            'email.max' => 'Email maksimal 255 karakter.',
         ];
     }
 }

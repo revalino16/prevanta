@@ -29,7 +29,7 @@ class UpdateProfilOrangTuaRequest extends FormRequest
         return [
             'nama' => ['bail', 'required', 'string', 'min:2', 'max:60', 'regex:/^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/'],
             'nik' => ['bail', 'required', 'digits:16', Rule::unique('orang_tua', 'nik')->ignore($orangTua?->id)],
-            'email' => ['bail', 'required', 'string', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id)],
+            'email' => ['bail', 'required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'no_hp' => ['bail', 'required', 'digits_between:8,13'],
             'foto_profil' => [
                 'bail',
@@ -94,7 +94,7 @@ class UpdateProfilOrangTuaRequest extends FormRequest
             'email.required' => 'Email wajib diisi.',
             'email.string' => 'Email harus berupa teks yang valid.',
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
+            'email.max' => 'Email maksimal 255 karakter.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
 
             'no_hp.required' => 'No. HP / WhatsApp wajib diisi.',

@@ -35,7 +35,7 @@ class ResetPasswordWithOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['sometimes', 'required', 'string', 'email', 'max:100'],
+            'email' => ['sometimes', 'required', 'string', 'email', 'max:255'],
             'reset_token' => ['sometimes', 'required', 'string', 'size:64'],
             'password' => ['bail', 'required', 'string', 'min:8', 'max:64', 'confirmed'],
             'password_confirmation' => ['bail', 'required', 'string', 'min:8', 'max:64'],
@@ -50,7 +50,7 @@ class ResetPasswordWithOtpRequest extends FormRequest
         return [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
+            'email.max' => 'Email maksimal 255 karakter.',
             'reset_token.required' => 'Token reset kata sandi wajib diisi.',
             'reset_token.size' => 'Token reset kata sandi tidak valid.',
             'password.required' => 'Kata sandi baru wajib diisi.',

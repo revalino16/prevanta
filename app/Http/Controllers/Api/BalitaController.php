@@ -411,7 +411,7 @@ class BalitaController extends Controller
             'nik' => 'required|digits:16|unique:balita,nik,'.$id,
             'tanggal_lahir' => 'required|date|before_or_equal:today',
             'jenis_kelamin' => 'required|in:L,P',
-            'alamat' => 'nullable|string',
+            'alamat' => 'required|string',
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'nama.regex' => 'Nama balita hanya boleh berisi huruf, spasi, titik, atau tanda kutip (tidak boleh ada simbol atau angka).',

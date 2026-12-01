@@ -35,7 +35,7 @@ class VerifyPasswordOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['sometimes', 'required', 'string', 'email', 'max:100'],
+            'email' => ['sometimes', 'required', 'string', 'email', 'max:255'],
             'otp' => ['bail', 'required', 'digits:6'],
         ];
     }
@@ -48,7 +48,7 @@ class VerifyPasswordOtpRequest extends FormRequest
         return [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
+            'email.max' => 'Email maksimal 255 karakter.',
             'otp.required' => 'Kode OTP wajib diisi.',
             'otp.digits' => 'Kode OTP harus berupa tepat 6 digit angka.',
         ];

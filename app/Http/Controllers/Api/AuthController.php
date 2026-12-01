@@ -95,7 +95,7 @@ class AuthController extends Controller
                 'required',
                 'string',
                 'email',
-                'max:100',
+                'max:255',
                 'unique:users,email',
             ],
             'no_hp' => [
@@ -129,7 +129,7 @@ class AuthController extends Controller
 
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 100 karakter.',
+            'email.max' => 'Email maksimal 255 karakter.',
             'email.unique' => 'Email sudah digunakan.',
 
             'no_hp.required' => 'No. HP wajib diisi.',
