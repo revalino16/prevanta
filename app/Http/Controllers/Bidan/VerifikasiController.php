@@ -8,6 +8,8 @@ use App\Models\Verifikasi;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class VerifikasiController extends Controller
@@ -92,7 +94,26 @@ class VerifikasiController extends Controller
         }
 
         $namaBalita = $pengukuran->balita?->nama ?? 'balita';
+        $nikBalita = $pengukuran->balita?->nik ?? '-';
+        $tanggalUkur = $pengukuran->tanggal_pengukuran?->locale('id')->translatedFormat('d M Y') ?? '-';
+
         $pengukuran->delete();
+
+        $now = now('Asia/Jakarta');
+        $notifications = array_values(array_filter(
+            Cache::get('kader_rejection_notifications', []),
+            fn (array $item): bool => ($item['expires_at'] ?? PHP_INT_MAX) > $now->timestamp
+        ));
+        array_unshift($notifications, [
+            'id' => (string) Str::uuid(),
+            'nama_balita' => $namaBalita,
+            'nik_balita' => $nikBalita,
+            'tanggal_pengukuran' => $tanggalUkur,
+            'created_at' => $now->format('d M Y H:i'),
+            'expires_at' => $now->copy()->addMonths(3)->timestamp,
+            'read_by' => [],
+        ]);
+        Cache::put('kader_rejection_notifications', array_slice($notifications, 0, 30), $now->copy()->addMonths(3));
 
         return redirect()
             ->back()

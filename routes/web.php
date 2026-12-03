@@ -109,6 +109,24 @@ Route::middleware(['auth', 'role:bidan'])
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
+        Route::post('/notifikasi/baca', function () {
+            $userId = auth()->id();
+            $notifications = \Illuminate\Support\Facades\Cache::get('kader_rejection_notifications', []);
+            $updated = array_map(function (array $item) use ($userId): array {
+                $readBy = $item['read_by'] ?? [];
+                if ($userId && ! in_array($userId, $readBy, true)) {
+                    $readBy[] = $userId;
+                }
+                $item['read_by'] = $readBy;
+
+                return $item;
+            }, $notifications);
+
+            \Illuminate\Support\Facades\Cache::put('kader_rejection_notifications', $updated, now()->addMonths(3));
+
+            return response()->json(['ok' => true]);
+        })->name('notifikasi.read');
+
         Route::get('/dashboard/ekspor-excel', [DashboardController::class, 'exportTrendExcel'])
             ->name('dashboard.export-excel');
 
@@ -145,6 +163,24 @@ Route::middleware(['auth', 'role:kader'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
+
+        Route::post('/notifikasi/baca', function () {
+            $userId = auth()->id();
+            $notifications = \Illuminate\Support\Facades\Cache::get('kader_rejection_notifications', []);
+            $updated = array_map(function (array $item) use ($userId): array {
+                $readBy = $item['read_by'] ?? [];
+                if ($userId && ! in_array($userId, $readBy, true)) {
+                    $readBy[] = $userId;
+                }
+                $item['read_by'] = $readBy;
+
+                return $item;
+            }, $notifications);
+
+            \Illuminate\Support\Facades\Cache::put('kader_rejection_notifications', $updated, now()->addMonths(3));
+
+            return response()->json(['ok' => true]);
+        })->name('notifikasi.read');
 
         Route::get('/dashboard/ekspor-excel', [DashboardController::class, 'exportTrendExcel'])
             ->name('dashboard.export-excel');
