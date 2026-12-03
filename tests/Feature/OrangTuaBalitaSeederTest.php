@@ -4,7 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Balita;
 use App\Models\OrangTua;
+use App\Models\Pengukuran;
 use App\Models\Users;
+use App\Support\AnthropometricMeasurementLimits;
+use App\Support\BalitaGrowthChartBuilder;
+use Carbon\Carbon;
 use Database\Seeders\OrangTuaBalitaSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
@@ -58,7 +62,7 @@ class OrangTuaBalitaSeederTest extends TestCase
 
         $unverifiedBalita = $balitaList->firstWhere('nik', '3512010809260003');
         $this->assertNotNull($unverifiedBalita);
-        $this->assertSame(1, $unverifiedBalita->pengukuran()->count());
+        $this->assertSame(3, $unverifiedBalita->pengukuran()->count());
         $this->assertSame(0, $unverifiedBalita->pengukuran()->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))->count());
 
         $secondParent = Users::where('email', 'budi.santoso@gmail.com')->first();
@@ -71,24 +75,67 @@ class OrangTuaBalitaSeederTest extends TestCase
 
         $this->assertSame(7, Balita::count());
 
-        $expectedVerifiedStatuses = [
-            '3512011205210001' => 'normal',
-            '3512015508240002' => 'pendek',
-            '3512011409240004' => 'sangat pendek',
-            '3512015006260005' => 'normal',
-            '3512016212220006' => 'pendek',
-            '3512012003260007' => 'sangat pendek',
+        $expectedChildrenSpecs = [
+            '3512011205210001' => ['months' => 60, 'verified' => true, 'status' => 'normal'],
+            '3512015508240002' => ['months' => 24, 'verified' => true, 'status' => 'pendek'],
+            '3512010809260003' => ['months' => 3, 'verified' => false, 'status' => 'normal'],
+            '3512011409240004' => ['months' => 24, 'verified' => true, 'status' => 'sangat pendek'],
+            '3512015006260005' => ['months' => 6, 'verified' => true, 'status' => 'normal'],
+            '3512016212220006' => ['months' => 48, 'verified' => true, 'status' => 'pendek'],
+            '3512012003260007' => ['months' => 9, 'verified' => true, 'status' => 'sangat pendek'],
         ];
 
-        foreach ($expectedVerifiedStatuses as $nik => $expectedStatus) {
+        $chartBuilder = app(BalitaGrowthChartBuilder::class);
+
+        foreach ($expectedChildrenSpecs as $nik => $spec) {
             $child = Balita::where('nik', $nik)->first();
             $this->assertNotNull($child);
-            $latestVerified = $child->pengukuran()
-                ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
-                ->latest('tanggal_pengukuran')
-                ->first();
-            $this->assertNotNull($latestVerified, "Expected verified measurement for NIK {$nik}");
-            $this->assertSame($expectedStatus, $latestVerified->status_pertumbuhan, "Unexpected status for NIK {$nik}");
+
+            $birthDate = Carbon::parse($child->tanggal_lahir);
+            $measurements = $child->pengukuran()->oldest('tanggal_pengukuran')->get();
+            $this->assertCount($spec['months'], $measurements, "Expected {$spec['months']} monthly measurements for NIK {$nik}");
+
+            $agesInMonths = $measurements
+                ->map(fn (Pengukuran $m): int => (int) $birthDate->diffInMonths(Carbon::parse($m->tanggal_pengukuran)))
+                ->all();
+            $this->assertSame(range(1, $spec['months']), $agesInMonths, "Measurements must cover consecutive months 1..{$spec['months']} for NIK {$nik}");
+
+            $previousHeight = 0.0;
+            $previousWeight = 0.0;
+            foreach ($measurements as $measurement) {
+                $height = (float) $measurement->tinggi_badan;
+                $weight = (float) $measurement->berat_badan;
+                $head = (float) $measurement->lingkar_kepala;
+                $arm = (float) $measurement->lingkar_lengan_atas;
+
+                $this->assertGreaterThan($previousHeight, $height);
+                $this->assertGreaterThan($previousWeight, $weight);
+                $this->assertGreaterThanOrEqual(AnthropometricMeasurementLimits::HEIGHT_MIN_CM, $height);
+                $this->assertLessThanOrEqual(AnthropometricMeasurementLimits::HEIGHT_MAX_CM, $height);
+                $this->assertGreaterThanOrEqual(AnthropometricMeasurementLimits::WEIGHT_MIN_KG, $weight);
+                $this->assertLessThanOrEqual(AnthropometricMeasurementLimits::WEIGHT_MAX_KG, $weight);
+                $this->assertGreaterThanOrEqual(AnthropometricMeasurementLimits::HEAD_CIRCUMFERENCE_MIN_CM, $head);
+                $this->assertLessThanOrEqual(AnthropometricMeasurementLimits::HEAD_CIRCUMFERENCE_MAX_CM, $head);
+                $this->assertGreaterThanOrEqual(AnthropometricMeasurementLimits::ARM_CIRCUMFERENCE_MIN_CM, $arm);
+                $this->assertLessThanOrEqual(AnthropometricMeasurementLimits::ARM_CIRCUMFERENCE_MAX_CM, $arm);
+
+                $previousHeight = $height;
+                $previousWeight = $weight;
+            }
+
+            if ($spec['verified']) {
+                $verifiedMeasurements = $child->pengukuran()
+                    ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+                    ->oldest('tanggal_pengukuran')
+                    ->get();
+                $this->assertCount($spec['months'], $verifiedMeasurements, "Expected all measurements verified for NIK {$nik}");
+                $this->assertSame($spec['status'], $verifiedMeasurements->last()->status_pertumbuhan, "Unexpected status for NIK {$nik}");
+
+                $charts = $chartBuilder->build($verifiedMeasurements, $birthDate, (string) $child->jenis_kelamin);
+                $this->assertCount($spec['months'], $charts['tb-u']['points']);
+                $this->assertCount($spec['months'], $charts['bb-u']['points']);
+                $this->assertCount($spec['months'], $charts['bb-tb']['points']);
+            }
         }
     }
 
@@ -120,6 +167,23 @@ class OrangTuaBalitaSeederTest extends TestCase
         ]);
 
         $this->seed(OrangTuaBalitaSeeder::class);
+
+        // Simulasikan data pengukuran lama dengan tanggal berbeda (mis. sisa seeder lama) agar dipastikan dibersihkan saat re-seed
+        $rayyan = Balita::where('nik', '3512011205210001')->firstOrFail();
+        $kader = Users::where('email', 'kader@prevanta.id')->firstOrFail();
+        Pengukuran::create([
+            'balita_id' => $rayyan->id,
+            'kader_id' => $kader->id,
+            'tanggal_pengukuran' => Carbon::parse($rayyan->tanggal_lahir)->addDays(15)->toDateString(),
+            'berat_badan' => 4.10,
+            'tinggi_badan' => 52.00,
+            'posisi_pengukuran' => 'terlentang',
+            'lingkar_kepala' => 36.00,
+            'lingkar_lengan_atas' => 11.20,
+            'z_score' => 0.00,
+            'status_pertumbuhan' => 'normal',
+        ]);
+
         $this->seed(OrangTuaBalitaSeeder::class);
 
         $count = Users::where('email', 'orangtua@gmail.com')->count();
@@ -127,7 +191,32 @@ class OrangTuaBalitaSeederTest extends TestCase
         $this->assertSame(3, Users::where('role', 'orang_tua')->count());
         $this->assertSame(3, OrangTua::count());
         $this->assertSame(7, Balita::count());
+        $this->assertSame(60, $rayyan->pengukuran()->count());
         $this->assertDatabaseMissing('users', ['email' => 'hendra.wali@gmail.com']);
+    }
+
+    /**
+     * Pastikan rentang bulanan 1..N tetap akurat tanpa loncatan meski seeder dijalankan di akhir bulan (tanggal 31).
+     */
+    public function test_seeder_generates_contiguous_months_on_month_end_date(): void
+    {
+        Carbon::setTestNow(Carbon::create(2026, 3, 31));
+
+        try {
+            $this->seed(OrangTuaBalitaSeeder::class);
+
+            $rayyan = Balita::where('nik', '3512011205210001')->firstOrFail();
+            $birthDate = Carbon::parse($rayyan->tanggal_lahir);
+            $ages = $rayyan->pengukuran()
+                ->oldest('tanggal_pengukuran')
+                ->get()
+                ->map(fn (Pengukuran $m): int => (int) $birthDate->diffInMonths(Carbon::parse($m->tanggal_pengukuran)))
+                ->all();
+
+            $this->assertSame(range(1, 60), $ages);
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     private function createTestSchema(): void
