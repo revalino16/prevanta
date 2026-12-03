@@ -383,14 +383,6 @@
                         Alamat Lengkap Domisili <span class="req">*</span>
                     </label>
 
-                    <label class="same-address-check">
-                        <input
-                            type="checkbox"
-                            id="sameAddressCheck"
-                        >
-                        Sama dengan alamat Orang Tua
-                    </label>
-
                 </div>
 
                 <textarea
