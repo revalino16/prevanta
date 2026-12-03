@@ -129,6 +129,9 @@ Route::middleware(['auth', 'role:bidan'])
 
         Route::post('/verifikasi/{pengukuran}', [Bidan\VerifikasiController::class, 'store'])
             ->name('verifikasi.store');
+
+        Route::delete('/verifikasi/{pengukuran}', [Bidan\VerifikasiController::class, 'destroy'])
+            ->name('verifikasi.destroy');
     });
 
 // =====================================================

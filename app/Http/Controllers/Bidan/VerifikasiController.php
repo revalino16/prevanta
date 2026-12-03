@@ -81,6 +81,24 @@ class VerifikasiController extends Controller
             ->with('success', 'Hasil pengukuran balita '.$pengukuran->balita->nama.' berhasil diverifikasi.');
     }
 
+    public function destroy(int|string $pengukuranId): RedirectResponse
+    {
+        $pengukuran = Pengukuran::with(['balita', 'verifikasi'])->findOrFail($pengukuranId);
+
+        if ($pengukuran->verifikasi?->status === 'terverifikasi') {
+            return redirect()
+                ->back()
+                ->with('error', 'Pengukuran yang sudah terverifikasi tidak dapat ditolak.');
+        }
+
+        $namaBalita = $pengukuran->balita?->nama ?? 'balita';
+        $pengukuran->delete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Pengukuran ' . $namaBalita . ' ditolak dan dihapus. Kader dapat melakukan pengukuran ulang.');
+    }
+
     public function export()
     {
         $verifikasi = Verifikasi::with([
