@@ -48,7 +48,7 @@
 </head>
 <body class="min-h-screen bg-[#f7f0f2] flex items-stretch">
 
-    <!-- ======== LEFT PANEL: Illustration ======== -->
+    
     <div class="hidden lg:flex lg:w-[45%] xl:w-[42%] relative bg-[#fdf0f3] items-center justify-center p-10 overflow-hidden">
         <!-- Decorative blobs -->
         <div class="absolute top-0 left-0 w-72 h-72 bg-rose-200/40 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
