@@ -144,6 +144,10 @@
                                 <div class="m-top">
 
                                     @if ($pengukuran)
+                                        <span class="m-date" style="color: #64748b; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; margin-right: 8px;">
+                                            <i class="fa-regular fa-calendar"></i>
+                                            {{ \Carbon\Carbon::parse($pengukuran->tanggal_pengukuran)->locale('id')->translatedFormat('d F Y') }}
+                                        </span>
                                         <span class="highlight highlight-{{ $statusKey }}">
                                             {{ $highlightLabel }}
                                         </span>
@@ -455,6 +459,13 @@
                         Batal
                     </button>
 
+                    <button type="button" class="verif-btn-cancel"
+                        style="background: #fee2e2; color: #b91c1c; border-color: #fecaca;"
+                        onclick="confirmRejectPengukuran()">
+                        <i class="fa-solid fa-ban"></i>
+                        Tolak Pengukuran
+                    </button>
+
                     <button type="submit" class="verif-btn-submit" id="verifSubmitBtn">
                         <i class="fa-solid fa-circle-check"></i>
                         Verifikasi Sekarang
@@ -464,8 +475,35 @@
 
             </form>
 
+            <form id="verifRejectForm" method="POST" action="" style="display: none;">
+                @csrf
+                @method('DELETE')
+            </form>
+
         </div>
 
+    </div>
+
+    {{-- MODAL KONFIRMASI TOLAK PENGUKURAN --}}
+    <div id="verifRejectConfirmModal" class="verif-confirm-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="verifRejectConfirmTitle" hidden>
+        <div class="verif-confirm-card">
+            <div class="verif-confirm-icon">
+                <i class="fa-solid fa-ban"></i>
+            </div>
+            <h3 id="verifRejectConfirmTitle" class="verif-confirm-title">Tolak dan hapus pengukuran ini?</h3>
+            <p class="verif-confirm-text">
+                Kader akan dapat melakukan pengukuran ulang untuk balita ini di bulan yang sama.
+            </p>
+            <div class="verif-confirm-actions">
+                <button type="button" class="verif-confirm-btn-cancel" onclick="closeRejectConfirmModal()">
+                    Batal
+                </button>
+                <button type="button" class="verif-confirm-btn-submit" onclick="submitRejectPengukuran()">
+                    Ya, Tolak Pengukuran
+                </button>
+            </div>
+        </div>
     </div>
 
 
@@ -474,6 +512,86 @@
 
 @push('styles')
     @vite('resources/css/kader/monitoringbalita.css')
+    <style>
+        .verif-confirm-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .verif-confirm-backdrop[hidden] {
+            display: none;
+        }
+        .verif-confirm-card {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px 24px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+        }
+        .verif-confirm-icon {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: #b91c1c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .verif-confirm-title {
+            margin: 0 0 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .verif-confirm-text {
+            margin: 0 0 22px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+        .verif-confirm-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .verif-confirm-btn-cancel,
+        .verif-confirm-btn-submit {
+            flex: 1;
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+        .verif-confirm-btn-cancel {
+            background: #f5f3ef;
+            color: #334155;
+            border-color: #e2e8f0;
+        }
+        .verif-confirm-btn-cancel:hover {
+            background: #eae6df;
+        }
+        .verif-confirm-btn-submit {
+            background: #9f1239;
+            color: #ffffff;
+        }
+        .verif-confirm-btn-submit:hover {
+            background: #881337;
+        }
+    </style>
 @endpush
 
 
@@ -482,6 +600,18 @@
 
     <script>
         const verifRouteBase = '{{ url('bidan/verifikasi') }}';
+
+        function confirmRejectPengukuran() {
+            document.getElementById('verifRejectConfirmModal').hidden = false;
+        }
+
+        function closeRejectConfirmModal() {
+            document.getElementById('verifRejectConfirmModal').hidden = true;
+        }
+
+        function submitRejectPengukuran() {
+            document.getElementById('verifRejectForm').submit();
+        }
 
         function openVerifModal(btn) {
             const id = btn.dataset.pengukuranId;
@@ -512,6 +642,7 @@
 
             const zscore = btn.dataset.zscore;
             document.getElementById('vZscore').textContent = zscore !== '-' ? 'Z-Score: ' + zscore : '';
+            document.getElementById('verifRejectForm').action = verifRouteBase + '/' + id;
 
             // Reset form
             document.getElementById('verifForm').action = verifRouteBase + '/' + id;
