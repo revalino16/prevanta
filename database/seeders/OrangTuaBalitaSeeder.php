@@ -12,6 +12,7 @@ use App\Models\Pengukuran;
 use App\Models\Users;
 use App\Models\Verifikasi;
 use App\Models\VitaminBalita;
+use App\Support\HeightForAgeZScoreCalculator;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -19,12 +20,13 @@ use Illuminate\Support\Facades\Hash;
 class OrangTuaBalitaSeeder extends Seeder
 {
     /**
-     * Run the database seeds for testing the mobile application.
+     * Run the database seeds for testing the mobile and web applications.
      */
     public function run(): void
     {
         $kader = $this->ensureKaderExists();
         $bidan = $this->ensureBidanExists();
+        $calculator = app(HeightForAgeZScoreCalculator::class);
 
         $this->seedJenisImunisasiDanVitamin();
         $this->seedJadwalPosyandu($kader);
@@ -77,7 +79,20 @@ class OrangTuaBalitaSeeder extends Seeder
                 );
 
                 if (! empty($childData['measurements'])) {
+                    $birthDate = Carbon::parse($childData['tanggal_lahir']);
+
                     foreach ($childData['measurements'] as $measurementData) {
+                        $measurementDate = Carbon::parse($measurementData['tanggal_pengukuran']);
+                        $posisiPengukuran = $birthDate->diffInDays($measurementDate) <= 730 ? 'terlentang' : 'berdiri';
+                        $zScore = $calculator->calculate(
+                            $childData['jenis_kelamin'],
+                            $birthDate,
+                            $measurementDate,
+                            (float) $measurementData['tinggi_badan'],
+                            $posisiPengukuran,
+                        );
+                        $statusPertumbuhan = $calculator->status($zScore);
+
                         $pengukuran = Pengukuran::updateOrCreate(
                             [
                                 'balita_id' => $balita->id,
@@ -87,24 +102,29 @@ class OrangTuaBalitaSeeder extends Seeder
                                 'kader_id' => $kader->id,
                                 'berat_badan' => $measurementData['berat_badan'],
                                 'tinggi_badan' => $measurementData['tinggi_badan'],
-                                'posisi_pengukuran' => $measurementData['posisi_pengukuran'],
+                                'posisi_pengukuran' => $posisiPengukuran,
                                 'lingkar_kepala' => $measurementData['lingkar_kepala'],
                                 'lingkar_lengan_atas' => $measurementData['lingkar_lengan_atas'],
-                                'z_score' => $measurementData['z_score'],
-                                'status_pertumbuhan' => $measurementData['status_pertumbuhan'],
+                                'z_score' => $zScore,
+                                'status_pertumbuhan' => $statusPertumbuhan,
                             ]
                         );
 
-                        Verifikasi::updateOrCreate(
-                            ['pengukuran_id' => $pengukuran->id],
-                            [
-                                'bidan_id' => $bidan->id,
-                                'tanggal_verifikasi' => $measurementData['verifikasi']['tanggal_verifikasi'],
-                                'status' => $measurementData['verifikasi']['status'],
-                                'catatan_penyuluhan' => $measurementData['verifikasi']['catatan_penyuluhan'],
-                                'tindak_lanjut' => $measurementData['verifikasi']['tindak_lanjut'],
-                            ]
-                        );
+                        if (! empty($measurementData['verifikasi'])) {
+                            Verifikasi::updateOrCreate(
+                                ['pengukuran_id' => $pengukuran->id],
+                                [
+                                    'bidan_id' => $bidan->id,
+                                    'tanggal_verifikasi' => $measurementData['verifikasi']['tanggal_verifikasi'],
+                                    'status' => $measurementData['verifikasi']['status'],
+                                    'catatan_penyuluhan' => $measurementData['verifikasi']['catatan_penyuluhan'],
+                                    'tindak_lanjut' => $measurementData['verifikasi']['tindak_lanjut'],
+                                ]
+                            );
+                        } else {
+                            // Pengukuran dari kader yang belum diverifikasi bidan tidak memiliki baris verifikasi terverifikasi
+                            Verifikasi::where('pengukuran_id', $pengukuran->id)->delete();
+                        }
                     }
                 }
 
@@ -244,7 +264,7 @@ class OrangTuaBalitaSeeder extends Seeder
 
         return [
             // =========================================================================
-            // AKUN 1: Default Test Account (Ibu dengan 2 Balita Status Normal)
+            // AKUN 1: Siti Aminah (3 Anak: 5 tahun [Normal], 2 tahun [Pendek], 3 bulan [Belum Verifikasi Bidan])
             // =========================================================================
             [
                 'nama' => 'Siti Aminah',
@@ -256,21 +276,18 @@ class OrangTuaBalitaSeeder extends Seeder
                 'jenis_kelamin' => 'P',
                 'children' => [
                     [
-                        'nama' => 'Muhammad Rayyan Al-Fatih',
-                        'nik' => '3512011205240001',
-                        'tanggal_lahir' => $today->copy()->subMonths(18)->toDateString(),
+                        'nama' => 'Muhammad Rayyan Al Fatih',
+                        'nik' => '3512011205210001',
+                        'tanggal_lahir' => $today->copy()->subYears(5)->toDateString(),
                         'jenis_kelamin' => 'L',
                         'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(2)->toDateString(),
-                                'berat_badan' => 10.60,
-                                'tinggi_badan' => 80.50,
-                                'posisi_pengukuran' => 'berdiri',
-                                'lingkar_kepala' => 46.80,
-                                'lingkar_lengan_atas' => 14.80,
-                                'z_score' => 0.10,
-                                'status_pertumbuhan' => 'normal',
+                                'berat_badan' => 18.00,
+                                'tinggi_badan' => 108.50,
+                                'lingkar_kepala' => 50.80,
+                                'lingkar_lengan_atas' => 16.80,
                                 'verifikasi' => [
                                     'tanggal_verifikasi' => $today->copy()->subMonths(2)->toDateString(),
                                     'status' => 'terverifikasi',
@@ -280,102 +297,117 @@ class OrangTuaBalitaSeeder extends Seeder
                             ],
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
-                                'berat_badan' => 11.00,
-                                'tinggi_badan' => 81.80,
-                                'posisi_pengukuran' => 'berdiri',
-                                'lingkar_kepala' => 47.20,
-                                'lingkar_lengan_atas' => 15.00,
-                                'z_score' => 0.15,
-                                'status_pertumbuhan' => 'normal',
+                                'berat_badan' => 18.30,
+                                'tinggi_badan' => 109.20,
+                                'lingkar_kepala' => 51.00,
+                                'lingkar_lengan_atas' => 17.00,
                                 'verifikasi' => [
                                     'tanggal_verifikasi' => $today->copy()->subMonths(1)->toDateString(),
                                     'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'Kenaikan berat badan dan tinggi badan adekuat. Pertahankan asupan makanan.',
+                                    'catatan_penyuluhan' => 'Kenaikan berat badan dan tinggi badan adekuat. Pertahankan asupan gizi seimbang.',
                                     'tindak_lanjut' => 'tidak_perlu',
                                 ],
                             ],
                             [
                                 'tanggal_pengukuran' => $today->copy()->subDays(5)->toDateString(),
-                                'berat_badan' => 11.40,
-                                'tinggi_badan' => 82.60,
-                                'posisi_pengukuran' => 'berdiri',
-                                'lingkar_kepala' => 47.50,
-                                'lingkar_lengan_atas' => 15.20,
-                                'z_score' => 0.20,
-                                'status_pertumbuhan' => 'normal',
+                                'berat_badan' => 18.60,
+                                'tinggi_badan' => 110.00,
+                                'lingkar_kepala' => 51.20,
+                                'lingkar_lengan_atas' => 17.20,
                                 'verifikasi' => [
                                     'tanggal_verifikasi' => $today->copy()->subDays(5)->toDateString(),
                                     'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'Pertumbuhan normal sesuai kurva WHO. Lanjutkan pola makan gizi seimbang.',
+                                    'catatan_penyuluhan' => 'Pertumbuhan normal sesuai kurva WHO. Lanjutkan pola makan bergizi dan aktivitas fisik.',
                                     'tindak_lanjut' => 'tidak_perlu',
                                 ],
                             ],
                         ],
                         'immunizations' => [
-                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(18)->addDays(2)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(17)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Polio', 'tanggal' => $today->copy()->subMonths(17)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'DPT', 'tanggal' => $today->copy()->subMonths(16)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subYears(5)->addDays(2)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subYears(5)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subYears(5)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'DPT-HB-Hib 1', 'tanggal' => $today->copy()->subYears(5)->addMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Campak Rubella (MR 1)', 'tanggal' => $today->copy()->subYears(5)->addMonths(9)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
                         'vitamins' => [
-                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(10)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Vitamin A Merah', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Vitamin A Merah', 'tanggal' => $today->copy()->subMonths(4)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Obat Cacing', 'tanggal' => $today->copy()->subMonths(4)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
                     ],
                     [
                         'nama' => 'Aisyah Humaira',
-                        'nik' => '3512015508250002',
-                        'tanggal_lahir' => $today->copy()->subMonths(7)->toDateString(),
+                        'nik' => '3512015508240002',
+                        'tanggal_lahir' => $today->copy()->subYears(2)->toDateString(),
                         'jenis_kelamin' => 'P',
                         'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
-                                'berat_badan' => 7.10,
-                                'tinggi_badan' => 65.00,
-                                'posisi_pengukuran' => 'terlentang',
-                                'lingkar_kepala' => 42.50,
+                                'berat_badan' => 9.40,
+                                'tinggi_badan' => 78.20,
+                                'lingkar_kepala' => 45.20,
                                 'lingkar_lengan_atas' => 13.20,
-                                'z_score' => 0.25,
-                                'status_pertumbuhan' => 'normal',
                                 'verifikasi' => [
                                     'tanggal_verifikasi' => $today->copy()->subMonths(1)->toDateString(),
                                     'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'Pertumbuhan normal. Berikan ASI eksklusif secara terjadwal.',
-                                    'tindak_lanjut' => 'tidak_perlu',
+                                    'catatan_penyuluhan' => 'Tinggi badan berada di kategori pendek (-2 SD s.d. -3 SD). Tingkatkan asupan protein hewani.',
+                                    'tindak_lanjut' => 'perlu',
                                 ],
                             ],
                             [
-                                'tanggal_pengukuran' => $today->copy()->subDays(5)->toDateString(),
-                                'berat_badan' => 7.60,
-                                'tinggi_badan' => 66.50,
-                                'posisi_pengukuran' => 'terlentang',
-                                'lingkar_kepala' => 43.00,
-                                'lingkar_lengan_atas' => 13.50,
-                                'z_score' => 0.30,
-                                'status_pertumbuhan' => 'normal',
+                                'tanggal_pengukuran' => $today->copy()->subDays(4)->toDateString(),
+                                'berat_badan' => 9.60,
+                                'tinggi_badan' => 78.80,
+                                'lingkar_kepala' => 45.40,
+                                'lingkar_lengan_atas' => 13.40,
                                 'verifikasi' => [
-                                    'tanggal_verifikasi' => $today->copy()->subDays(5)->toDateString(),
+                                    'tanggal_verifikasi' => $today->copy()->subDays(4)->toDateString(),
                                     'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'ASI eksklusif berhasil, balita mulai diperkenalkan makanan pendamping ASI (MPASI).',
-                                    'tindak_lanjut' => 'tidak_perlu',
+                                    'catatan_penyuluhan' => 'Masih memerlukan pemantauan tinggi badan dan pemberian PMT tinggi protein hewani setiap hari.',
+                                    'tindak_lanjut' => 'perlu',
                                 ],
                             ],
                         ],
                         'immunizations' => [
-                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(7)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(6)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Polio', 'tanggal' => $today->copy()->subMonths(6)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subYears(2)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subYears(2)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subYears(2)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Campak Rubella (MR 1)', 'tanggal' => $today->copy()->subYears(2)->addMonths(9)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
                         'vitamins' => [
-                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(14)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Vitamin A Merah', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
+                    ],
+                    [
+                        'nama' => 'Arka Putra Pratama',
+                        'nik' => '3512010809260003',
+                        'tanggal_lahir' => $today->copy()->subMonths(3)->toDateString(),
+                        'jenis_kelamin' => 'L',
+                        'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
+                        'measurements' => [
+                            [
+                                'tanggal_pengukuran' => $today->copy()->subDays(2)->toDateString(),
+                                'berat_badan' => 6.10,
+                                'tinggi_badan' => 61.00,
+                                'lingkar_kepala' => 40.50,
+                                'lingkar_lengan_atas' => 12.60,
+                                // Belum diverifikasi bidan -> tidak tampil di halaman orang tua sampai bidan memverifikasi
+                                'verifikasi' => null,
+                            ],
+                        ],
+                        'immunizations' => [
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(3)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
+                        ],
+                        'vitamins' => [],
                     ],
                 ],
             ],
 
             // =========================================================================
-            // AKUN 2: Ayah dengan Balita Indikasi Stunting (Status: 'pendek')
+            // AKUN 2: Budi Santoso (2 Anak: 2 tahun [Sangat Pendek], 6 bulan [Normal])
             // =========================================================================
             [
                 'nama' => 'Budi Santoso',
@@ -387,59 +419,98 @@ class OrangTuaBalitaSeeder extends Seeder
                 'jenis_kelamin' => 'L',
                 'children' => [
                     [
-                        'nama' => 'Kenzo Al-Ghifari',
-                        'nik' => '3512011409240003',
-                        'tanggal_lahir' => $today->copy()->subMonths(15)->toDateString(),
+                        'nama' => 'Kenzo Al Ghifari',
+                        'nik' => '3512011409240004',
+                        'tanggal_lahir' => $today->copy()->subYears(2)->toDateString(),
                         'jenis_kelamin' => 'L',
                         'alamat' => 'Dusun Krajan, RT 01/RW 03, Desa Karangharjo',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
-                                'berat_badan' => 8.40,
-                                'tinggi_badan' => 72.00,
-                                'posisi_pengukuran' => 'berdiri',
-                                'lingkar_kepala' => 44.50,
-                                'lingkar_lengan_atas' => 12.80,
-                                'z_score' => -2.40,
-                                'status_pertumbuhan' => 'pendek',
+                                'berat_badan' => 8.30,
+                                'tinggi_badan' => 75.50,
+                                'lingkar_kepala' => 44.20,
+                                'lingkar_lengan_atas' => 12.00,
                                 'verifikasi' => [
                                     'tanggal_verifikasi' => $today->copy()->subMonths(1)->toDateString(),
                                     'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'Tinggi badan di bawah standar deviasi (-2.40 SD). Edukasi porsi makan bergizi.',
+                                    'catatan_penyuluhan' => 'Tinggi badan berada di bawah -3 SD (sangat pendek). Diperlukan intervensi gizi intensif.',
                                     'tindak_lanjut' => 'perlu',
                                 ],
                             ],
                             [
-                                'tanggal_pengukuran' => $today->copy()->subDays(4)->toDateString(),
-                                'berat_badan' => 8.70,
-                                'tinggi_badan' => 73.20,
-                                'posisi_pengukuran' => 'berdiri',
-                                'lingkar_kepala' => 45.00,
-                                'lingkar_lengan_atas' => 13.00,
-                                'z_score' => -2.35,
-                                'status_pertumbuhan' => 'pendek',
+                                'tanggal_pengukuran' => $today->copy()->subDays(3)->toDateString(),
+                                'berat_badan' => 8.50,
+                                'tinggi_badan' => 76.00,
+                                'lingkar_kepala' => 44.50,
+                                'lingkar_lengan_atas' => 12.20,
                                 'verifikasi' => [
-                                    'tanggal_verifikasi' => $today->copy()->subDays(4)->toDateString(),
+                                    'tanggal_verifikasi' => $today->copy()->subDays(3)->toDateString(),
                                     'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'Perlu intervensi PMT pemulihan tinggi protein hewani (telur & ikan) serta evaluasi berat badan berkala.',
+                                    'catatan_penyuluhan' => 'Kategori sangat pendek (stunting berat). Rujuk ke Puskesmas untuk evaluasi tumbuh kembang dan PMT pemulihan.',
                                     'tindak_lanjut' => 'perlu',
                                 ],
                             ],
                         ],
                         'immunizations' => [
-                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(15)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(14)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Polio', 'tanggal' => $today->copy()->subMonths(14)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subYears(2)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subYears(2)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subYears(2)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
                         'vitamins' => [
-                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(8)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(14)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Vitamin A Merah', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
+                        ],
+                    ],
+                    [
+                        'nama' => 'Nadia Putri Rahayu',
+                        'nik' => '3512015006260005',
+                        'tanggal_lahir' => $today->copy()->subMonths(6)->toDateString(),
+                        'jenis_kelamin' => 'P',
+                        'alamat' => 'Dusun Krajan, RT 01/RW 03, Desa Karangharjo',
+                        'measurements' => [
+                            [
+                                'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
+                                'berat_badan' => 6.90,
+                                'tinggi_badan' => 64.50,
+                                'lingkar_kepala' => 41.80,
+                                'lingkar_lengan_atas' => 13.00,
+                                'verifikasi' => [
+                                    'tanggal_verifikasi' => $today->copy()->subMonths(1)->toDateString(),
+                                    'status' => 'terverifikasi',
+                                    'catatan_penyuluhan' => 'Pertumbuhan normal sesuai kurva WHO. Lanjutkan ASI eksklusif.',
+                                    'tindak_lanjut' => 'tidak_perlu',
+                                ],
+                            ],
+                            [
+                                'tanggal_pengukuran' => $today->copy()->subDays(4)->toDateString(),
+                                'berat_badan' => 7.40,
+                                'tinggi_badan' => 66.00,
+                                'lingkar_kepala' => 42.40,
+                                'lingkar_lengan_atas' => 13.40,
+                                'verifikasi' => [
+                                    'tanggal_verifikasi' => $today->copy()->subDays(4)->toDateString(),
+                                    'status' => 'terverifikasi',
+                                    'catatan_penyuluhan' => 'Pertumbuhan optimal. Mulai berikan MP-ASI bergizi seimbang sesuai usia 6 bulan.',
+                                    'tindak_lanjut' => 'tidak_perlu',
+                                ],
+                            ],
+                        ],
+                        'immunizations' => [
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(6)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(5)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subMonths(5)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'DPT-HB-Hib 1', 'tanggal' => $today->copy()->subMonths(4)->toDateString(), 'status' => 'sudah_diberikan'],
+                        ],
+                        'vitamins' => [
+                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subDays(4)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
                     ],
                 ],
             ],
 
             // =========================================================================
-            // AKUN 3: Ibu dengan Balita Stunting Berat (Status: 'sangat pendek' - Rujukan)
+            // AKUN 3: Ratna Dewi Sari (2 Anak: 4 tahun [Pendek], 9 bulan [Sangat Pendek])
             // =========================================================================
             [
                 'nama' => 'Ratna Dewi Sari',
@@ -451,23 +522,78 @@ class OrangTuaBalitaSeeder extends Seeder
                 'jenis_kelamin' => 'P',
                 'children' => [
                     [
+                        'nama' => 'Clarissa Putri Maharani',
+                        'nik' => '3512016212220006',
+                        'tanggal_lahir' => $today->copy()->subYears(4)->toDateString(),
+                        'jenis_kelamin' => 'P',
+                        'alamat' => 'Jl. Anggrek No. 5, RT 03/RW 02, Desa Rowo Indah',
+                        'measurements' => [
+                            [
+                                'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
+                                'berat_badan' => 12.60,
+                                'tinggi_badan' => 92.20,
+                                'lingkar_kepala' => 47.50,
+                                'lingkar_lengan_atas' => 14.20,
+                                'verifikasi' => [
+                                    'tanggal_verifikasi' => $today->copy()->subMonths(1)->toDateString(),
+                                    'status' => 'terverifikasi',
+                                    'catatan_penyuluhan' => 'Tinggi badan berada di kategori pendek. Edukasi peningkatan frekuensi protein hewani.',
+                                    'tindak_lanjut' => 'perlu',
+                                ],
+                            ],
+                            [
+                                'tanggal_pengukuran' => $today->copy()->subDays(5)->toDateString(),
+                                'berat_badan' => 12.90,
+                                'tinggi_badan' => 92.80,
+                                'lingkar_kepala' => 47.70,
+                                'lingkar_lengan_atas' => 14.40,
+                                'verifikasi' => [
+                                    'tanggal_verifikasi' => $today->copy()->subDays(5)->toDateString(),
+                                    'status' => 'terverifikasi',
+                                    'catatan_penyuluhan' => 'Perlu pemantauan rutin dan tambahan PMT pemulihan untuk mengejar ketertinggalan tinggi badan.',
+                                    'tindak_lanjut' => 'perlu',
+                                ],
+                            ],
+                        ],
+                        'immunizations' => [
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subYears(4)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subYears(4)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subYears(4)->addMonths(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Campak Rubella (MR 1)', 'tanggal' => $today->copy()->subYears(4)->addMonths(9)->toDateString(), 'status' => 'sudah_diberikan'],
+                        ],
+                        'vitamins' => [
+                            ['nama' => 'Vitamin A Merah', 'tanggal' => $today->copy()->subMonths(4)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Obat Cacing', 'tanggal' => $today->copy()->subMonths(4)->toDateString(), 'status' => 'sudah_diberikan'],
+                        ],
+                    ],
+                    [
                         'nama' => 'Danendra Bilal Pratama',
-                        'nik' => '3512012011240004',
-                        'tanggal_lahir' => $today->copy()->subMonths(11)->toDateString(),
+                        'nik' => '3512012003260007',
+                        'tanggal_lahir' => $today->copy()->subMonths(9)->toDateString(),
                         'jenis_kelamin' => 'L',
                         'alamat' => 'Jl. Anggrek No. 5, RT 03/RW 02, Desa Rowo Indah',
                         'measurements' => [
                             [
-                                'tanggal_pengukuran' => $today->copy()->subDays(6)->toDateString(),
-                                'berat_badan' => 7.10,
-                                'tinggi_badan' => 67.00,
-                                'posisi_pengukuran' => 'terlentang',
-                                'lingkar_kepala' => 43.00,
-                                'lingkar_lengan_atas' => 11.50,
-                                'z_score' => -3.20,
-                                'status_pertumbuhan' => 'sangat pendek',
+                                'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
+                                'berat_badan' => 6.50,
+                                'tinggi_badan' => 62.50,
+                                'lingkar_kepala' => 42.20,
+                                'lingkar_lengan_atas' => 11.30,
                                 'verifikasi' => [
-                                    'tanggal_verifikasi' => $today->copy()->subDays(6)->toDateString(),
+                                    'tanggal_verifikasi' => $today->copy()->subMonths(1)->toDateString(),
+                                    'status' => 'terverifikasi',
+                                    'catatan_penyuluhan' => 'Panjang badan jauh di bawah standar (-3 SD). Segera konsultasi dengan dokter Puskesmas.',
+                                    'tindak_lanjut' => 'perlu',
+                                ],
+                            ],
+                            [
+                                'tanggal_pengukuran' => $today->copy()->subDays(3)->toDateString(),
+                                'berat_badan' => 6.70,
+                                'tinggi_badan' => 63.50,
+                                'lingkar_kepala' => 42.50,
+                                'lingkar_lengan_atas' => 11.40,
+                                'verifikasi' => [
+                                    'tanggal_verifikasi' => $today->copy()->subDays(3)->toDateString(),
                                     'status' => 'terverifikasi',
                                     'catatan_penyuluhan' => 'Kategori sangat pendek (stunting berat). Segera dirujuk ke Puskesmas untuk pemeriksaan dokter spesialis anak.',
                                     'tindak_lanjut' => 'perlu',
@@ -475,108 +601,13 @@ class OrangTuaBalitaSeeder extends Seeder
                             ],
                         ],
                         'immunizations' => [
-                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(11)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(10)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(9)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(8)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Polio Tetes 1', 'tanggal' => $today->copy()->subMonths(8)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
                         'vitamins' => [
-                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(4)->toDateString(), 'status' => 'sudah_diberikan'],
+                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(3)->toDateString(), 'status' => 'sudah_diberikan'],
                         ],
-                    ],
-                ],
-            ],
-
-            // =========================================================================
-            // AKUN 4: Akun Wali Balita (Edge Case: hubungan_dengan_balita = 'wali')
-            // =========================================================================
-            [
-                'nama' => 'Hendra Wijaya',
-                'email' => 'hendra.wali@gmail.com',
-                'password' => 'password123',
-                'no_hp' => '081234567004',
-                'nik' => '3512011504820004',
-                'hubungan_dengan_balita' => 'wali',
-                'jenis_kelamin' => 'L',
-                'children' => [
-                    [
-                        'nama' => 'Zahra Farhana',
-                        'nik' => '3512014512230005',
-                        'tanggal_lahir' => $today->copy()->subMonths(24)->toDateString(),
-                        'jenis_kelamin' => 'P',
-                        'alamat' => 'Jl. Diponegoro No. 8, Desa Ajung',
-                        'measurements' => [
-                            [
-                                'tanggal_pengukuran' => $today->copy()->subDays(7)->toDateString(),
-                                'berat_badan' => 11.80,
-                                'tinggi_badan' => 86.00,
-                                'posisi_pengukuran' => 'berdiri',
-                                'lingkar_kepala' => 48.00,
-                                'lingkar_lengan_atas' => 15.00,
-                                'z_score' => -0.20,
-                                'status_pertumbuhan' => 'normal',
-                                'verifikasi' => [
-                                    'tanggal_verifikasi' => $today->copy()->subDays(7)->toDateString(),
-                                    'status' => 'terverifikasi',
-                                    'catatan_penyuluhan' => 'Kondisi balita sehat dan aktif. Pola pengasuhan oleh wali berjalan sangat baik.',
-                                    'tindak_lanjut' => 'tidak_perlu',
-                                ],
-                            ],
-                        ],
-                        'immunizations' => [
-                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(24)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(23)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Polio', 'tanggal' => $today->copy()->subMonths(23)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Campak', 'tanggal' => $today->copy()->subMonths(15)->toDateString(), 'status' => 'sudah_diberikan'],
-                        ],
-                        'vitamins' => [
-                            ['nama' => 'Vitamin A Biru', 'tanggal' => $today->copy()->subMonths(16)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Vitamin A Merah', 'tanggal' => $today->copy()->subMonths(8)->toDateString(), 'status' => 'sudah_diberikan'],
-                        ],
-                    ],
-                ],
-            ],
-
-            // =========================================================================
-            // AKUN 5: Akun Pengujian Status Pengukuran Menunggu Verifikasi
-            // =========================================================================
-            [
-                'nama' => 'Maya Lestari',
-                'email' => 'maya.lestari@gmail.com',
-                'password' => 'password123',
-                'no_hp' => '081234567005',
-                'nik' => '3512015011950005',
-                'hubungan_dengan_balita' => 'orangtua',
-                'jenis_kelamin' => 'P',
-                'children' => [
-                    [
-                        'nama' => 'Arka Putra Pratama',
-                        'nik' => '3512010807260006',
-                        'tanggal_lahir' => $today->copy()->subMonths(3)->toDateString(),
-                        'jenis_kelamin' => 'L',
-                        'alamat' => 'Jl. Kenanga No. 3, Desa Rowo Indah',
-                        'measurements' => [
-                            [
-                                'tanggal_pengukuran' => $today->copy()->subDays(2)->toDateString(),
-                                'berat_badan' => 5.90,
-                                'tinggi_badan' => 60.50,
-                                'posisi_pengukuran' => 'terlentang',
-                                'lingkar_kepala' => 40.50,
-                                'lingkar_lengan_atas' => 12.00,
-                                'z_score' => 0.10,
-                                'status_pertumbuhan' => 'normal',
-                                'verifikasi' => [
-                                    'tanggal_verifikasi' => $today->copy()->subDays(2)->toDateString(),
-                                    'status' => 'menunggu',
-                                    'catatan_penyuluhan' => null,
-                                    'tindak_lanjut' => 'tidak_perlu',
-                                ],
-                            ],
-                        ],
-                        'immunizations' => [
-                            ['nama' => 'HB-0', 'tanggal' => $today->copy()->subMonths(3)->addDays(1)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'BCG', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
-                            ['nama' => 'Polio', 'tanggal' => $today->copy()->subMonths(2)->toDateString(), 'status' => 'sudah_diberikan'],
-                        ],
-                        'vitamins' => [],
                     ],
                 ],
             ],

@@ -35,7 +35,7 @@ class OrangTuaBalitaSeederTest extends TestCase
         $this->assertTrue(Hash::check('password123', $defaultParent->password));
 
         $parents = Users::where('role', 'orang_tua')->get();
-        $this->assertNotEmpty($parents);
+        $this->assertCount(3, $parents);
 
         foreach ($parents as $parent) {
             $this->assertMatchesRegularExpression('/^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/', $parent->nama);
@@ -48,11 +48,46 @@ class OrangTuaBalitaSeederTest extends TestCase
         $this->assertEquals('3512015203900001', $orangTua->nik);
 
         $balitaList = Balita::where('orang_tua_id', $orangTua->id)->get();
-        $this->assertGreaterThanOrEqual(2, $balitaList->count());
+        $this->assertCount(3, $balitaList);
 
-        $firstBalita = $balitaList->firstWhere('nik', '3512011205240001');
+        $firstBalita = $balitaList->firstWhere('nik', '3512011205210001');
         $this->assertNotNull($firstBalita);
         $this->assertGreaterThanOrEqual(1, $firstBalita->pengukuran()->count());
+
+        $unverifiedBalita = $balitaList->firstWhere('nik', '3512010809260003');
+        $this->assertNotNull($unverifiedBalita);
+        $this->assertSame(1, $unverifiedBalita->pengukuran()->count());
+        $this->assertSame(0, $unverifiedBalita->pengukuran()->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))->count());
+
+        $secondParent = Users::where('email', 'budi.santoso@gmail.com')->first();
+        $this->assertNotNull($secondParent);
+        $this->assertCount(2, $secondParent->orangTua->balita);
+
+        $thirdParent = Users::where('email', 'ratna.sari@gmail.com')->first();
+        $this->assertNotNull($thirdParent);
+        $this->assertCount(2, $thirdParent->orangTua->balita);
+
+        $this->assertSame(7, Balita::count());
+
+        $expectedVerifiedStatuses = [
+            '3512011205210001' => 'normal',
+            '3512015508240002' => 'pendek',
+            '3512011409240004' => 'sangat pendek',
+            '3512015006260005' => 'normal',
+            '3512016212220006' => 'pendek',
+            '3512012003260007' => 'sangat pendek',
+        ];
+
+        foreach ($expectedVerifiedStatuses as $nik => $expectedStatus) {
+            $child = Balita::where('nik', $nik)->first();
+            $this->assertNotNull($child);
+            $latestVerified = $child->pengukuran()
+                ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+                ->latest('tanggal_pengukuran')
+                ->first();
+            $this->assertNotNull($latestVerified, "Expected verified measurement for NIK {$nik}");
+            $this->assertSame($expectedStatus, $latestVerified->status_pertumbuhan, "Unexpected status for NIK {$nik}");
+        }
     }
 
     /**
@@ -158,8 +193,11 @@ class OrangTuaBalitaSeederTest extends TestCase
             $table->unsignedBigInteger('users_id');
             $table->string('jenis_kegiatan');
             $table->date('tanggal');
+            $table->time('waktu_mulai')->nullable();
+            $table->time('waktu_selesai')->nullable();
             $table->string('lokasi')->nullable();
             $table->text('keterangan')->nullable();
+            $table->softDeletes();
         });
     }
 }
