@@ -31,7 +31,6 @@ const ortuSelectedMeta = document.getElementById('ortuSelectedMeta');
 const ortuSelectedAvatar = document.getElementById('ortuSelectedAvatar');
 const orangTuaIdInput = document.getElementById('orangTuaIdInput');
 const btnGantiOrtu = document.getElementById('btnGantiOrtu');
-const alamatPreview = document.getElementById('alamatPreview');
 
 function openDropdown() {
     if (ortuDropdown) {
@@ -103,10 +102,6 @@ function selectOrtu(opt) {
     ortuSelectedCard.classList.add('show');
 
     closeDropdown();
-
-    if (alamatPreview) {
-        alamatPreview.value = selectedAlamat;
-    }
 }
 
 function resetOrtu() {
@@ -123,10 +118,6 @@ function resetOrtu() {
     ortuOptions.forEach(opt => {
         opt.style.display = 'flex';
     });
-
-    if (alamatPreview) {
-        alamatPreview.value = '';
-    }
 
     ortuSearchInput.focus();
 }

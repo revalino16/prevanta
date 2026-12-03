@@ -190,9 +190,16 @@ class OrangTuaAlamatTest extends TestCase
         $this->assertSame('Jl. Anggrek No. 99, RT 05/RW 04, Desa Rowo Indah', $balita->alamat);
 
         $this->actingAs($kader)
+            ->get(route('kader.balita.tambah'))
+            ->assertOk()
+            ->assertDontSee('Alamat Domisili Balita')
+            ->assertDontSee('name="alamat"', false);
+
+        $this->actingAs($kader)
             ->get(route('kader.balita.edit', $balita->id))
             ->assertOk()
             ->assertSeeText('Jl. Anggrek No. 99, RT 05/RW 04, Desa Rowo Indah')
+            ->assertDontSee('Alamat Domisili Balita')
             ->assertDontSee('name="alamat"', false);
 
         $this->actingAs($parentUser)

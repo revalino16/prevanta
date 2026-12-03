@@ -374,40 +374,6 @@
 
             </div>
 
-            {{-- ALAMAT (OTOMATIS MENGIKUTI ORANG TUA) --}}
-            <div class="form-group">
-
-                <div class="form-label-row">
-
-                    <label for="alamatPreview">
-                        Alamat Domisili Balita
-                    </label>
-
-                    <span class="field-hint-top">
-                        Otomatis mengikuti alamat Orang Tua
-                    </span>
-
-                </div>
-
-                @php
-                    $oldOrtu = old('orang_tua_id')
-                        ? $orangTua->firstWhere('id', (int) old('orang_tua_id'))
-                        : null;
-                @endphp
-
-                <textarea
-                    id="alamatPreview"
-                    placeholder="Pilih orang tua terlebih dahulu — alamat balita otomatis mengikuti alamat orang tua."
-                    readonly
-                >{{ $oldOrtu?->alamat ?? '' }}</textarea>
-
-                <div class="form-hint">
-                    <i class="fa-regular fa-circle-question"></i>
-                    Alamat balita mengikuti alamat orang tua yang dipilih. Perubahan alamat dilakukan melalui halaman profil orang tua.
-                </div>
-
-            </div>
-
             {{-- ERROR VALIDASI --}}
             @if ($errors->any())
                 <div class="form-error-box">
