@@ -46,6 +46,7 @@ trait NonFunctionalSchemaTrait
             $table->string('nik', 20)->unique();
             $table->string('hubungan_dengan_balita', 50)->nullable();
             $table->string('jenis_kelamin', 10)->nullable();
+            $table->text('alamat');
             $table->string('foto_profil', 255)->nullable();
         });
 
@@ -56,7 +57,6 @@ trait NonFunctionalSchemaTrait
             $table->string('nik', 20)->unique();
             $table->date('tanggal_lahir');
             $table->string('jenis_kelamin', 10);
-            $table->text('alamat')->nullable();
         });
 
         Schema::create('pengukuran', function (Blueprint $table): void {
@@ -145,17 +145,18 @@ trait NonFunctionalSchemaTrait
         ]);
     }
 
-    protected function makeOrangTua(Users $user, string $nik): OrangTua
+    protected function makeOrangTua(Users $user, string $nik, string $alamat = 'RW 03 Desa Rowo Indah'): OrangTua
     {
         return OrangTua::create([
             'users_id' => $user->id,
             'nik' => $nik,
             'hubungan_dengan_balita' => 'orangtua',
             'jenis_kelamin' => 'P',
+            'alamat' => $alamat,
         ]);
     }
 
-    protected function makeBalita(OrangTua $orangTua, string $nama, string $nik, string $tglLahir = '2025-01-15', string $alamat = 'RW 03 Desa Rowo Indah'): Balita
+    protected function makeBalita(OrangTua $orangTua, string $nama, string $nik, string $tglLahir = '2025-01-15'): Balita
     {
         return Balita::create([
             'orang_tua_id' => $orangTua->id,
@@ -163,7 +164,6 @@ trait NonFunctionalSchemaTrait
             'nik' => $nik,
             'tanggal_lahir' => $tglLahir,
             'jenis_kelamin' => 'L',
-            'alamat' => $alamat,
         ]);
     }
 

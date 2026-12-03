@@ -54,6 +54,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => '3512015203900099',
                 'email' => 'diubah@example.test',
                 'no_hp' => '081234567899',
+                'alamat' => 'Jl. Melati No. 12, Desa Sukamaju',
             ])
             ->assertRedirect(route($expectedRoute));
 
@@ -88,6 +89,8 @@ class ProfilOrangTuaTest extends TestCase
             ->assertDontSee('name="password_confirmation"', false)
             ->assertSee('value="Siti Aminah"', false)
             ->assertSee('value="'.$orangTua->nik.'"', false)
+            ->assertSeeText($orangTua->alamat)
+            ->assertSee('name="alamat"', false)
             ->assertSee('nav-item active', false)
             ->assertSee('<span>Profil</span>', false)
             ->assertSee('topbar-user is-active', false);
@@ -107,6 +110,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => '3512015203900009',
                 'email' => 'SITI.BARU@EXAMPLE.TEST',
                 'no_hp' => '081298765432',
+                'alamat' => '  Jl. Kenanga Baru No. 88, RT 04/RW 02, Desa Rowo Indah  ',
                 'foto_profil' => $this->fakeImageUpload('profil-baru.png'),
                 'hapus_foto' => '0',
                 'current_password' => '',
@@ -127,6 +131,7 @@ class ProfilOrangTuaTest extends TestCase
         $this->assertTrue(Hash::check('SandiLama123!', $user->password));
 
         $this->assertSame('3512015203900009', $orangTua->nik);
+        $this->assertSame('Jl. Kenanga Baru No. 88, RT 04/RW 02, Desa Rowo Indah', $orangTua->alamat);
         $this->assertIsString($orangTua->foto_profil);
         $this->assertStringStartsWith('profil-orangtua/', $orangTua->foto_profil);
 
@@ -144,6 +149,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'current_password' => 'SandiLama123!',
                 'password' => 'SandiBaru2026',
                 'password_confirmation' => 'SandiBaru2026',
@@ -171,6 +177,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'hapus_foto' => '1',
             ]);
 
@@ -192,6 +199,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => '',
                 'email' => '',
                 'no_hp' => '',
+                'alamat' => '',
             ]);
 
         $response
@@ -201,6 +209,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => 'NIK wajib diisi.',
                 'email' => 'Email wajib diisi.',
                 'no_hp' => 'No. HP / WhatsApp wajib diisi.',
+                'alamat' => 'Alamat lengkap wajib diisi.',
             ]);
     }
 
@@ -220,6 +229,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => '3512015203900088',
                 'email' => 'budi@example.test',
                 'no_hp' => '0812',
+                'alamat' => 'Jl.',
                 'foto_profil' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
                 'current_password' => 'SandiLama123!',
                 'password' => 'pendek',
@@ -233,6 +243,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => 'NIK sudah terdaftar pada akun orang tua lain.',
                 'email' => 'Email sudah digunakan oleh akun lain.',
                 'no_hp' => 'No. HP / WhatsApp harus terdiri dari 8 sampai 13 digit angka.',
+                'alamat' => 'Alamat lengkap minimal 5 karakter.',
                 'foto_profil' => 'Foto profil harus berupa berkas gambar.',
                 'password' => 'Kata sandi baru minimal 8 karakter.',
             ]);
@@ -249,6 +260,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => '12345',
                 'email' => 'format-salah',
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'foto_profil' => $this->fakeImageUpload('besar.png', 2500 * 1024),
                 'current_password' => 'SandiLama123!',
                 'password' => 'Minimal8Karakter',
@@ -286,6 +298,7 @@ class ProfilOrangTuaTest extends TestCase
                     'nik' => $orangTua->nik,
                     'email' => $user->email,
                     'no_hp' => $user->no_hp,
+                    'alamat' => $orangTua->alamat,
                 ])
                 ->assertRedirect(route('orangtua.profil.edit'))
                 ->assertSessionHasErrors(['nama' => $expectedError]);
@@ -304,6 +317,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'password' => 'SandiBaru2026',
                 'password_confirmation' => 'SandiBaru2026',
             ])
@@ -319,6 +333,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'current_password' => 'SandiSalah123',
                 'password' => 'SandiBaru2026',
                 'password_confirmation' => 'SandiBaru2026',
@@ -335,6 +350,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'current_password' => 'SandiLama123!',
                 'password' => 'SandiLama123!',
                 'password_confirmation' => 'SandiLama123!',
@@ -352,6 +368,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'current_password' => 'SandiLama123!',
                 'password' => $tooLongPassword,
                 'password_confirmation' => $tooLongPassword,
@@ -369,6 +386,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => $orangTua->nik,
                 'email' => $user->email,
                 'no_hp' => $user->no_hp,
+                'alamat' => $orangTua->alamat,
                 'current_password' => '',
                 'password' => '',
                 'password_confirmation' => 'SandiBaru2026',
@@ -392,6 +410,7 @@ class ProfilOrangTuaTest extends TestCase
                 'nik' => '3512015203900001',
                 'email' => 'orangtua@example.test',
                 'no_hp' => '081234567001',
+                'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                 'role' => 'kader',
                 'users_id' => 9999,
                 'hubungan_dengan_balita' => 'wali',
@@ -441,6 +460,7 @@ class ProfilOrangTuaTest extends TestCase
             'nik' => $overrides['nik'] ?? '3512015203900001',
             'hubungan_dengan_balita' => $overrides['hubungan_dengan_balita'] ?? 'orangtua',
             'jenis_kelamin' => $overrides['jenis_kelamin'] ?? 'P',
+            'alamat' => $overrides['alamat'] ?? 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
             'foto_profil' => $overrides['foto_profil'] ?? null,
         ]);
 
@@ -466,6 +486,7 @@ class ProfilOrangTuaTest extends TestCase
             $table->string('nik', 20)->unique();
             $table->string('hubungan_dengan_balita', 50)->nullable();
             $table->string('jenis_kelamin', 10)->nullable();
+            $table->text('alamat');
             $table->string('foto_profil', 255)->nullable();
         });
     }

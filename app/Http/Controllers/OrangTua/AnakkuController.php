@@ -45,6 +45,10 @@ class AnakkuController extends Controller
         // PENGUKURAN TERAKHIR MASING-MASING ANAK
         // ==========================================================
         foreach ($anakList as $anak) {
+            if ($orangTua) {
+                $anak->setRelation('orangTua', $orangTua);
+            }
+
             $pengukuranTerakhir = $anak->pengukuran->first();
 
             if ($pengukuranTerakhir) {

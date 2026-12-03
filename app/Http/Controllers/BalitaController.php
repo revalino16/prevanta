@@ -153,7 +153,6 @@ class BalitaController extends Controller
             'nik' => 'required|digits:16|unique:balita,nik',
             'tanggal_lahir' => 'required|date|before_or_equal:today',
             'jenis_kelamin' => 'required|in:L,P',
-            'alamat' => 'required|string',
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'nama.regex' => 'Nama balita hanya boleh berisi huruf, spasi, titik, atau tanda kutip (tidak boleh ada simbol atau angka).',
@@ -183,7 +182,7 @@ class BalitaController extends Controller
 
     public function edit(int|string $id): View
     {
-        $balita = Balita::findOrFail($id);
+        $balita = Balita::with('orangTua')->findOrFail($id);
         $orangTua = OrangTua::with('user')->get();
 
         return view('kader.edit', compact('balita', 'orangTua'));
@@ -199,7 +198,6 @@ class BalitaController extends Controller
             'nik' => 'required|digits:16|unique:balita,nik,'.$id,
             'tanggal_lahir' => 'required|date|before_or_equal:today',
             'jenis_kelamin' => 'required|in:L,P',
-            'alamat' => 'required|string',
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'nama.regex' => 'Nama balita hanya boleh berisi huruf, spasi, titik, atau tanda kutip (tidak boleh ada simbol atau angka).',

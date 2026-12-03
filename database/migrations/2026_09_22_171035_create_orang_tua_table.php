@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('nik', 20)->unique('nik');
             $table->string('hubungan_dengan_balita', 50)->nullable();
             $table->enum('jenis_kelamin', ['L', 'P'])->nullable();
+            $table->text('alamat');
         });
     }
 

@@ -23,6 +23,7 @@ class BalitaKmsController extends Controller
         }
 
         $balita->load([
+            'orangTua.user',
             'pengukuran' => fn ($query) => $query->oldest('tanggal_pengukuran'),
             'pengukuran.kader',
             'pengukuran.verifikasi',

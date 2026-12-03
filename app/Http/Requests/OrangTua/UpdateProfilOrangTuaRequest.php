@@ -31,6 +31,7 @@ class UpdateProfilOrangTuaRequest extends FormRequest
             'nik' => ['bail', 'required', 'digits:16', Rule::unique('orang_tua', 'nik')->ignore($orangTua?->id)],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'no_hp' => ['bail', 'required', 'digits_between:8,13'],
+            'alamat' => ['bail', 'required', 'string', 'min:5', 'max:500'],
             'foto_profil' => [
                 'bail',
                 'nullable',
@@ -100,6 +101,11 @@ class UpdateProfilOrangTuaRequest extends FormRequest
             'no_hp.required' => 'No. HP / WhatsApp wajib diisi.',
             'no_hp.digits_between' => 'No. HP / WhatsApp harus terdiri dari 8 sampai 13 digit angka.',
 
+            'alamat.required' => 'Alamat lengkap wajib diisi.',
+            'alamat.string' => 'Alamat lengkap harus berupa teks yang valid.',
+            'alamat.min' => 'Alamat lengkap minimal 5 karakter.',
+            'alamat.max' => 'Alamat lengkap maksimal 500 karakter.',
+
             'foto_profil.image' => 'Foto profil harus berupa berkas gambar.',
             'foto_profil.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
             'foto_profil.max' => 'Ukuran foto profil maksimal 2 MB.',
@@ -142,6 +148,10 @@ class UpdateProfilOrangTuaRequest extends FormRequest
 
         if (is_string($this->input('no_hp'))) {
             $normalized['no_hp'] = trim($this->input('no_hp'));
+        }
+
+        if (is_string($this->input('alamat'))) {
+            $normalized['alamat'] = trim($this->input('alamat'));
         }
 
         if ($normalized !== []) {

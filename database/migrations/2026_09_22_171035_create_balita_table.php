@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('nik', 20)->unique('nik');
             $table->date('tanggal_lahir');
             $table->enum('jenis_kelamin', ['L', 'P']);
-            $table->text('alamat')->nullable();
         });
     }
 

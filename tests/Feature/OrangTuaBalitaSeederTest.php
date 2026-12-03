@@ -86,6 +86,7 @@ class OrangTuaBalitaSeederTest extends TestCase
             $table->string('nik')->unique();
             $table->string('hubungan_dengan_balita')->nullable();
             $table->string('jenis_kelamin')->nullable();
+            $table->text('alamat');
         });
 
         Schema::create('balita', function (Blueprint $table): void {
@@ -95,7 +96,6 @@ class OrangTuaBalitaSeederTest extends TestCase
             $table->string('nik')->unique();
             $table->date('tanggal_lahir');
             $table->string('jenis_kelamin');
-            $table->text('alamat')->nullable();
         });
 
         Schema::create('pengukuran', function (Blueprint $table): void {

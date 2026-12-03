@@ -92,6 +92,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if (is_string($request->input('alamat'))) {
+            $request->merge([
+                'alamat' => trim($request->input('alamat')),
+            ]);
+        }
+
         // Validasi data registrasi
         $request->validate([
             'name' => [
@@ -131,6 +137,13 @@ class AuthController extends Controller
                 'in:orangtua,wali',
             ],
 
+            'alamat' => [
+                'required',
+                'string',
+                'min:5',
+                'max:500',
+            ],
+
             'password' => [
                 'required',
                 'string',
@@ -162,6 +175,11 @@ class AuthController extends Controller
             'hubungan_dengan_balita.required' => 'Hubungan dengan balita wajib dipilih.',
             'hubungan_dengan_balita.in' => 'Pilihan hubungan tidak valid.',
 
+            'alamat.required' => 'Alamat lengkap wajib diisi.',
+            'alamat.string' => 'Alamat lengkap harus berupa teks yang valid.',
+            'alamat.min' => 'Alamat lengkap minimal 5 karakter.',
+            'alamat.max' => 'Alamat lengkap maksimal 500 karakter.',
+
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.max' => 'Kata sandi maksimal 64 karakter.',
@@ -186,6 +204,7 @@ class AuthController extends Controller
                 'nik' => $request->nik,
                 'jenis_kelamin' => $request->jenis_kelamin === 'laki-laki' ? 'L' : 'P',
                 'hubungan_dengan_balita' => $request->hubungan_dengan_balita,
+                'alamat' => $request->alamat,
             ]);
         });
 

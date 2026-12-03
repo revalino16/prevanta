@@ -425,7 +425,7 @@
                 </div>
 
                 <!-- Row 4: Jenis Kelamin + Hubungan dg Balita -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                     <!-- Jenis Kelamin -->
                     <div>
                         <label class="label" for="jenis_kelamin">Jenis Kelamin</label>
@@ -493,6 +493,36 @@
                         @enderror
                         <p class="error-msg hidden" id="hubungan_dengan_balita-err"></p>
                     </div>
+                </div>
+
+                <!-- Row 5: Alamat Lengkap -->
+                <div class="mb-6">
+                    <label class="label" for="alamat">Alamat Lengkap Domisili</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-3.5 text-white/50">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </span>
+                        <textarea id="alamat" name="alamat" rows="2"
+                            class="input-field resize-none @error('alamat') error @enderror"
+                            placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju"
+                            minlength="5" maxlength="500" autocomplete="street-address">{{ old('alamat') }}</textarea>
+                    </div>
+                    @error('alamat')
+                        <p class="error-msg">
+                            <svg class="w-3 h-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            {{ $message }}
+                        </p>
+                    @enderror
+                    <p class="error-msg hidden" id="alamat-err"></p>
                 </div>
 
                 <!-- Submit Button -->
@@ -573,6 +603,10 @@
                     el: document.getElementById('hubungan_dengan_balita'),
                     label: 'Hubungan dengan Balita'
                 },
+                alamat: {
+                    el: document.getElementById('alamat'),
+                    label: 'Alamat Lengkap'
+                },
                 password: {
                     el: document.getElementById('password'),
                     label: 'Kata Sandi'
@@ -650,6 +684,17 @@
             // Validate hubungan_dengan_balita
             if (!fields.hubungan_dengan_balita.el.value) {
                 addErr('hubungan_dengan_balita', 'Hubungan dengan balita wajib dipilih.');
+            }
+
+            // Validate alamat (required + 5-500 chars)
+            const alamatVal = fields.alamat.el.value.trim();
+            fields.alamat.el.value = alamatVal;
+            if (!alamatVal) {
+                addErr('alamat', 'Alamat lengkap wajib diisi.');
+            } else if (alamatVal.length < 5) {
+                addErr('alamat', 'Alamat lengkap minimal 5 karakter.');
+            } else if (alamatVal.length > 500) {
+                addErr('alamat', 'Alamat lengkap maksimal 500 karakter.');
             }
 
             // Validate password

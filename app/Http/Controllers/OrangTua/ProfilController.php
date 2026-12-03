@@ -74,6 +74,7 @@ class ProfilController extends Controller
                     ['users_id' => $user->getKey()],
                     [
                         'nik' => $validated['nik'],
+                        'alamat' => $validated['alamat'],
                         'foto_profil' => $fotoProfilPath,
                     ],
                 );

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Balita extends Model
@@ -17,7 +19,6 @@ class Balita extends Model
         'nik',
         'tanggal_lahir',
         'jenis_kelamin',
-        'alamat',
         'foto_profil',
     ];
 
@@ -65,7 +66,17 @@ class Balita extends Model
         return strtoupper($inisial ?: 'B');
     }
 
-    public function orangTua()
+    /**
+     * Alamat balita selalu mengikuti alamat orang tua.
+     */
+    protected function alamat(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->orangTua?->alamat,
+        );
+    }
+
+    public function orangTua(): BelongsTo
     {
         return $this->belongsTo(
             OrangTua::class,
