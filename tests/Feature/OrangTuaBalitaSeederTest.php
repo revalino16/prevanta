@@ -46,12 +46,14 @@ class OrangTuaBalitaSeederTest extends TestCase
         $orangTua = OrangTua::where('users_id', $defaultParent->id)->first();
         $this->assertNotNull($orangTua);
         $this->assertEquals('3512015203900001', $orangTua->nik);
+        $this->assertNotEmpty($orangTua->alamat);
 
         $balitaList = Balita::where('orang_tua_id', $orangTua->id)->get();
         $this->assertCount(3, $balitaList);
 
         $firstBalita = $balitaList->firstWhere('nik', '3512011205210001');
         $this->assertNotNull($firstBalita);
+        $this->assertSame($orangTua->alamat, $firstBalita->alamat);
         $this->assertGreaterThanOrEqual(1, $firstBalita->pengukuran()->count());
 
         $unverifiedBalita = $balitaList->firstWhere('nik', '3512010809260003');
@@ -95,11 +97,37 @@ class OrangTuaBalitaSeederTest extends TestCase
      */
     public function test_seeder_is_idempotent(): void
     {
+        $obsoleteUser = Users::create([
+            'nama' => 'Hendra Wijaya',
+            'email' => 'hendra.wali@gmail.com',
+            'password' => Hash::make('password123'),
+            'no_hp' => '081234567004',
+            'role' => 'orang_tua',
+        ]);
+        $obsoleteOrtu = OrangTua::create([
+            'users_id' => $obsoleteUser->id,
+            'nik' => '3512011504820004',
+            'hubungan_dengan_balita' => 'wali',
+            'jenis_kelamin' => 'L',
+            'alamat' => 'Jl. Diponegoro No. 8, Desa Ajung',
+        ]);
+        Balita::create([
+            'orang_tua_id' => $obsoleteOrtu->id,
+            'nama' => 'Zahra Farhana',
+            'nik' => '3512014512230005',
+            'tanggal_lahir' => '2024-01-01',
+            'jenis_kelamin' => 'P',
+        ]);
+
         $this->seed(OrangTuaBalitaSeeder::class);
         $this->seed(OrangTuaBalitaSeeder::class);
 
         $count = Users::where('email', 'orangtua@gmail.com')->count();
         $this->assertEquals(1, $count);
+        $this->assertSame(3, Users::where('role', 'orang_tua')->count());
+        $this->assertSame(3, OrangTua::count());
+        $this->assertSame(7, Balita::count());
+        $this->assertDatabaseMissing('users', ['email' => 'hendra.wali@gmail.com']);
     }
 
     private function createTestSchema(): void
@@ -121,6 +149,7 @@ class OrangTuaBalitaSeederTest extends TestCase
             $table->string('nik')->unique();
             $table->string('hubungan_dengan_balita')->nullable();
             $table->string('jenis_kelamin')->nullable();
+            $table->text('alamat');
         });
 
         Schema::create('balita', function (Blueprint $table): void {
@@ -130,7 +159,6 @@ class OrangTuaBalitaSeederTest extends TestCase
             $table->string('nik')->unique();
             $table->date('tanggal_lahir');
             $table->string('jenis_kelamin');
-            $table->text('alamat')->nullable();
         });
 
         Schema::create('pengukuran', function (Blueprint $table): void {

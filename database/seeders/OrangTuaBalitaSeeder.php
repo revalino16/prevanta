@@ -32,6 +32,37 @@ class OrangTuaBalitaSeeder extends Seeder
         $this->seedJadwalPosyandu($kader);
 
         $parents = $this->getDummyParentData();
+        $allowedParentEmails = array_column($parents, 'email');
+        $allowedChildNiks = [];
+        foreach ($parents as $parentData) {
+            foreach ($parentData['children'] as $childData) {
+                $allowedChildNiks[] = $childData['nik'];
+            }
+        }
+
+        // Hapus akun orang tua lama di luar 3 akun seeder terbaru beserta relasinya
+        $obsoleteParentIds = Users::where('role', 'orang_tua')
+            ->whereNotIn('email', $allowedParentEmails)
+            ->pluck('id');
+
+        if ($obsoleteParentIds->isNotEmpty()) {
+            $obsoleteOrangTuaIds = OrangTua::whereIn('users_id', $obsoleteParentIds)->pluck('id');
+            if ($obsoleteOrangTuaIds->isNotEmpty()) {
+                Balita::whereIn('orang_tua_id', $obsoleteOrangTuaIds)->delete();
+                OrangTua::whereIn('id', $obsoleteOrangTuaIds)->delete();
+            }
+            Users::whereIn('id', $obsoleteParentIds)->delete();
+        }
+
+        // Hapus balita dummy lama milik 3 akun utama yang NIK-nya sudah diganti di seeder terbaru
+        Balita::whereIn('nik', [
+            '3512011205240001',
+            '3512015508250002',
+            '3512011409240003',
+            '3512012011240004',
+            '3512014512230005',
+            '3512010807260006',
+        ])->whereNotIn('nik', $allowedChildNiks)->delete();
 
         foreach ($parents as $parentData) {
             $existingOrangTua = OrangTua::where('nik', $parentData['nik'])->first();
@@ -63,6 +94,7 @@ class OrangTuaBalitaSeeder extends Seeder
                     'nik' => $parentData['nik'],
                     'hubungan_dengan_balita' => $parentData['hubungan_dengan_balita'],
                     'jenis_kelamin' => $parentData['jenis_kelamin'],
+                    'alamat' => $parentData['alamat'],
                 ]
             );
 
@@ -74,7 +106,6 @@ class OrangTuaBalitaSeeder extends Seeder
                         'nama' => $childData['nama'],
                         'tanggal_lahir' => $childData['tanggal_lahir'],
                         'jenis_kelamin' => $childData['jenis_kelamin'],
-                        'alamat' => $childData['alamat'],
                     ]
                 );
 
@@ -274,13 +305,13 @@ class OrangTuaBalitaSeeder extends Seeder
                 'nik' => '3512015203900001',
                 'hubungan_dengan_balita' => 'orangtua',
                 'jenis_kelamin' => 'P',
+                'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                 'children' => [
                     [
                         'nama' => 'Muhammad Rayyan Al Fatih',
                         'nik' => '3512011205210001',
                         'tanggal_lahir' => $today->copy()->subYears(5)->toDateString(),
                         'jenis_kelamin' => 'L',
-                        'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(2)->toDateString(),
@@ -339,7 +370,6 @@ class OrangTuaBalitaSeeder extends Seeder
                         'nik' => '3512015508240002',
                         'tanggal_lahir' => $today->copy()->subYears(2)->toDateString(),
                         'jenis_kelamin' => 'P',
-                        'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
@@ -384,7 +414,6 @@ class OrangTuaBalitaSeeder extends Seeder
                         'nik' => '3512010809260003',
                         'tanggal_lahir' => $today->copy()->subMonths(3)->toDateString(),
                         'jenis_kelamin' => 'L',
-                        'alamat' => 'Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subDays(2)->toDateString(),
@@ -417,13 +446,13 @@ class OrangTuaBalitaSeeder extends Seeder
                 'nik' => '3512011006880002',
                 'hubungan_dengan_balita' => 'orangtua',
                 'jenis_kelamin' => 'L',
+                'alamat' => 'Dusun Krajan, RT 01/RW 03, Desa Karangharjo',
                 'children' => [
                     [
                         'nama' => 'Kenzo Al Ghifari',
                         'nik' => '3512011409240004',
                         'tanggal_lahir' => $today->copy()->subYears(2)->toDateString(),
                         'jenis_kelamin' => 'L',
-                        'alamat' => 'Dusun Krajan, RT 01/RW 03, Desa Karangharjo',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
@@ -467,7 +496,6 @@ class OrangTuaBalitaSeeder extends Seeder
                         'nik' => '3512015006260005',
                         'tanggal_lahir' => $today->copy()->subMonths(6)->toDateString(),
                         'jenis_kelamin' => 'P',
-                        'alamat' => 'Dusun Krajan, RT 01/RW 03, Desa Karangharjo',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
@@ -520,13 +548,13 @@ class OrangTuaBalitaSeeder extends Seeder
                 'nik' => '3512016508930003',
                 'hubungan_dengan_balita' => 'orangtua',
                 'jenis_kelamin' => 'P',
+                'alamat' => 'Jl. Anggrek No. 5, RT 03/RW 02, Desa Rowo Indah',
                 'children' => [
                     [
                         'nama' => 'Clarissa Putri Maharani',
                         'nik' => '3512016212220006',
                         'tanggal_lahir' => $today->copy()->subYears(4)->toDateString(),
                         'jenis_kelamin' => 'P',
-                        'alamat' => 'Jl. Anggrek No. 5, RT 03/RW 02, Desa Rowo Indah',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),
@@ -571,7 +599,6 @@ class OrangTuaBalitaSeeder extends Seeder
                         'nik' => '3512012003260007',
                         'tanggal_lahir' => $today->copy()->subMonths(9)->toDateString(),
                         'jenis_kelamin' => 'L',
-                        'alamat' => 'Jl. Anggrek No. 5, RT 03/RW 02, Desa Rowo Indah',
                         'measurements' => [
                             [
                                 'tanggal_pengukuran' => $today->copy()->subMonths(1)->toDateString(),

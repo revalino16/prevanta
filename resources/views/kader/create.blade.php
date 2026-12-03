@@ -211,7 +211,7 @@
                             data-id="{{ $ortu->id }}"
                             data-nama="{{ $ortu->user->nama ?? '-' }}"
                             data-alamat="{{ $ortu->alamat ?? '' }}"
-                            data-telepon="{{ $ortu->no_telepon ?? $ortu->telepon ?? '' }}"
+                            data-telepon="{{ $ortu->user->no_hp ?? '' }}"
                         >
 
                             <div class="ortu-avatar">
@@ -374,27 +374,36 @@
 
             </div>
 
-            {{-- ALAMAT --}}
+            {{-- ALAMAT (OTOMATIS MENGIKUTI ORANG TUA) --}}
             <div class="form-group">
 
                 <div class="form-label-row">
 
-                    <label>
-                        Alamat Lengkap Domisili <span class="req">*</span>
+                    <label for="alamatPreview">
+                        Alamat Domisili Balita
                     </label>
+
+                    <span class="field-hint-top">
+                        Otomatis mengikuti alamat Orang Tua
+                    </span>
 
                 </div>
 
+                @php
+                    $oldOrtu = old('orang_tua_id')
+                        ? $orangTua->firstWhere('id', (int) old('orang_tua_id'))
+                        : null;
+                @endphp
+
                 <textarea
-                    name="alamat"
-                    id="alamatTextarea"
-                    placeholder="Alamat lengkap tempat tinggal"
-                    required
-                >{{ old('alamat') }}</textarea>
+                    id="alamatPreview"
+                    placeholder="Pilih orang tua terlebih dahulu — alamat balita otomatis mengikuti alamat orang tua."
+                    readonly
+                >{{ $oldOrtu?->alamat ?? '' }}</textarea>
 
                 <div class="form-hint">
                     <i class="fa-regular fa-circle-question"></i>
-                    Pastikan RW/RT dicantumkan dengan jelas untuk penugasan kunjungan kader.
+                    Alamat balita mengikuti alamat orang tua yang dipilih. Perubahan alamat dilakukan melalui halaman profil orang tua.
                 </div>
 
             </div>

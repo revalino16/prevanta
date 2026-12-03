@@ -192,7 +192,7 @@
                         @forelse ($orangTua as $ortu)
                             <div class="ortu-option" data-id="{{ $ortu->id }}"
                                 data-nama="{{ $ortu->user->nama ?? '-' }}" data-alamat="{{ $ortu->alamat ?? '' }}"
-                                data-telepon="{{ $ortu->no_telepon ?? ($ortu->telepon ?? '') }}"
+                                data-telepon="{{ $ortu->user->no_hp ?? '' }}"
                                 style="{{ $selectedOrtu ? 'display:none;' : '' }}">
 
                                 <div class="ortu-avatar">
@@ -235,9 +235,9 @@
                                 @if ($selectedOrtu && $selectedOrtu->alamat)
                                     <span><i class="fa-solid fa-location-dot"></i> {{ $selectedOrtu->alamat }}</span>
                                 @endif
-                                @if ($selectedOrtu && ($selectedOrtu->no_telepon ?? ($selectedOrtu->telepon ?? null)))
+                                @if ($selectedOrtu && $selectedOrtu->user?->no_hp)
                                     <span><i class="fa-solid fa-phone"></i>
-                                        {{ $selectedOrtu->no_telepon ?? $selectedOrtu->telepon }}</span>
+                                        {{ $selectedOrtu->user->no_hp }}</span>
                                 @endif
                             </div>
 
@@ -322,27 +322,26 @@
 
                 </div>
 
-                {{-- ALAMAT --}}
+                {{-- ALAMAT (OTOMATIS MENGIKUTI ORANG TUA) --}}
                 <div class="form-group">
 
                     <div class="form-label-row">
 
-                        <label>
-                            Alamat Lengkap Domisili <span class="req">*</span>
+                        <label for="alamatPreview">
+                            Alamat Domisili Balita
                         </label>
 
-                        <label class="same-address-check">
-                            <input type="checkbox" id="sameAddressCheck">
-                            Sama dengan alamat Orang Tua
-                        </label>
+                        <span class="field-hint-top">
+                            Otomatis mengikuti alamat Orang Tua
+                        </span>
 
                     </div>
 
-                    <textarea name="alamat" id="alamatTextarea" placeholder="Alamat lengkap tempat tinggal" required>{{ old('alamat', $balita->alamat) }}</textarea>
+                    <textarea id="alamatPreview" placeholder="Pilih orang tua terlebih dahulu — alamat balita otomatis mengikuti alamat orang tua." readonly>{{ $selectedOrtu?->alamat ?? '' }}</textarea>
 
                     <div class="form-hint">
                         <i class="fa-regular fa-circle-question"></i>
-                        Pastikan RW/RT dicantumkan dengan jelas untuk penugasan kunjungan kader.
+                        Alamat balita mengikuti alamat orang tua yang dipilih. Perubahan alamat dilakukan melalui halaman profil orang tua.
                     </div>
 
                 </div>
@@ -390,10 +389,6 @@
     @if ($selectedOrtu)
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-                // Provide the initial address for the JS logic in case user checks the checkbox
-                window.selectedOrtuAlamat = @json($selectedOrtu->alamat ?? '');
-
-                // Trigger age calculation
                 if (typeof updateUsia === 'function') {
                     updateUsia();
                 }

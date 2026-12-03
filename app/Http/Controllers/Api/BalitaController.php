@@ -112,7 +112,7 @@ class BalitaController extends Controller
                 'usia_bulan' => $ageMonths,
                 'orang_tua' => $parent?->user?->nama ?? '-',
                 'hubungan_orang_tua' => $parent?->hubungan_dengan_balita ?? 'Orang Tua / Wali',
-                'domisili' => $balita->alamat ?? '-',
+                'domisili' => $parent?->alamat ?? '-',
                 'posyandu_nama' => 'Posyandu Terpadu Prevanta',
                 'foto_profil' => $balita->foto_profil,
                 'foto_profil_url' => $balita->foto_profil_url,
@@ -156,7 +156,7 @@ class BalitaController extends Controller
 
         // ── 2. Base query balita ──
         $query = Balita::select([
-            'id', 'orang_tua_id', 'nama', 'nik', 'tanggal_lahir', 'jenis_kelamin', 'alamat', 'foto_profil',
+            'id', 'orang_tua_id', 'nama', 'nik', 'tanggal_lahir', 'jenis_kelamin', 'foto_profil',
         ])->with([
             'orangTua.user:id,nama,no_hp',
             'pengukuran' => function ($q) {
@@ -220,7 +220,7 @@ class BalitaController extends Controller
                 'nik' => $item->nik,
                 'tanggal_lahir' => $item->tanggal_lahir ? Carbon::parse($item->tanggal_lahir)->format('Y-m-d') : null,
                 'jenis_kelamin' => $item->jenis_kelamin,
-                'alamat' => $item->alamat,
+                'alamat' => $item->orangTua?->alamat,
                 'foto_profil' => $item->foto_profil,
                 'foto_profil_url' => $item->foto_profil_url,
                 'inisial' => $item->inisial,
@@ -229,6 +229,7 @@ class BalitaController extends Controller
                     'nik' => $item->orangTua->nik,
                     'nama' => $item->orangTua->user?->nama,
                     'no_hp' => $item->orangTua->user?->no_hp,
+                    'alamat' => $item->orangTua->alamat,
                     'hubungan_dengan_balita' => $item->orangTua->hubungan_dengan_balita,
                 ] : null,
                 'latest_pengukuran' => $pengukuran ? [
@@ -279,6 +280,7 @@ class BalitaController extends Controller
                 'nik' => $ot->nik,
                 'nama' => $ot->user?->nama,
                 'no_hp' => $ot->user?->no_hp,
+                'alamat' => $ot->alamat,
                 'hubungan_dengan_balita' => $ot->hubungan_dengan_balita,
             ];
         });
@@ -302,7 +304,6 @@ class BalitaController extends Controller
             'nik' => 'required|digits:16|unique:balita,nik',
             'tanggal_lahir' => 'required|date|before_or_equal:today',
             'jenis_kelamin' => 'required|in:L,P',
-            'alamat' => 'required|string',
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'nama.regex' => 'Nama balita hanya boleh berisi huruf, spasi, titik, atau tanda kutip (tidak boleh ada simbol atau angka).',
@@ -369,7 +370,7 @@ class BalitaController extends Controller
                 'nik' => $balita->nik,
                 'tanggal_lahir' => $balita->tanggal_lahir ? Carbon::parse($balita->tanggal_lahir)->format('Y-m-d') : null,
                 'jenis_kelamin' => $balita->jenis_kelamin,
-                'alamat' => $balita->alamat,
+                'alamat' => $balita->orangTua?->alamat,
                 'foto_profil' => $balita->foto_profil,
                 'foto_profil_url' => $balita->foto_profil_url,
                 'inisial' => $balita->inisial,
@@ -378,6 +379,7 @@ class BalitaController extends Controller
                     'nik' => $balita->orangTua->nik,
                     'nama' => $balita->orangTua->user?->nama,
                     'no_hp' => $balita->orangTua->user?->no_hp,
+                    'alamat' => $balita->orangTua->alamat,
                     'hubungan_dengan_balita' => $balita->orangTua->hubungan_dengan_balita,
                 ] : null,
                 'latest_pengukuran' => $pengukuran ? [
@@ -411,7 +413,6 @@ class BalitaController extends Controller
             'nik' => 'required|digits:16|unique:balita,nik,'.$id,
             'tanggal_lahir' => 'required|date|before_or_equal:today',
             'jenis_kelamin' => 'required|in:L,P',
-            'alamat' => 'required|string',
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'nama.regex' => 'Nama balita hanya boleh berisi huruf, spasi, titik, atau tanda kutip (tidak boleh ada simbol atau angka).',

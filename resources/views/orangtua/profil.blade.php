@@ -306,6 +306,36 @@
                         </div>
                     </div>
 
+                    <div class="op-field-group">
+                        <div class="op-label-row">
+                            <label for="alamat" class="op-label">
+                                Alamat Lengkap Domisili <span class="op-required" aria-hidden="true">*</span>
+                            </label>
+                        </div>
+                        <div class="op-input-wrap op-textarea-wrap">
+                            <i class="fa-solid fa-location-dot op-input-icon op-textarea-icon" aria-hidden="true"></i>
+                            <textarea
+                                id="alamat"
+                                name="alamat"
+                                rows="3"
+                                class="op-input op-textarea @error('alamat') is-invalid @enderror"
+                                data-initial="{{ $orangTua?->alamat ?? '' }}"
+                                placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju"
+                                minlength="5"
+                                maxlength="500"
+                                autocomplete="street-address"
+                                aria-describedby="alamat-feedback"
+                                @error('alamat') aria-invalid="true" @enderror
+                                required
+                            >{{ old('alamat', $orangTua?->alamat) }}</textarea>
+                        </div>
+                        @error('alamat')
+                            <span id="alamat-feedback" class="op-error-text">{{ $message }}</span>
+                        @else
+                            <span id="alamat-feedback" class="op-help-text">Cantumkan nama jalan, RT/RW, dan desa/kelurahan. Alamat balita Anda otomatis mengikuti alamat ini.</span>
+                        @enderror
+                    </div>
+
                     <div class="op-domisili-box">
                         <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                         <span>
@@ -379,6 +409,7 @@
             const nikInput = document.getElementById('nik');
             const emailInput = document.getElementById('email');
             const noHpInput = document.getElementById('no_hp');
+            const alamatInput = document.getElementById('alamat');
             const nikCounter = document.getElementById('nik-counter');
 
             const fotoInput = document.getElementById('foto_profil');
@@ -472,6 +503,7 @@
             namaInput?.addEventListener('input', sanitizeNama);
             nikInput?.addEventListener('input', updateNikCounter);
             noHpInput?.addEventListener('input', sanitizeNoHp);
+            alamatInput?.addEventListener('input', () => alamatInput.setCustomValidity(''));
             updateNikCounter();
 
             // Live preview upload foto profil
@@ -512,13 +544,14 @@
 
             // Tombol Batal: reset seluruh input form & preview foto kembali ke data awal
             btnBatal?.addEventListener('click', () => {
-                [namaInput, nikInput, emailInput, noHpInput].forEach((input) => {
+                [namaInput, nikInput, emailInput, noHpInput, alamatInput].forEach((input) => {
                     if (input) {
                         input.value = input.dataset.initial ?? '';
                     }
                 });
 
                 namaInput?.setCustomValidity('');
+                alamatInput?.setCustomValidity('');
 
                 revokeObjectUrl();
                 if (fotoInput) {
@@ -578,6 +611,18 @@
                         namaInput.setCustomValidity('Nama lengkap maksimal 60 karakter.');
                     } else if (normalizedNama.length > 0 && !/^[a-zA-Z]+(?:\s[a-zA-Z]+)*$/.test(normalizedNama)) {
                         namaInput.setCustomValidity('Nama lengkap hanya boleh berisi huruf dan spasi.');
+                    }
+                }
+
+                if (alamatInput) {
+                    const normalizedAlamat = alamatInput.value.trim();
+                    alamatInput.value = normalizedAlamat;
+                    alamatInput.setCustomValidity('');
+
+                    if (normalizedAlamat.length > 0 && normalizedAlamat.length < 5) {
+                        alamatInput.setCustomValidity('Alamat lengkap minimal 5 karakter.');
+                    } else if (normalizedAlamat.length > 500) {
+                        alamatInput.setCustomValidity('Alamat lengkap maksimal 500 karakter.');
                     }
                 }
             };

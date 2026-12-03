@@ -205,6 +205,7 @@ class PengukuranControllerTest extends TestCase
             'nik' => '3201122404900001',
             'hubungan_dengan_balita' => 'Ibu',
             'jenis_kelamin' => 'P',
+            'alamat' => 'RT 03 / RW 03, Desa Sukamaju',
         ]);
 
         return Balita::create([
@@ -213,7 +214,6 @@ class PengukuranControllerTest extends TestCase
             'nik' => '3201122404240002',
             'tanggal_lahir' => $birthDate,
             'jenis_kelamin' => 'P',
-            'alamat' => 'RT 03 / RW 03, Desa Sukamaju',
         ]);
     }
 
@@ -246,6 +246,7 @@ class PengukuranControllerTest extends TestCase
             $table->string('nik')->unique();
             $table->string('hubungan_dengan_balita')->nullable();
             $table->string('jenis_kelamin')->nullable();
+            $table->text('alamat');
         });
 
         Schema::create('balita', function (Blueprint $table): void {
@@ -255,7 +256,6 @@ class PengukuranControllerTest extends TestCase
             $table->string('nik')->unique();
             $table->date('tanggal_lahir');
             $table->string('jenis_kelamin');
-            $table->text('alamat')->nullable();
         });
 
         Schema::create('pengukuran', function (Blueprint $table): void {

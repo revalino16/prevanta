@@ -28,7 +28,6 @@ return new class extends Migration
 
         Schema::table('balita', function (Blueprint $table): void {
             $table->string('nik', 16)->nullable(false)->change();
-            $table->text('alamat')->nullable(false)->change();
         });
 
         Schema::table('edukasi', function (Blueprint $table): void {
@@ -85,7 +84,6 @@ return new class extends Migration
 
         Schema::table('balita', function (Blueprint $table): void {
             $table->string('nik', 20)->nullable(false)->change();
-            $table->text('alamat')->nullable()->change();
         });
 
         Schema::table('orang_tua', function (Blueprint $table): void {

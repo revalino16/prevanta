@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('orang_tua', function (Blueprint $table): void {
             $table->string('foto_profil', 255)
                 ->nullable()
-                ->after('jenis_kelamin');
+                ->after('alamat');
         });
     }
 

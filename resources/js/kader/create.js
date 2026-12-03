@@ -31,10 +31,7 @@ const ortuSelectedMeta = document.getElementById('ortuSelectedMeta');
 const ortuSelectedAvatar = document.getElementById('ortuSelectedAvatar');
 const orangTuaIdInput = document.getElementById('orangTuaIdInput');
 const btnGantiOrtu = document.getElementById('btnGantiOrtu');
-const sameAddressCheck = document.getElementById('sameAddressCheck');
-const alamatTextarea = document.getElementById('alamatTextarea');
-
-let selectedOrtuAlamat = '';
+const alamatPreview = document.getElementById('alamatPreview');
 
 function openDropdown() {
     if (ortuDropdown) {
@@ -71,7 +68,7 @@ function selectOrtu(opt) {
 
     orangTuaIdInput.value = opt.dataset.id;
 
-    selectedOrtuAlamat = opt.dataset.alamat || '';
+    const selectedAlamat = opt.dataset.alamat || '';
 
     ortuSelectedName.textContent = opt.dataset.nama;
 
@@ -80,27 +77,21 @@ function selectOrtu(opt) {
 
     ortuSelectedMeta.innerHTML = '';
 
-    if (opt.dataset.alamat) {
-
+    if (selectedAlamat) {
         const s = document.createElement('span');
-
-        s.innerHTML = `
-            <i class="fa-solid fa-location-dot"></i>
-            ${opt.dataset.alamat}
-        `;
-
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-location-dot';
+        s.appendChild(icon);
+        s.appendChild(document.createTextNode(' ' + selectedAlamat));
         ortuSelectedMeta.appendChild(s);
     }
 
     if (opt.dataset.telepon) {
-
         const s = document.createElement('span');
-
-        s.innerHTML = `
-            <i class="fa-solid fa-phone"></i>
-            ${opt.dataset.telepon}
-        `;
-
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-phone';
+        s.appendChild(icon);
+        s.appendChild(document.createTextNode(' ' + opt.dataset.telepon));
         ortuSelectedMeta.appendChild(s);
     }
 
@@ -113,17 +104,14 @@ function selectOrtu(opt) {
 
     closeDropdown();
 
-    if (sameAddressCheck.checked) {
-        alamatTextarea.value = selectedOrtuAlamat;
-        alamatTextarea.readOnly = true;
+    if (alamatPreview) {
+        alamatPreview.value = selectedAlamat;
     }
 }
 
 function resetOrtu() {
 
     orangTuaIdInput.value = '';
-
-    selectedOrtuAlamat = '';
 
     ortuSearchInput.value = '';
     ortuSearchInput.readOnly = false;
@@ -136,7 +124,9 @@ function resetOrtu() {
         opt.style.display = 'flex';
     });
 
-    alamatTextarea.readOnly = false;
+    if (alamatPreview) {
+        alamatPreview.value = '';
+    }
 
     ortuSearchInput.focus();
 }
@@ -176,30 +166,12 @@ if (ortuSearchInput) {
 
     });
 
-}
-
-
-// ---------- SAMA DENGAN ALAMAT ORANG TUA ----------
-
-if (sameAddressCheck) {
-
-    sameAddressCheck.addEventListener('change', () => {
-
-        if (
-            sameAddressCheck.checked &&
-            selectedOrtuAlamat
-        ) {
-
-            alamatTextarea.value = selectedOrtuAlamat;
-            alamatTextarea.readOnly = true;
-
-        } else {
-
-            alamatTextarea.readOnly = false;
-
+    if (orangTuaIdInput && orangTuaIdInput.value && !ortuSelectedCard.classList.contains('show')) {
+        const preselected = ortuOptions.find(opt => opt.dataset.id === orangTuaIdInput.value);
+        if (preselected) {
+            selectOrtu(preselected);
         }
-
-    });
+    }
 
 }
 

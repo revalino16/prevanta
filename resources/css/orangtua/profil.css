@@ -448,6 +448,22 @@
     background: #FFF9FA;
 }
 
+.op-textarea-wrap {
+    align-items: flex-start;
+}
+
+.op-textarea-icon {
+    top: 14px;
+}
+
+.op-textarea {
+    height: auto;
+    min-height: 88px;
+    padding: 12px 14px 12px 40px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
 .op-help-text {
     display: block;
     font-size: 11.5px;

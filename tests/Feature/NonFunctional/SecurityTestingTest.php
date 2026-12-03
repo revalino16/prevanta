@@ -72,6 +72,7 @@ class SecurityTestingTest extends TestCase
             'no_hp' => '081234567890',
             'jenis_kelamin' => 'perempuan',
             'hubungan_dengan_balita' => 'orangtua',
+            'alamat' => 'Jl. Melati No. 12, Desa Sukamaju',
             'password' => '12345',
             'password_confirmation' => '12345',
         ])->assertUnprocessable()->assertJsonValidationErrors(['password']);
@@ -84,6 +85,7 @@ class SecurityTestingTest extends TestCase
             'no_hp' => '081234567890',
             'jenis_kelamin' => 'perempuan',
             'hubungan_dengan_balita' => 'orangtua',
+            'alamat' => 'Jl. Melati No. 12, Desa Sukamaju',
             'password' => 'SandiKuat2026!',
             'password_confirmation' => 'SandiKuat2026!',
         ])->assertCreated();
@@ -232,8 +234,8 @@ class SecurityTestingTest extends TestCase
         $kader = $this->makeUser('Kader', 'kader@prevanta.test', 'kader');
         $bidan = $this->makeUser('Bidan', 'bidan@prevanta.test', 'bidan');
         $ortuUser = $this->makeUser('Ibu XSS', 'xss@prevanta.test', 'orang_tua');
-        $ortu = $this->makeOrangTua($ortuUser, '3509010101900055');
-        $balita = $this->makeBalita($ortu, 'Balita Uji', '3509050101240055', '2025-01-01', "RW 03 <script>alert('XSS')</script>");
+        $ortu = $this->makeOrangTua($ortuUser, '3509010101900055', "RW 03 <script>alert('XSS')</script>");
+        $balita = $this->makeBalita($ortu, 'Balita Uji', '3509050101240055', '2025-01-01');
         $this->makeVerifiedPengukuran($balita, $kader, $bidan, '2026-10-01');
 
         $response = $this->actingAs($kader)->get(route('kader.balita.kms', $balita));

@@ -18,6 +18,7 @@ class OrangTua extends Model
         'nik',
         'hubungan_dengan_balita',
         'jenis_kelamin',
+        'alamat',
         'foto_profil',
     ];
 
