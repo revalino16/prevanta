@@ -140,20 +140,50 @@ class BalitaPerformancePaginationApiTest extends TestCase
         ] as [$user, $endpoint]) {
             Sanctum::actingAs($user);
 
-            $this->getJson($endpoint)
+            $page1 = $this->getJson($endpoint)
                 ->assertOk()
                 ->assertJsonPath('success', true)
-                // Daftar riwayat dibatasi maksimal 5 terbaru
+                // Halaman 1: maksimal 5 pengukuran terbaru + metadata paginasi
                 ->assertJsonCount(5, 'data.pengukuran')
                 ->assertJsonPath('data.pengukuran_total', 24)
                 ->assertJsonPath('data.pengukuran_limit', 5)
+                ->assertJsonPath('data.pengukuran_meta.current_page', 1)
+                ->assertJsonPath('data.pengukuran_meta.last_page', 5)
+                ->assertJsonPath('data.pengukuran_meta.per_page', 5)
+                ->assertJsonPath('data.pengukuran_meta.total', 24)
+                ->assertJsonPath('data.pengukuran_meta.from', 1)
+                ->assertJsonPath('data.pengukuran_meta.to', 5)
+                ->assertJsonPath('data.latest_pengukuran.usia_bulan', 24)
                 ->assertJsonCount(5, 'data.riwayat_layanan')
                 ->assertJsonPath('data.riwayat_layanan_total', 8)
                 ->assertJsonPath('data.riwayat_layanan_limit', 5)
+                ->assertJsonPath('data.riwayat_layanan_meta.current_page', 1)
+                ->assertJsonPath('data.riwayat_layanan_meta.last_page', 2)
+                ->assertJsonPath('data.riwayat_layanan_meta.from', 1)
+                ->assertJsonPath('data.riwayat_layanan_meta.to', 5)
                 // Grafik KMS tetap utuh memuat seluruh 24 pengukuran terverifikasi
                 ->assertJsonCount(24, 'data.growth_charts.tb-u.points')
                 ->assertJsonCount(24, 'data.growth_charts.bb-u.points')
                 ->assertJsonCount(24, 'data.growth_charts.bb-tb.points');
+
+            // Halaman terakhir (pengukuran_page=5 -> sisa 4 item, riwayat_layanan_page=2 -> sisa 3 item)
+            // latest_pengukuran HARUS tetap usia 24 bulan (bukan item pertama halaman 5)
+            $this->getJson($endpoint.'?pengukuran_page=5&riwayat_layanan_page=2')
+                ->assertOk()
+                ->assertJsonCount(4, 'data.pengukuran')
+                ->assertJsonPath('data.pengukuran_meta.current_page', 5)
+                ->assertJsonPath('data.pengukuran_meta.from', 21)
+                ->assertJsonPath('data.pengukuran_meta.to', 24)
+                ->assertJsonPath('data.latest_pengukuran.usia_bulan', 24)
+                ->assertJsonCount(3, 'data.riwayat_layanan')
+                ->assertJsonPath('data.riwayat_layanan_meta.current_page', 2)
+                ->assertJsonPath('data.riwayat_layanan_meta.from', 6)
+                ->assertJsonPath('data.riwayat_layanan_meta.to', 8);
+
+            $this->assertNotSame(
+                $page1->json('data.pengukuran.0.id'),
+                $this->getJson($endpoint.'?pengukuran_page=2')->json('data.pengukuran.0.id'),
+            );
         }
     }
 }

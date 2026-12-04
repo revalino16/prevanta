@@ -15,12 +15,20 @@ class BalitaController extends Controller
 {
     /**
      * GET /api/kader/balita/{id}/kms atau /api/bidan/balita/{id}/kms
-     * Mengambil profil balita, grafik KMS penuh (0-60 bln), serta ringkasan riwayat terbaru (maks 5).
+     * Mengambil profil balita, grafik KMS penuh (0-60 bln), serta riwayat terpaginasi (5/halaman).
      */
     public function kms(Request $request, int|string $id, BalitaGrowthChartBuilder $growthChartBuilder): JsonResponse
     {
-        $pengukuranLimit = max(1, min((int) $request->query('pengukuran_limit', 5), 50));
-        $riwayatLayananLimit = max(1, min((int) $request->query('riwayat_layanan_limit', 5), 50));
+        $pengukuranPage = max(1, (int) $request->query('pengukuran_page', 1));
+        $pengukuranPerPage = max(
+            1,
+            min((int) $request->query('pengukuran_per_page', $request->query('pengukuran_limit', 5)), 50)
+        );
+        $riwayatLayananPage = max(1, (int) $request->query('riwayat_layanan_page', 1));
+        $riwayatLayananPerPage = max(
+            1,
+            min((int) $request->query('riwayat_layanan_per_page', $request->query('riwayat_layanan_limit', 5)), 50)
+        );
 
         $balita = Balita::with([
             'orangTua.user',
@@ -40,36 +48,46 @@ class BalitaController extends Controller
 
         $birthDate = $balita->tanggal_lahir ? Carbon::parse($balita->tanggal_lahir) : null;
         $now = Carbon::now('Asia/Jakarta');
-        $pengukuranTotal = $balita->pengukuran->count();
-        $measurements = $balita->pengukuran
-            ->take($pengukuranLimit)
-            ->map(function ($measurement) use ($birthDate) {
-                $date = $measurement->tanggal_pengukuran
-                    ? Carbon::parse($measurement->tanggal_pengukuran)
-                    : null;
-                $ageMonths = $birthDate && $date
-                    ? (int) $birthDate->diffInMonths($date)
-                    : 0;
-                $status = $measurement->status_pertumbuhan ?? 'Belum ditentukan';
-                $verification = $measurement->verifikasi;
-                $verified = strtolower($verification?->status ?? '') === 'terverifikasi';
 
-                return [
-                    'id' => $measurement->id,
-                    'tanggal' => $date?->locale('id')->translatedFormat('d M Y') ?? '-',
-                    'usia_bulan' => $ageMonths,
-                    'is_verified' => $verified,
-                    'tinggi_badan' => (float) $measurement->tinggi_badan,
-                    'berat_badan' => (float) $measurement->berat_badan,
-                    'lingkar_lengan_atas' => (float) $measurement->lingkar_lengan_atas,
-                    'lingkar_kepala' => (float) $measurement->lingkar_kepala,
-                    'z_score' => $measurement->z_score !== null ? (float) $measurement->z_score : null,
-                    'status_pertumbuhan' => $status,
-                    'verifikasi_label' => $verified
-                        ? 'Verif Bidan'
-                        : ($verification?->status ? ucfirst($verification->status) : 'Belum diverifikasi'),
-                ];
-            })->values();
+        $formatMeasurement = function ($measurement) use ($birthDate): array {
+            $date = $measurement->tanggal_pengukuran
+                ? Carbon::parse($measurement->tanggal_pengukuran)
+                : null;
+            $ageMonths = $birthDate && $date
+                ? (int) $birthDate->diffInMonths($date)
+                : 0;
+            $status = $measurement->status_pertumbuhan ?? 'Belum ditentukan';
+            $verification = $measurement->verifikasi;
+            $verified = strtolower($verification?->status ?? '') === 'terverifikasi';
+
+            return [
+                'id' => $measurement->id,
+                'tanggal' => $date?->locale('id')->translatedFormat('d M Y') ?? '-',
+                'usia_bulan' => $ageMonths,
+                'is_verified' => $verified,
+                'tinggi_badan' => (float) $measurement->tinggi_badan,
+                'berat_badan' => (float) $measurement->berat_badan,
+                'lingkar_lengan_atas' => (float) $measurement->lingkar_lengan_atas,
+                'lingkar_kepala' => (float) $measurement->lingkar_kepala,
+                'z_score' => $measurement->z_score !== null ? (float) $measurement->z_score : null,
+                'status_pertumbuhan' => $status,
+                'verifikasi_label' => $verified
+                    ? 'Verif Bidan'
+                    : ($verification?->status ? ucfirst($verification->status) : 'Belum diverifikasi'),
+            ];
+        };
+
+        $pengukuranTotal = $balita->pengukuran->count();
+        $pengukuranLastPage = max(1, (int) ceil($pengukuranTotal / $pengukuranPerPage));
+        $latestMeasurementRaw = $balita->pengukuran->first();
+        $latestMeasurement = $latestMeasurementRaw ? $formatMeasurement($latestMeasurementRaw) : null;
+
+        $pengukuranPaged = $balita->pengukuran
+            ->forPage($pengukuranPage, $pengukuranPerPage)
+            ->values();
+        $measurements = $pengukuranPaged->map($formatMeasurement)->values();
+        $pengukuranFrom = $pengukuranPaged->isEmpty() ? 0 : (($pengukuranPage - 1) * $pengukuranPerPage) + 1;
+        $pengukuranTo = $pengukuranPaged->isEmpty() ? 0 : $pengukuranFrom + $pengukuranPaged->count() - 1;
 
         $allServiceHistory = $balita->imunisasi->map(fn ($item) => [
             'id' => $item->id,
@@ -94,7 +112,12 @@ class BalitaController extends Controller
         })->values();
 
         $riwayatLayananTotal = $allServiceHistory->count();
-        $serviceHistory = $allServiceHistory->take($riwayatLayananLimit)->values();
+        $riwayatLayananLastPage = max(1, (int) ceil($riwayatLayananTotal / $riwayatLayananPerPage));
+        $serviceHistory = $allServiceHistory
+            ->forPage($riwayatLayananPage, $riwayatLayananPerPage)
+            ->values();
+        $riwayatLayananFrom = $serviceHistory->isEmpty() ? 0 : (($riwayatLayananPage - 1) * $riwayatLayananPerPage) + 1;
+        $riwayatLayananTo = $serviceHistory->isEmpty() ? 0 : $riwayatLayananFrom + $serviceHistory->count() - 1;
 
         $ageMonths = $birthDate ? (int) $birthDate->diffInMonths($now) : 0;
         $parent = $balita->orangTua;
@@ -126,13 +149,30 @@ class BalitaController extends Controller
                 'foto_profil' => $balita->foto_profil,
                 'foto_profil_url' => $balita->foto_profil_url,
                 'inisial' => $balita->inisial,
+                'latest_pengukuran' => $latestMeasurement,
                 'pengukuran_total' => $pengukuranTotal,
-                'pengukuran_limit' => $pengukuranLimit,
+                'pengukuran_limit' => $pengukuranPerPage,
                 'pengukuran' => $measurements,
+                'pengukuran_meta' => [
+                    'current_page' => $pengukuranPage,
+                    'last_page' => $pengukuranLastPage,
+                    'per_page' => $pengukuranPerPage,
+                    'total' => $pengukuranTotal,
+                    'from' => $pengukuranFrom,
+                    'to' => $pengukuranTo,
+                ],
                 'growth_charts' => $growthCharts,
                 'riwayat_layanan_total' => $riwayatLayananTotal,
-                'riwayat_layanan_limit' => $riwayatLayananLimit,
+                'riwayat_layanan_limit' => $riwayatLayananPerPage,
                 'riwayat_layanan' => $serviceHistory,
+                'riwayat_layanan_meta' => [
+                    'current_page' => $riwayatLayananPage,
+                    'last_page' => $riwayatLayananLastPage,
+                    'per_page' => $riwayatLayananPerPage,
+                    'total' => $riwayatLayananTotal,
+                    'from' => $riwayatLayananFrom,
+                    'to' => $riwayatLayananTo,
+                ],
             ],
         ]);
     }
