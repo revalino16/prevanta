@@ -7,6 +7,7 @@ use App\Models\Balita;
 use App\Models\Edukasi;
 use App\Models\Jadwal;
 use App\Models\OrangTua;
+use App\Support\BalitaGrowthChartBuilder;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -210,7 +211,7 @@ class AnakkuController extends Controller
      * Mengambil data KMS (Kartu Menuju Sehat) lengkap untuk satu balita.
      * Mendukung query ?balita_id=1
      */
-    public function monitoring(Request $request): JsonResponse
+    public function monitoring(Request $request, BalitaGrowthChartBuilder $growthChartBuilder): JsonResponse
     {
         Carbon::setLocale('id');
         $now = Carbon::now('Asia/Jakarta');
@@ -390,6 +391,14 @@ class AnakkuController extends Controller
             ];
         }
 
+        $growthCharts = $birthDate === null
+            ? []
+            : $growthChartBuilder->build(
+                $allPengukuran,
+                $birthDate,
+                $jk,
+            );
+
         $notifCount = Jadwal::where('tanggal', '>=', $now->toDateString())->count();
 
         return response()->json([
@@ -414,6 +423,7 @@ class AnakkuController extends Controller
                     'bb-u' => $chartBbU,
                     'bb-tb' => $chartBbTb,
                 ],
+                'growth_charts' => $growthCharts,
             ],
         ]);
     }

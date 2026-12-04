@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Balita;
 use App\Models\Pengukuran;
 use App\Models\Verifikasi;
+use App\Services\KaderRejectionNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -92,6 +92,54 @@ class BidanController extends Controller
             'success' => true,
             'message' => 'Hasil pengukuran berhasil diverifikasi.',
             'data' => $verifikasi,
+        ]);
+    }
+
+    /**
+     * DELETE /api/bidan/verifikasi/{pengukuranId}
+     * Menolak dan menghapus pengukuran balita yang belum terverifikasi,
+     * lalu mengirim pemberitahuan penolakan ke daftar notifikasi Kader.
+     */
+    public function destroyVerifikasi(
+        int|string $pengukuranId,
+        KaderRejectionNotificationService $notificationService
+    ): JsonResponse {
+        $pengukuran = Pengukuran::with(['balita', 'verifikasi'])->find($pengukuranId);
+
+        if (! $pengukuran) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data pengukuran tidak ditemukan.',
+            ], 404);
+        }
+
+        if ($pengukuran->verifikasi?->status === 'terverifikasi') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengukuran yang sudah terverifikasi tidak dapat ditolak.',
+            ], 422);
+        }
+
+        $deletedId = (int) $pengukuran->id;
+        $namaBalita = $pengukuran->balita?->nama ?? 'balita';
+
+        $pengukuran->delete();
+
+        $notification = $notificationService->recordRejection($pengukuran);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengukuran '.$namaBalita.' ditolak dan dihapus. Kader dapat melakukan pengukuran ulang.',
+            'data' => [
+                'pengukuran_id' => $deletedId,
+                'notification' => [
+                    'id' => $notification['id'],
+                    'nama_balita' => $notification['nama_balita'],
+                    'nik_balita' => $notification['nik_balita'],
+                    'tanggal_pengukuran' => $notification['tanggal_pengukuran'],
+                    'created_at' => $notification['created_at'],
+                ],
+            ],
         ]);
     }
 }

@@ -113,4 +113,52 @@ class AnakkuApiTest extends TestCase
             ->assertNotFound()
             ->assertJsonPath('success', false);
     }
+
+    public function test_monitoring_returns_full_growth_charts_with_adaptive_point_metrics_for_five_year_old_child(): void
+    {
+        $kader = $this->makeUser('Kader Sari', 'kader-kms@example.test', 'kader');
+        $bidan = $this->makeUser('Bidan Dewi', 'bidan-kms@example.test', 'bidan');
+        $parentUser = $this->makeUser('Siti Aminah', 'siti-kms@example.test', 'orang_tua');
+        $parent = $this->makeOrangTua($parentUser, '3512015203900099');
+
+        $birthDate = Carbon::today()->subMonths(60)->startOfDay();
+        $balita = $this->makeBalita(
+            $parent,
+            'Muhammad Rayyan Al-Fatih',
+            '3512011205210099',
+            $birthDate->toDateString(),
+        );
+
+        for ($month = 1; $month <= 60; $month++) {
+            $pengukuran = $this->makeVerifiedPengukuran(
+                $balita,
+                $kader,
+                $bidan,
+                $birthDate->copy()->addMonths($month)->toDateString(),
+            );
+            $pengukuran->update([
+                'tinggi_badan' => round(53.0 + ($month * 0.94), 1),
+                'berat_badan' => round(4.2 + ($month * 0.24), 1),
+            ]);
+        }
+
+        Sanctum::actingAs($parentUser);
+
+        $response = $this->getJson('/api/ortu/monitoring?balita_id='.$balita->id)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonCount(60, 'data.growth_charts.tb-u.points')
+            ->assertJsonCount(60, 'data.growth_charts.bb-u.points')
+            ->assertJsonCount(60, 'data.growth_charts.bb-tb.points')
+            ->assertJsonPath('data.growth_charts.tb-u.pointDensity', 'medium')
+            ->assertJsonPath('data.growth_charts.bb-u.pointDensity', 'medium')
+            ->assertJsonPath('data.growth_charts.bb-tb.pointDensity', 'dense')
+            ->assertJsonPath('data.growth_charts.tb-u.points.59.isLatest', true)
+            ->assertJsonPath('data.growth_charts.bb-u.points.59.isLatest', true)
+            ->assertJsonPath('data.growth_charts.bb-tb.points.59.isLatest', true)
+            ->assertJsonPath('data.growth_charts.tb-u.points.0.isLatest', false);
+
+        // Pastikan payload legacy 'charts' tetap tersedia (backward-compatible)
+        $response->assertJsonCount(60, 'data.charts.tb-u');
+    }
 }

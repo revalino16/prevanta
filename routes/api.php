@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceTokenController;
 use App\Http\Controllers\Api\EdukasiController;
 use App\Http\Controllers\Api\JadwalController;
+use App\Http\Controllers\Api\KaderNotifikasiController;
 use App\Http\Controllers\Api\PasswordResetOtpController;
 use App\Http\Controllers\Api\PengukuranController;
 use App\Http\Controllers\Api\ProfilOrangTuaController;
@@ -67,7 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/me', [AuthController::class, 'me'])
         ->name('api.me');
-    
+
     // Registrasi & pengaturan FCM Push Notification (semua role aktif)
     Route::post('/device-tokens', [DeviceTokenController::class, 'store'])
         ->name('api.device-tokens.store');
@@ -94,6 +95,12 @@ Route::middleware(['auth:sanctum', 'role:kader'])
         // Identik dengan: GET /kader/dashboard → DashboardController@index
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/dashboard/ekspor-excel', [App\Http\Controllers\DashboardController::class, 'exportTrendExcel'])->name('dashboard.export-excel');
+
+        // Notifikasi penolakan pengukuran dari Bidan
+        Route::get('/notifikasi', [KaderNotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::post('/notifikasi/baca', [KaderNotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
+        Route::delete('/notifikasi/{notificationId}', [KaderNotifikasiController::class, 'destroy'])->name('notifikasi.destroy');
+        Route::delete('/notifikasi', [KaderNotifikasiController::class, 'destroyAll'])->name('notifikasi.destroy-all');
 
         // Monitoring balita (hanya view/read)
         // Identik dengan: GET /kader/monitoring-balita → BalitaController@index
@@ -147,6 +154,7 @@ Route::middleware(['auth:sanctum', 'role:bidan'])
         Route::get('/balita/{id}/kms', [BalitaController::class, 'kms'])->name('balita.kms');
         Route::get('/verifikasi', [BidanController::class, 'verifikasi'])->name('verifikasi');
         Route::post('/verifikasi/{pengukuranId}', [BidanController::class, 'storeVerifikasi'])->name('verifikasi.store');
+        Route::delete('/verifikasi/{pengukuranId}', [BidanController::class, 'destroyVerifikasi'])->name('verifikasi.destroy');
     });
 
 // =========================================================
