@@ -23,13 +23,14 @@
         </div>
     @endif
 
-    <div class="chart-shell who-chart-wrapper">
-        <svg
-            class="growth-chart who-growth-svg"
-            viewBox="0 0 960 410"
-            role="img"
-            aria-labelledby="growth-chart-title-{{ $chartKey }} growth-chart-description-{{ $chartKey }}"
-        >
+    <div class="who-chart-stage">
+        <div class="chart-shell who-chart-wrapper">
+            <svg
+                class="growth-chart who-growth-svg who-density-{{ $chart['pointDensity'] ?? 'medium' }}"
+                viewBox="0 0 960 410"
+                role="img"
+                aria-labelledby="growth-chart-title-{{ $chartKey }} growth-chart-description-{{ $chartKey }}"
+            >
             <title id="growth-chart-title-{{ $chartKey }}">
                 Grafik {{ $chart['label'] }} {{ $balita->nama }}
             </title>
@@ -140,10 +141,47 @@
                 <polyline points="{{ $chart['polyline'] }}" class="who-child-line"></polyline>
             @endif
 
+            @php
+                $pointRadius = $chart['pointRadius'] ?? 2.2;
+                $latestPointRadius = $chart['latestPointRadius'] ?? 3.5;
+                $hitRadius = $chart['hitRadius'] ?? 6.0;
+            @endphp
+
             @foreach ($chart['points'] as $point)
-                <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="5.5" class="who-child-point">
+                @php
+                    $isLatest = !empty($point['isLatest']);
+                    $dotRadius = $isLatest ? $latestPointRadius : $pointRadius;
+                @endphp
+                <g
+                    class="who-child-point-group {{ $isLatest ? 'is-latest' : '' }}"
+                    tabindex="0"
+                    role="graphics-symbol"
+                    aria-label="{{ $point['tooltip'] }}"
+                    data-tooltip="{{ $point['tooltip'] }}"
+                    data-latest="{{ $isLatest ? 'true' : 'false' }}"
+                >
                     <title>{{ $point['tooltip'] }}</title>
-                </circle>
+                    <circle
+                        cx="{{ $point['x'] }}"
+                        cy="{{ $point['y'] }}"
+                        r="{{ $hitRadius }}"
+                        class="who-child-hit"
+                    ></circle>
+                    @if ($isLatest)
+                        <circle
+                            cx="{{ $point['x'] }}"
+                            cy="{{ $point['y'] }}"
+                            r="{{ $dotRadius + 2.2 }}"
+                            class="who-child-latest-halo"
+                        ></circle>
+                    @endif
+                    <circle
+                        cx="{{ $point['x'] }}"
+                        cy="{{ $point['y'] }}"
+                        r="{{ $dotRadius }}"
+                        class="who-child-point {{ $isLatest ? 'who-child-point-latest' : '' }}"
+                    ></circle>
+                </g>
             @endforeach
 
             {{-- 8. Frame Border Grafik --}}
@@ -178,6 +216,13 @@
                 <text x="464" y="188" class="chart-empty-copy">{{ $chart['emptyCopy'] }}</text>
             @endif
         </svg>
+        </div>
+        <div
+            class="who-chart-tooltip"
+            id="who-chart-tooltip-{{ $chartKey }}"
+            role="tooltip"
+            hidden
+        ></div>
     </div>
 
     <div class="chart-legend who-chart-legend">
@@ -191,3 +236,159 @@
 
     <p class="chart-note">* {{ $chart['note'] }}</p>
 </div>
+
+@pushOnce('scripts', 'growth-chart-tooltip')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const stages = document.querySelectorAll('.who-chart-stage');
+
+    if (!stages.length) {
+        return;
+    }
+
+    const activeControllers = [];
+
+    stages.forEach(function (stage) {
+        const tooltip = stage.querySelector('.who-chart-tooltip');
+        const wrapper = stage.querySelector('.who-chart-wrapper');
+        const pointGroups = stage.querySelectorAll('.who-child-point-group');
+
+        if (!tooltip || !pointGroups.length) {
+            return;
+        }
+
+        let activeGroup = null;
+        let hideTimer = null;
+
+        const clearHideTimer = function () {
+            if (hideTimer !== null) {
+                window.clearTimeout(hideTimer);
+                hideTimer = null;
+            }
+        };
+
+        const hideTooltip = function () {
+            clearHideTimer();
+            if (activeGroup) {
+                activeGroup.classList.remove('is-active');
+                activeGroup.removeAttribute('aria-describedby');
+                activeGroup = null;
+            }
+            tooltip.hidden = true;
+            tooltip.classList.remove('is-visible', 'is-below');
+        };
+
+        const scheduleHide = function () {
+            clearHideTimer();
+            hideTimer = window.setTimeout(hideTooltip, 110);
+        };
+
+        const showTooltip = function (group) {
+            const text = group.dataset.tooltip;
+            if (!text) {
+                return;
+            }
+
+            clearHideTimer();
+
+            if (activeGroup && activeGroup !== group) {
+                activeGroup.classList.remove('is-active');
+                activeGroup.removeAttribute('aria-describedby');
+            }
+
+            activeGroup = group;
+            group.classList.add('is-active');
+            group.setAttribute('aria-describedby', tooltip.id);
+
+            tooltip.textContent = '';
+
+            if (group.dataset.latest === 'true') {
+                const badge = document.createElement('span');
+                badge.className = 'who-chart-tooltip-badge';
+                badge.textContent = 'Pengukuran Terbaru';
+                tooltip.appendChild(badge);
+            }
+
+            const body = document.createElement('span');
+            body.className = 'who-chart-tooltip-text';
+            body.textContent = text;
+            tooltip.appendChild(body);
+
+            tooltip.hidden = false;
+            tooltip.classList.remove('is-below');
+
+            const dot = group.querySelector('.who-child-point') || group;
+            const stageRect = stage.getBoundingClientRect();
+            const dotRect = dot.getBoundingClientRect();
+            const tipRect = tooltip.getBoundingClientRect();
+
+            const dotCenterX = (dotRect.left + dotRect.right) / 2 - stageRect.left;
+            const dotTopY = dotRect.top - stageRect.top;
+            const dotBottomY = dotRect.bottom - stageRect.top;
+
+            const margin = 8;
+            const maxLeft = Math.max(margin, stageRect.width - tipRect.width - margin);
+            const left = Math.min(maxLeft, Math.max(margin, dotCenterX - tipRect.width / 2));
+
+            let top = dotTopY - tipRect.height - 10;
+            if (top < margin) {
+                top = dotBottomY + 10;
+                tooltip.classList.add('is-below');
+            }
+
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+            tooltip.classList.add('is-visible');
+        };
+
+        pointGroups.forEach(function (group) {
+            const nativeTitle = group.querySelector('title');
+            if (nativeTitle) {
+                nativeTitle.remove();
+            }
+
+            group.addEventListener('mouseenter', function () {
+                showTooltip(group);
+            });
+
+            group.addEventListener('mouseleave', function () {
+                scheduleHide();
+            });
+
+            group.addEventListener('focus', function () {
+                showTooltip(group);
+            });
+
+            group.addEventListener('blur', function () {
+                hideTooltip();
+            });
+        });
+
+        tooltip.addEventListener('mouseenter', clearHideTimer);
+        tooltip.addEventListener('mouseleave', scheduleHide);
+
+        if (wrapper) {
+            wrapper.addEventListener('scroll', hideTooltip, { passive: true });
+        }
+
+        activeControllers.push(hideTooltip);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            activeControllers.forEach(function (hide) {
+                hide();
+            });
+        }
+    });
+
+    document.querySelectorAll('[data-chart-target]').forEach(function (tabButton) {
+        tabButton.addEventListener('click', function () {
+            activeControllers.forEach(function (hide) {
+                hide();
+            });
+        });
+    });
+});
+</script>
+@endPushOnce

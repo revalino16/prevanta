@@ -11,6 +11,7 @@ use App\Models\Pengukuran;
 use App\Models\Users;
 use App\Models\Verifikasi;
 use App\Models\VitaminBalita;
+use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -255,6 +256,105 @@ class BalitaKmsControllerTest extends TestCase
         $this->actingAs($parent)
             ->get(route('kader.balita.kms', $balita))
             ->assertRedirect(route('orangtua.anakku'));
+    }
+
+    public function test_all_roles_render_adaptive_compact_points_for_dense_monthly_charts(): void
+    {
+        $kader = $this->createUser('Siti Rahayu', 'kader');
+        $bidan = $this->createUser('Bidan Dewi Anggraini', 'bidan');
+        $parent = $this->createUser('Rina Pratama', 'orang_tua');
+        $orangTua = OrangTua::create([
+            'users_id' => $parent->id,
+            'nik' => '3201122404900099',
+            'hubungan_dengan_balita' => 'Ibu',
+            'jenis_kelamin' => 'P',
+            'alamat' => 'RT 03 / RW 03, Desa Sukamaju',
+        ]);
+        $balita = Balita::create([
+            'orang_tua_id' => $orangTua->id,
+            'nama' => 'Rayyan Lima Tahun',
+            'nik' => '3201122404210099',
+            'tanggal_lahir' => '2021-12-03',
+            'jenis_kelamin' => 'L',
+        ]);
+
+        for ($month = 1; $month <= 60; $month++) {
+            $measuredAt = Carbon::parse('2021-12-03')->addMonths($month)->toDateString();
+            $height = round(50.0 + ($month <= 24 ? $month * 1.55 : 37.2 + (($month - 24) * 0.55)), 2);
+            $weight = round(3.8 + ($month * 0.25), 2);
+
+            $measurement = Pengukuran::create([
+                'balita_id' => $balita->id,
+                'kader_id' => $kader->id,
+                'tanggal_pengukuran' => $measuredAt,
+                'berat_badan' => $weight,
+                'tinggi_badan' => $height,
+                'z_score' => 0.05,
+                'status_pertumbuhan' => 'normal',
+            ]);
+
+            Verifikasi::create([
+                'pengukuran_id' => $measurement->id,
+                'bidan_id' => $bidan->id,
+                'tanggal_verifikasi' => $measuredAt,
+                'status' => 'terverifikasi',
+            ]);
+        }
+
+        $roleCases = [
+            [$kader, route('kader.balita.kms', $balita), 'kader.profil-balita'],
+            [$bidan, route('bidan.balita.kms', $balita), 'kader.profil-balita'],
+            [$parent, route('orangtua.balita.kms', $balita), 'orangtua.profil-balita'],
+        ];
+
+        foreach ($roleCases as [$user, $url, $expectedView]) {
+            $response = $this->actingAs($user)->get($url);
+
+            $response
+                ->assertOk()
+                ->assertViewIs($expectedView)
+                ->assertSee('who-density-medium', false)
+                ->assertSee('who-density-dense', false)
+                ->assertSee('who-child-point-latest', false)
+                ->assertSee('who-chart-tooltip-tb-u', false)
+                ->assertSee('who-chart-tooltip-bb-u', false)
+                ->assertSee('who-chart-tooltip-bb-tb', false)
+                ->assertDontSee('r="5.5"', false);
+        }
+    }
+
+    public function test_sparse_measurements_use_sparse_density_without_large_legacy_radius(): void
+    {
+        $kader = $this->createUser('Siti Rahayu', 'kader');
+        $bidan = $this->createUser('Bidan Dewi Anggraini', 'bidan');
+        $parent = $this->createUser('Rina Pratama', 'orang_tua');
+        $balita = $this->createBalitaFor($parent);
+
+        foreach ([['2024-05-24', 4.3, 54.5], ['2024-08-24', 6.8, 63.2]] as [$date, $weight, $height]) {
+            $measurement = Pengukuran::create([
+                'balita_id' => $balita->id,
+                'kader_id' => $kader->id,
+                'tanggal_pengukuran' => $date,
+                'berat_badan' => $weight,
+                'tinggi_badan' => $height,
+                'z_score' => 0.10,
+                'status_pertumbuhan' => 'normal',
+            ]);
+            Verifikasi::create([
+                'pengukuran_id' => $measurement->id,
+                'bidan_id' => $bidan->id,
+                'tanggal_verifikasi' => $date,
+                'status' => 'terverifikasi',
+            ]);
+        }
+
+        $this->actingAs($kader)
+            ->get(route('kader.balita.kms', $balita))
+            ->assertOk()
+            ->assertSee('who-density-sparse', false)
+            ->assertSee('r="3"', false)
+            ->assertSee('r="4.2"', false)
+            ->assertDontSee('r="5.5"', false);
     }
 
     private function createBalitaFor(Users $parent): Balita

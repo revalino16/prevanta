@@ -47,6 +47,7 @@ class BalitaGrowthChartBuilder
                 return [
                     'xValue' => (float) $age,
                     'yValue' => $tb,
+                    'measuredAt' => $measurementDate->getTimestamp(),
                     'tooltip' => $this->dateLabel($measurementDate)
                         .' — Usia: '.$age.' Bulan — TB: '.$this->measurementValue($tb).' cm'
                         .($measurement->z_score !== null ? ' (Z-Score: '.$this->signedValue($measurement->z_score).' SD)' : ''),
@@ -64,6 +65,7 @@ class BalitaGrowthChartBuilder
         $yStep = 10.0;
 
         $points = $this->plotPoints($chartMeasurements, 0, $maxAge, $minY, $maxY);
+        $pointMetrics = $this->pointMetrics($points);
 
         // Generate WHO Growth Curves & Polygon Zones
         $whoCurveMonths = range(0, $maxAge);
@@ -171,6 +173,7 @@ class BalitaGrowthChartBuilder
             'yAxisTitle' => 'Tinggi Badan (cm)',
             'points' => $points,
             'polyline' => $this->polyline($points),
+            ...$pointMetrics,
             'xTicks' => $xTicks,
             'xMinorGrid' => $xMinorGrid,
             'yTicks' => array_reverse($yTicks),
@@ -212,6 +215,7 @@ class BalitaGrowthChartBuilder
                 return [
                     'xValue' => (float) min(60, $age),
                     'yValue' => $weight,
+                    'measuredAt' => $measurementDate->getTimestamp(),
                     'tooltip' => $this->dateLabel($measurementDate)
                         .' — usia '.$age.' bulan — BB '.$this->measurementValue($weight).' kg',
                 ];
@@ -224,6 +228,7 @@ class BalitaGrowthChartBuilder
         $minimumWeight = 2.0;
         $maximumWeight = 28.0;
         $points = $this->plotPoints($chartMeasurements, $minimumAge, $maximumAge, $minimumWeight, $maximumWeight);
+        $pointMetrics = $this->pointMetrics($points);
         $layers = $this->weightReferenceLayers(
             $this->weightReferences->weightForAge($gender),
             $minimumAge,
@@ -246,6 +251,7 @@ class BalitaGrowthChartBuilder
             'yAxisTitle' => 'Berat Badan (kg)',
             'points' => $points,
             'polyline' => $this->polyline($points),
+            ...$pointMetrics,
             'xTicks' => $this->ageTicks($maximumAge, 6),
             'xMinorGrid' => $this->ageMinorGrid($maximumAge),
             'yTicks' => $this->weightTicks($minimumWeight, $maximumWeight, 2),
@@ -291,6 +297,7 @@ class BalitaGrowthChartBuilder
                 return [
                     'xValue' => $lengthOrHeight,
                     'yValue' => (float) $measurement->berat_badan,
+                    'measuredAt' => $measurementDate->getTimestamp(),
                     'tooltip' => $this->dateLabel($measurementDate)
                         .' — PB/TB '.$this->measurementValue($measurement->tinggi_badan).' cm'
                         .' — BB '.$this->measurementValue($measurement->berat_badan).' kg',
@@ -310,6 +317,7 @@ class BalitaGrowthChartBuilder
             $minimumWeight,
             $maximumWeight,
         );
+        $pointMetrics = $this->pointMetrics($points);
         $layers = $this->weightReferenceLayers(
             $this->weightReferences->weightForLengthHeight($gender),
             $minimumHeight,
@@ -333,6 +341,7 @@ class BalitaGrowthChartBuilder
             'yAxisTitle' => 'Berat Badan (kg)',
             'points' => $points,
             'polyline' => $this->polyline($points),
+            ...$pointMetrics,
             'xTicks' => $this->horizontalValueTicks($minimumHeight, $maximumHeight, 'cm', 5),
             'xMinorGrid' => $this->heightMinorGrid($minimumHeight, $maximumHeight),
             'yTicks' => $this->weightTicks($minimumWeight, $maximumWeight, 2),
@@ -504,8 +513,8 @@ class BalitaGrowthChartBuilder
     }
 
     /**
-     * @param  Collection<int, array{xValue: float, yValue: float}>  $points
-     * @return array<int, array{x: float, y: float, tooltip: string}>
+     * @param  Collection<int, array{xValue: float, yValue: float, tooltip?: string, measuredAt?: int}>  $points
+     * @return array<int, array{x: float, y: float, tooltip: string, isLatest: bool}>
      */
     private function plotPoints(
         Collection $points,
@@ -514,13 +523,101 @@ class BalitaGrowthChartBuilder
         float $minY,
         float $maxY
     ): array {
-        return $points->map(function (array $point) use ($minX, $maxX, $minY, $maxY): array {
+        $orderedPoints = $points->values();
+        $latestIndex = $this->latestPointIndex($orderedPoints);
+
+        return $orderedPoints->map(function (array $point, int $index) use ($minX, $maxX, $minY, $maxY, $latestIndex): array {
             return [
                 'x' => $this->scale($point['xValue'], $minX, $maxX, self::CHART_LEFT, self::CHART_RIGHT),
                 'y' => $this->scale($point['yValue'], $minY, $maxY, self::CHART_BOTTOM, self::CHART_TOP),
                 'tooltip' => $point['tooltip'] ?? '',
+                'isLatest' => $index === $latestIndex,
             ];
         })->all();
+    }
+
+    /**
+     * @param  Collection<int, array{xValue: float, yValue: float, tooltip?: string, measuredAt?: int}>  $points
+     */
+    private function latestPointIndex(Collection $points): int
+    {
+        if ($points->isEmpty()) {
+            return -1;
+        }
+
+        $latestIndex = $points->count() - 1;
+        $latestTimestamp = null;
+
+        foreach ($points as $index => $point) {
+            $timestamp = $point['measuredAt'] ?? null;
+            if ($timestamp === null) {
+                continue;
+            }
+
+            if ($latestTimestamp === null || $timestamp >= $latestTimestamp) {
+                $latestTimestamp = $timestamp;
+                $latestIndex = $index;
+            }
+        }
+
+        return $latestIndex;
+    }
+
+    /**
+     * Compute adaptive SVG marker metrics from minimum neighbor distance so points never overlap.
+     *
+     * @param  array<int, array{x: float, y: float, tooltip: string, isLatest: bool}>  $points
+     * @return array{pointDensity: string, pointRadius: float, latestPointRadius: float, hitRadius: float}
+     */
+    private function pointMetrics(array $points): array
+    {
+        $pointCount = count($points);
+
+        if ($pointCount <= 1) {
+            return [
+                'pointDensity' => 'sparse',
+                'pointRadius' => 3.0,
+                'latestPointRadius' => 4.2,
+                'hitRadius' => 7.0,
+            ];
+        }
+
+        $minDistance = INF;
+
+        for ($index = 1; $index < $pointCount; $index++) {
+            $dx = $points[$index]['x'] - $points[$index - 1]['x'];
+            $dy = $points[$index]['y'] - $points[$index - 1]['y'];
+            $distance = hypot($dx, $dy);
+
+            if ($distance < $minDistance) {
+                $minDistance = $distance;
+            }
+        }
+
+        if ($minDistance < 10.0) {
+            return [
+                'pointDensity' => 'dense',
+                'pointRadius' => 1.6,
+                'latestPointRadius' => 2.7,
+                'hitRadius' => 3.8,
+            ];
+        }
+
+        if ($minDistance < 20.0) {
+            return [
+                'pointDensity' => 'medium',
+                'pointRadius' => 2.2,
+                'latestPointRadius' => 3.5,
+                'hitRadius' => 6.0,
+            ];
+        }
+
+        return [
+            'pointDensity' => 'sparse',
+            'pointRadius' => 3.0,
+            'latestPointRadius' => 4.2,
+            'hitRadius' => 7.0,
+        ];
     }
 
     /**
