@@ -82,7 +82,7 @@ class OrangTuaBalitaSeederTest extends TestCase
             '3512011409240004' => ['months' => 24, 'verified' => true, 'status' => 'sangat pendek'],
             '3512015006260005' => ['months' => 6, 'verified' => true, 'status' => 'normal'],
             '3512016212220006' => ['months' => 48, 'verified' => true, 'status' => 'pendek'],
-            '3512012003260007' => ['months' => 9, 'verified' => true, 'status' => 'sangat pendek'],
+            '3512012003260007' => ['months' => 9, 'verified' => true, 'status' => 'normal'],
         ];
 
         $chartBuilder = app(BalitaGrowthChartBuilder::class);

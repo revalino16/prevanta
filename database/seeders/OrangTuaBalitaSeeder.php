@@ -504,7 +504,7 @@ class OrangTuaBalitaSeeder extends Seeder
             ],
 
             // =========================================================================
-            // AKUN 3: Ratna Dewi Sari (2 Anak: 4 tahun [Pendek], 9 bulan [Sangat Pendek])
+            // AKUN 3: Ratna Dewi Sari (2 Anak: 4 tahun [Pendek], 9 bulan [Normal - Pulih dari Stunting])
             // =========================================================================
             [
                 'nama' => 'Ratna Dewi Sari',
@@ -558,12 +558,12 @@ class OrangTuaBalitaSeeder extends Seeder
                             sex: 'L',
                             birthDate: $danendraBirthDate,
                             ageMonths: 9,
-                            startZScore: -2.35,
-                            endZScore: -3.65,
-                            weightZStart: -0.35,
-                            weightZEnd: -0.50,
+                            startZScore: -3.20,
+                            endZScore: -1.55,
+                            weightZStart: -0.45,
+                            weightZEnd: -0.10,
                             verified: true,
-                            curvePower: 0.9,
+                            curvePower: 2.8,
                             waveAmplitude: 0.06,
                             wavePhase: 0.9,
                         ),
