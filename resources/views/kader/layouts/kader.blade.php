@@ -168,37 +168,53 @@
                                     <i class="fa-solid fa-bell" style="color: #9f1239; font-size: 14px;"></i>
                                     <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Notifikasi Penolakan</span>
                                 </div>
-                                @if ($unreadNotifCount > 0)
-                                    <span style="font-size: 11px; font-weight: 700; color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 999px;">
-                                        {{ $unreadNotifCount }} Baru
-                                    </span>
-                                @else
-                                    <span style="font-size: 11px; font-weight: 600; color: #64748b;">
-                                        Terbaca
-                                    </span>
-                                @endif
+                                <span id="kaderNotifStatusBadge"
+                                    style="{{ $unreadNotifCount > 0 ? 'font-size: 11px; font-weight: 700; color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 999px;' : 'font-size: 11px; font-weight: 600; color: #64748b;' }}">
+                                    {{ $unreadNotifCount > 0 ? $unreadNotifCount.' Baru' : 'Terbaca' }}
+                                </span>
                             </div>
 
-                            <div style="max-height: 340px; overflow-y: auto; padding: 10px;">
+                            <div id="kaderNotifList" style="max-height: 340px; overflow-y: auto; padding: 10px;">
                                 @forelse ($kaderNotifs as $notif)
                                     @php
                                         $isUnread = ! in_array(Auth::id(), $notif['read_by'] ?? [], true);
+                                        $notifId = $notif['id'] ?? '';
+                                        $namaBalitaNotif = $notif['nama_balita'] ?? '-';
                                     @endphp
-                                    <div style="display: flex; gap: 11px; padding: 11px 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid {{ $isUnread ? '#fecdd3' : '#e2e8f0' }}; background: {{ $isUnread ? '#fff1f2' : '#f8fafc' }};">
+                                    <div
+                                        class="kader-notif-item"
+                                        data-notif-id="{{ $notifId }}"
+                                        style="display: flex; gap: 11px; padding: 11px 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid {{ $isUnread ? '#fecdd3' : '#e2e8f0' }}; background: {{ $isUnread ? '#fff1f2' : '#f8fafc' }};"
+                                    >
                                         <div style="width: 34px; height: 34px; border-radius: 10px; background: #ffe4e6; color: #be123c; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;">
                                             <i class="fa-solid fa-ban"></i>
                                         </div>
                                         <div style="flex: 1; min-width: 0;">
                                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                                                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #be123c;">
-                                                    Ditolak Bidan
-                                                </span>
-                                                @if ($isUnread)
-                                                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #e11d48; flex-shrink: 0;"></span>
+                                                <div style="display: flex; align-items: center; gap: 6px;">
+                                                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #be123c;">
+                                                        Ditolak Bidan
+                                                    </span>
+                                                    @if ($isUnread)
+                                                        <span class="kader-notif-unread-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #e11d48; flex-shrink: 0;"></span>
+                                                    @endif
+                                                </div>
+                                                @if ($notifId !== '')
+                                                    <button
+                                                        type="button"
+                                                        class="kader-notif-delete-btn"
+                                                        data-notif-id="{{ $notifId }}"
+                                                        data-notif-nama="{{ $namaBalitaNotif }}"
+                                                        data-delete-url="{{ route('kader.notifikasi.destroy', ['notificationId' => $notifId]) }}"
+                                                        title="Hapus notifikasi"
+                                                        aria-label="Hapus notifikasi penolakan {{ $namaBalitaNotif }}"
+                                                    >
+                                                        <i class="fa-regular fa-trash-can"></i>
+                                                    </button>
                                                 @endif
                                             </div>
                                             <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                {{ $notif['nama_balita'] ?? '-' }}
+                                                {{ $namaBalitaNotif }}
                                             </div>
                                             <div style="font-size: 12px; color: #475569; margin-top: 1px;">
                                                 NIK: <span style="font-weight: 600; color: #334155;">{{ $notif['nik_balita'] ?? '-' }}</span>
@@ -210,7 +226,7 @@
                                         </div>
                                     </div>
                                 @empty
-                                    <div style="text-align: center; padding: 28px 16px; color: #64748b;">
+                                    <div class="kader-notif-empty" style="text-align: center; padding: 28px 16px; color: #64748b;">
                                         <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; background: #f1f5f9; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 18px;">
                                             <i class="fa-regular fa-bell-slash"></i>
                                         </div>
@@ -218,6 +234,19 @@
                                         <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Penolakan pengukuran dari bidan akan muncul di sini.</div>
                                     </div>
                                 @endforelse
+                            </div>
+
+                            <div id="kaderNotifFooter" class="kader-notif-footer" @if ($kaderNotifs->isEmpty()) hidden @endif>
+                                <span id="kaderNotifCountLabel" class="kader-notif-count-label">{{ $kaderNotifs->count() }} notifikasi</span>
+                                <button
+                                    type="button"
+                                    id="kaderNotifDeleteAllBtn"
+                                    class="kader-notif-clear-btn"
+                                    data-delete-all-url="{{ route('kader.notifikasi.destroy-all') }}"
+                                >
+                                    <i class="fa-regular fa-trash-can"></i>
+                                    <span>Hapus Semua</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -246,6 +275,36 @@
 
 </div>
 
+@if (Auth::check() && Auth::user()->role === 'kader')
+    {{-- MODAL KONFIRMASI HAPUS NOTIFIKASI PENOLAKAN --}}
+    <div
+        id="kaderNotifConfirmModal"
+        class="kn-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="kn-confirm-title"
+        hidden
+    >
+        <div class="kn-modal-card">
+            <div class="kn-modal-icon">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 id="kn-confirm-title" class="kn-modal-title">Hapus Notifikasi Penolakan?</h3>
+            <p id="kn-confirm-text" class="kn-modal-text">
+                Apakah Anda yakin ingin menghapus notifikasi penolakan ini? Notifikasi yang dihapus tidak dapat dikembalikan.
+            </p>
+            <p id="kn-confirm-error" class="kn-modal-error" role="alert" hidden></p>
+            <div class="kn-modal-actions">
+                <button type="button" id="btnCloseKaderNotifModal" class="kn-btn-cancel">
+                    Batal
+                </button>
+                <button type="button" id="btnConfirmKaderNotifModal" class="kn-btn-delete">
+                    Ya, Hapus Notifikasi
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
 
 <script>
 
@@ -265,6 +324,11 @@
                 }
             }).then(() => {
                 badge.remove();
+                const statusBadge = document.getElementById('kaderNotifStatusBadge');
+                if (statusBadge) {
+                    statusBadge.textContent = 'Terbaca';
+                    statusBadge.style.cssText = 'font-size: 11px; font-weight: 600; color: #64748b;';
+                }
             }).catch(() => {});
         }
     }
@@ -272,10 +336,218 @@
     document.addEventListener('click', function (e) {
         const wrap = document.querySelector('.kader-notif-wrap');
         const dropdown = document.getElementById('kaderNotifDropdown');
-        if (wrap && dropdown && !wrap.contains(e.target)) {
+        const modal = document.getElementById('kaderNotifConfirmModal');
+        if (wrap && dropdown && !wrap.contains(e.target) && !(modal && modal.contains(e.target))) {
             dropdown.hidden = true;
         }
     });
+
+    (() => {
+        const modal = document.getElementById('kaderNotifConfirmModal');
+        const notifList = document.getElementById('kaderNotifList');
+        const notifFooter = document.getElementById('kaderNotifFooter');
+        const notifCountLabel = document.getElementById('kaderNotifCountLabel');
+        const notifStatusBadge = document.getElementById('kaderNotifStatusBadge');
+        const btnDeleteAll = document.getElementById('kaderNotifDeleteAllBtn');
+        const titleEl = document.getElementById('kn-confirm-title');
+        const textEl = document.getElementById('kn-confirm-text');
+        const errorEl = document.getElementById('kn-confirm-error');
+        const btnCloseModal = document.getElementById('btnCloseKaderNotifModal');
+        const btnConfirmModal = document.getElementById('btnConfirmKaderNotifModal');
+
+        if (!modal || !notifList) {
+            return;
+        }
+
+        let pendingDelete = null;
+        let lastTriggerEl = null;
+        let isSubmitting = false;
+
+        const renderEmptyState = () => {
+            notifList.innerHTML = `
+                <div class="kader-notif-empty" style="text-align: center; padding: 28px 16px; color: #64748b;">
+                    <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; background: #f1f5f9; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                        <i class="fa-regular fa-bell-slash"></i>
+                    </div>
+                    <div style="font-size: 13px; font-weight: 600; color: #334155;">Tidak ada notifikasi</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Penolakan pengukuran dari bidan akan muncul di sini.</div>
+                </div>
+            `;
+        };
+
+        const syncNotifCounts = (unreadCount) => {
+            const remaining = notifList.querySelectorAll('.kader-notif-item').length;
+
+            if (notifCountLabel) {
+                notifCountLabel.textContent = `${remaining} notifikasi`;
+            }
+
+            if (notifFooter) {
+                notifFooter.hidden = remaining === 0;
+            }
+
+            if (remaining === 0 && !notifList.querySelector('.kader-notif-empty')) {
+                renderEmptyState();
+            }
+
+            const badge = document.getElementById('kaderNotifBadge');
+            if (typeof unreadCount === 'number') {
+                if (unreadCount <= 0) {
+                    badge?.remove();
+                    if (notifStatusBadge) {
+                        notifStatusBadge.textContent = 'Terbaca';
+                        notifStatusBadge.style.cssText = 'font-size: 11px; font-weight: 600; color: #64748b;';
+                    }
+                } else {
+                    if (badge) {
+                        badge.textContent = String(unreadCount);
+                    }
+                    if (notifStatusBadge) {
+                        notifStatusBadge.textContent = `${unreadCount} Baru`;
+                        notifStatusBadge.style.cssText = 'font-size: 11px; font-weight: 700; color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 999px;';
+                    }
+                }
+            }
+        };
+
+        const setModalDescription = (prefix, highlight, suffix) => {
+            textEl.textContent = '';
+            textEl.appendChild(document.createTextNode(prefix));
+            const strong = document.createElement('strong');
+            strong.textContent = highlight;
+            textEl.appendChild(strong);
+            textEl.appendChild(document.createTextNode(suffix));
+        };
+
+        const openModal = (config, triggerEl) => {
+            pendingDelete = config;
+            lastTriggerEl = triggerEl;
+            isSubmitting = false;
+
+            titleEl.textContent = config.title;
+            setModalDescription(config.prefix, config.highlight, config.suffix);
+            btnConfirmModal.textContent = config.confirmLabel;
+            btnConfirmModal.disabled = false;
+            errorEl.hidden = true;
+            errorEl.textContent = '';
+
+            modal.hidden = false;
+            modal.classList.add('is-open');
+            btnCloseModal?.focus();
+        };
+
+        const closeModal = () => {
+            if (isSubmitting) {
+                return;
+            }
+
+            modal.classList.remove('is-open');
+            modal.hidden = true;
+            pendingDelete = null;
+
+            if (lastTriggerEl && document.body.contains(lastTriggerEl)) {
+                lastTriggerEl.focus();
+            }
+            lastTriggerEl = null;
+        };
+
+        notifList.addEventListener('click', (event) => {
+            const deleteBtn = event.target.closest('.kader-notif-delete-btn');
+            if (!deleteBtn) {
+                return;
+            }
+
+            event.stopPropagation();
+
+            openModal({
+                mode: 'single',
+                notifId: deleteBtn.dataset.notifId || '',
+                url: deleteBtn.dataset.deleteUrl || '',
+                title: 'Hapus Notifikasi Penolakan?',
+                prefix: 'Apakah Anda yakin ingin menghapus notifikasi penolakan pengukuran untuk ',
+                highlight: deleteBtn.dataset.notifNama || 'balita ini',
+                suffix: '? Notifikasi yang dihapus tidak dapat dikembalikan.',
+                confirmLabel: 'Ya, Hapus Notifikasi',
+            }, deleteBtn);
+        });
+
+        btnDeleteAll?.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const totalItems = notifList.querySelectorAll('.kader-notif-item').length;
+            if (totalItems === 0) {
+                return;
+            }
+
+            openModal({
+                mode: 'all',
+                url: btnDeleteAll.dataset.deleteAllUrl || '',
+                title: 'Hapus Semua Notifikasi?',
+                prefix: 'Apakah Anda yakin ingin menghapus semua notifikasi penolakan (',
+                highlight: `${totalItems} notifikasi`,
+                suffix: ')? Notifikasi yang dihapus tidak dapat dikembalikan.',
+                confirmLabel: 'Ya, Hapus Semua',
+            }, btnDeleteAll);
+        });
+
+        btnCloseModal?.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+
+        btnConfirmModal?.addEventListener('click', async () => {
+            if (!pendingDelete || isSubmitting) {
+                return;
+            }
+
+            isSubmitting = true;
+            btnConfirmModal.disabled = true;
+            btnConfirmModal.textContent = 'Menghapus...';
+            errorEl.hidden = true;
+            errorEl.textContent = '';
+
+            try {
+                const response = await fetch(pendingDelete.url, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok || !data.ok) {
+                    throw new Error(data.message || 'Gagal menghapus notifikasi.');
+                }
+
+                if (pendingDelete.mode === 'all') {
+                    notifList.querySelectorAll('.kader-notif-item').forEach((item) => item.remove());
+                } else {
+                    const targetItem = notifList.querySelector(`.kader-notif-item[data-notif-id="${CSS.escape(pendingDelete.notifId)}"]`);
+                    targetItem?.remove();
+                }
+
+                syncNotifCounts(data.unread_count);
+                isSubmitting = false;
+                closeModal();
+            } catch (error) {
+                isSubmitting = false;
+                btnConfirmModal.disabled = false;
+                btnConfirmModal.textContent = pendingDelete?.confirmLabel || 'Ya, Hapus Notifikasi';
+                errorEl.textContent = error.message || 'Gagal menghapus notifikasi. Silakan coba lagi.';
+                errorEl.hidden = false;
+            }
+        });
+    })();
 
     const todayLabel = document.getElementById('today-label');
 

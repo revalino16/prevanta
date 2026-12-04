@@ -109,23 +109,8 @@ Route::middleware(['auth', 'role:bidan'])
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        Route::post('/notifikasi/baca', function () {
-            $userId = auth()->id();
-            $notifications = \Illuminate\Support\Facades\Cache::get('kader_rejection_notifications', []);
-            $updated = array_map(function (array $item) use ($userId): array {
-                $readBy = $item['read_by'] ?? [];
-                if ($userId && ! in_array($userId, $readBy, true)) {
-                    $readBy[] = $userId;
-                }
-                $item['read_by'] = $readBy;
-
-                return $item;
-            }, $notifications);
-
-            \Illuminate\Support\Facades\Cache::put('kader_rejection_notifications', $updated, now()->addMonths(3));
-
-            return response()->json(['ok' => true]);
-        })->name('notifikasi.read');
+        Route::post('/notifikasi/baca', [Kader\NotifikasiController::class, 'markAsRead'])
+            ->name('notifikasi.read');
 
         Route::get('/dashboard/ekspor-excel', [DashboardController::class, 'exportTrendExcel'])
             ->name('dashboard.export-excel');
@@ -164,23 +149,14 @@ Route::middleware(['auth', 'role:kader'])
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        Route::post('/notifikasi/baca', function () {
-            $userId = auth()->id();
-            $notifications = \Illuminate\Support\Facades\Cache::get('kader_rejection_notifications', []);
-            $updated = array_map(function (array $item) use ($userId): array {
-                $readBy = $item['read_by'] ?? [];
-                if ($userId && ! in_array($userId, $readBy, true)) {
-                    $readBy[] = $userId;
-                }
-                $item['read_by'] = $readBy;
+        Route::post('/notifikasi/baca', [Kader\NotifikasiController::class, 'markAsRead'])
+            ->name('notifikasi.read');
 
-                return $item;
-            }, $notifications);
+        Route::delete('/notifikasi/{notificationId}', [Kader\NotifikasiController::class, 'destroy'])
+            ->name('notifikasi.destroy');
 
-            \Illuminate\Support\Facades\Cache::put('kader_rejection_notifications', $updated, now()->addMonths(3));
-
-            return response()->json(['ok' => true]);
-        })->name('notifikasi.read');
+        Route::delete('/notifikasi', [Kader\NotifikasiController::class, 'destroyAll'])
+            ->name('notifikasi.destroy-all');
 
         Route::get('/dashboard/ekspor-excel', [DashboardController::class, 'exportTrendExcel'])
             ->name('dashboard.export-excel');
