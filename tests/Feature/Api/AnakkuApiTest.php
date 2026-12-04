@@ -2,7 +2,11 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\ImunisasiBalita;
 use App\Models\Jadwal;
+use App\Models\JenisImunisasi;
+use App\Models\JenisVitamin;
+use App\Models\VitaminBalita;
 use Carbon\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\Feature\NonFunctional\NonFunctionalSchemaTrait;
@@ -160,5 +164,100 @@ class AnakkuApiTest extends TestCase
 
         // Pastikan payload legacy 'charts' tetap tersedia (backward-compatible)
         $response->assertJsonCount(60, 'data.charts.tb-u');
+    }
+
+    public function test_riwayat_paginates_60_month_measurements_and_immunizations_accurately(): void
+    {
+        $kader = $this->makeUser('Kader Sari', 'kader-riw@example.test', 'kader');
+        $bidan = $this->makeUser('Bidan Dewi', 'bidan-riw@example.test', 'bidan');
+        $parentUser = $this->makeUser('Ibu Aminah', 'aminah-riw@example.test', 'orang_tua');
+        $parent = $this->makeOrangTua($parentUser, '3512015203900077');
+
+        $birthDate = Carbon::today()->subMonths(60)->startOfDay();
+        $balita = $this->makeBalita(
+            $parent,
+            'Muhammad Rayyan Al-Fatih',
+            '3512011205210077',
+            $birthDate->toDateString(),
+        );
+
+        for ($month = 1; $month <= 60; $month++) {
+            $status = $month === 60 ? 'pendek' : 'normal';
+            $this->makeVerifiedPengukuran(
+                $balita,
+                $kader,
+                $bidan,
+                $birthDate->copy()->addMonths($month)->toDateString(),
+                $status,
+                $status === 'pendek' ? -2.35 : -0.40,
+            );
+        }
+
+        $jenisImunisasi = JenisImunisasi::create([
+            'nama_imunisasi' => 'Polio',
+            'deskripsi' => 'Vaksin polio rutin',
+        ]);
+        $jenisVitamin = JenisVitamin::create([
+            'nama_vitamin' => 'Vitamin A',
+            'deskripsi' => 'Kapsul Vitamin A',
+        ]);
+
+        for ($i = 1; $i <= 7; $i++) {
+            ImunisasiBalita::create([
+                'balita_id' => $balita->id,
+                'jenis_imunisasi_id' => $jenisImunisasi->id,
+                'kader_id' => $kader->id,
+                'tanggal_pemberian' => $birthDate->copy()->addMonths($i * 2)->toDateString(),
+                'status' => 'sudah_diberikan',
+            ]);
+        }
+        for ($i = 1; $i <= 6; $i++) {
+            VitaminBalita::create([
+                'balita_id' => $balita->id,
+                'jenis_vitamin_id' => $jenisVitamin->id,
+                'kader_id' => $kader->id,
+                'tanggal_pemberian' => $birthDate->copy()->addMonths(($i * 3) + 1)->toDateString(),
+                'status' => 'sudah_diberikan',
+            ]);
+        }
+
+        Sanctum::actingAs($parentUser);
+
+        // Halaman 1 default: 10 pengukuran terbaru, item 0 terbaru = true, item 1 terbaru = false
+        $page1 = $this->getJson('/api/ortu/riwayat?anak_id='.$balita->id)
+            ->assertOk()
+            ->assertJsonCount(10, 'data.pengukuran')
+            ->assertJsonPath('data.pengukuran.0.terbaru', true)
+            ->assertJsonPath('data.pengukuran.1.terbaru', false)
+            ->assertJsonPath('data.pengukuran_meta.current_page', 1)
+            ->assertJsonPath('data.pengukuran_meta.last_page', 6)
+            ->assertJsonPath('data.pengukuran_meta.per_page', 10)
+            ->assertJsonPath('data.pengukuran_meta.total', 60)
+            ->assertJsonPath('data.pengukuran_meta.from', 1)
+            ->assertJsonPath('data.pengukuran_meta.to', 10)
+            ->assertJsonPath('data.status_pendampingan', 'Intervensi Gizi Aktif')
+            ->assertJsonCount(10, 'data.imunisasi')
+            ->assertJsonPath('data.imunisasi_meta.current_page', 1)
+            ->assertJsonPath('data.imunisasi_meta.last_page', 2)
+            ->assertJsonPath('data.imunisasi_meta.total', 13);
+
+        // Halaman 2: item 0 TIDAK boleh ditandai terbaru = true, status_pendampingan tetap dari data terbaru
+        $this->getJson('/api/ortu/riwayat?anak_id='.$balita->id.'&page=2&imunisasi_page=2')
+            ->assertOk()
+            ->assertJsonCount(10, 'data.pengukuran')
+            ->assertJsonPath('data.pengukuran.0.terbaru', false)
+            ->assertJsonPath('data.pengukuran_meta.current_page', 2)
+            ->assertJsonPath('data.pengukuran_meta.from', 11)
+            ->assertJsonPath('data.pengukuran_meta.to', 20)
+            ->assertJsonPath('data.status_pendampingan', 'Intervensi Gizi Aktif')
+            ->assertJsonCount(3, 'data.imunisasi')
+            ->assertJsonPath('data.imunisasi_meta.current_page', 2)
+            ->assertJsonPath('data.imunisasi_meta.from', 11)
+            ->assertJsonPath('data.imunisasi_meta.to', 13);
+
+        $this->assertNotSame(
+            $page1->json('data.pengukuran.0.usia_bulan'),
+            $this->getJson('/api/ortu/riwayat?anak_id='.$balita->id.'&page=6')->json('data.pengukuran.0.usia_bulan'),
+        );
     }
 }

@@ -14,11 +14,14 @@ use Illuminate\Support\Facades\DB;
 class BalitaController extends Controller
 {
     /**
-     * GET /api/kader/balita/{id}/kms
-     * Mengambil profil balita dan seluruh riwayat pengukuran untuk KMS kader.
+     * GET /api/kader/balita/{id}/kms atau /api/bidan/balita/{id}/kms
+     * Mengambil profil balita, grafik KMS penuh (0-60 bln), serta ringkasan riwayat terbaru (maks 5).
      */
-    public function kms(int|string $id, BalitaGrowthChartBuilder $growthChartBuilder): JsonResponse
+    public function kms(Request $request, int|string $id, BalitaGrowthChartBuilder $growthChartBuilder): JsonResponse
     {
+        $pengukuranLimit = max(1, min((int) $request->query('pengukuran_limit', 5), 50));
+        $riwayatLayananLimit = max(1, min((int) $request->query('riwayat_layanan_limit', 5), 50));
+
         $balita = Balita::with([
             'orangTua.user',
             'pengukuran' => fn ($query) => $query
@@ -37,35 +40,38 @@ class BalitaController extends Controller
 
         $birthDate = $balita->tanggal_lahir ? Carbon::parse($balita->tanggal_lahir) : null;
         $now = Carbon::now('Asia/Jakarta');
-        $measurements = $balita->pengukuran->map(function ($measurement) use ($birthDate) {
-            $date = $measurement->tanggal_pengukuran
-                ? Carbon::parse($measurement->tanggal_pengukuran)
-                : null;
-            $ageMonths = $birthDate && $date
-                ? (int) $birthDate->diffInMonths($date)
-                : 0;
-            $status = $measurement->status_pertumbuhan ?? 'Belum ditentukan';
-            $verification = $measurement->verifikasi;
-            $verified = strtolower($verification?->status ?? '') === 'terverifikasi';
+        $pengukuranTotal = $balita->pengukuran->count();
+        $measurements = $balita->pengukuran
+            ->take($pengukuranLimit)
+            ->map(function ($measurement) use ($birthDate) {
+                $date = $measurement->tanggal_pengukuran
+                    ? Carbon::parse($measurement->tanggal_pengukuran)
+                    : null;
+                $ageMonths = $birthDate && $date
+                    ? (int) $birthDate->diffInMonths($date)
+                    : 0;
+                $status = $measurement->status_pertumbuhan ?? 'Belum ditentukan';
+                $verification = $measurement->verifikasi;
+                $verified = strtolower($verification?->status ?? '') === 'terverifikasi';
 
-            return [
-                'id' => $measurement->id,
-                'tanggal' => $date?->locale('id')->translatedFormat('d M Y') ?? '-',
-                'usia_bulan' => $ageMonths,
-                'is_verified' => $verified,
-                'tinggi_badan' => (float) $measurement->tinggi_badan,
-                'berat_badan' => (float) $measurement->berat_badan,
-                'lingkar_lengan_atas' => (float) $measurement->lingkar_lengan_atas,
-                'lingkar_kepala' => (float) $measurement->lingkar_kepala,
-                'z_score' => $measurement->z_score !== null ? (float) $measurement->z_score : null,
-                'status_pertumbuhan' => $status,
-                'verifikasi_label' => $verified
-                    ? 'Verif Bidan'
-                    : ($verification?->status ? ucfirst($verification->status) : 'Belum diverifikasi'),
-            ];
-        })->values();
+                return [
+                    'id' => $measurement->id,
+                    'tanggal' => $date?->locale('id')->translatedFormat('d M Y') ?? '-',
+                    'usia_bulan' => $ageMonths,
+                    'is_verified' => $verified,
+                    'tinggi_badan' => (float) $measurement->tinggi_badan,
+                    'berat_badan' => (float) $measurement->berat_badan,
+                    'lingkar_lengan_atas' => (float) $measurement->lingkar_lengan_atas,
+                    'lingkar_kepala' => (float) $measurement->lingkar_kepala,
+                    'z_score' => $measurement->z_score !== null ? (float) $measurement->z_score : null,
+                    'status_pertumbuhan' => $status,
+                    'verifikasi_label' => $verified
+                        ? 'Verif Bidan'
+                        : ($verification?->status ? ucfirst($verification->status) : 'Belum diverifikasi'),
+                ];
+            })->values();
 
-        $serviceHistory = $balita->imunisasi->map(fn ($item) => [
+        $allServiceHistory = $balita->imunisasi->map(fn ($item) => [
             'id' => $item->id,
             'jenis' => 'imunisasi',
             'nama' => $item->jenisImunisasi?->nama_imunisasi ?? 'Imunisasi',
@@ -86,6 +92,9 @@ class BalitaController extends Controller
 
             return $item;
         })->values();
+
+        $riwayatLayananTotal = $allServiceHistory->count();
+        $serviceHistory = $allServiceHistory->take($riwayatLayananLimit)->values();
 
         $ageMonths = $birthDate ? (int) $birthDate->diffInMonths($now) : 0;
         $parent = $balita->orangTua;
@@ -117,8 +126,12 @@ class BalitaController extends Controller
                 'foto_profil' => $balita->foto_profil,
                 'foto_profil_url' => $balita->foto_profil_url,
                 'inisial' => $balita->inisial,
+                'pengukuran_total' => $pengukuranTotal,
+                'pengukuran_limit' => $pengukuranLimit,
                 'pengukuran' => $measurements,
                 'growth_charts' => $growthCharts,
+                'riwayat_layanan_total' => $riwayatLayananTotal,
+                'riwayat_layanan_limit' => $riwayatLayananLimit,
                 'riwayat_layanan' => $serviceHistory,
             ],
         ]);
@@ -131,7 +144,7 @@ class BalitaController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $perPage = min((int) ($request->query('per_page', 15)), 50);
+        $perPage = max(1, min((int) $request->query('per_page', 10), 50));
         $search = $request->query('search');
         $gender = $request->query('gender');  // 'L' atau 'P'
         $status = $request->query('status');  // 'normal' | 'pendek' | 'sangat_pendek'
@@ -262,6 +275,8 @@ class BalitaController extends Controller
                     'last_page' => $paginated->lastPage(),
                     'per_page' => $paginated->perPage(),
                     'total' => $paginated->total(),
+                    'from' => $paginated->firstItem() ?? 0,
+                    'to' => $paginated->lastItem() ?? 0,
                 ],
             ],
         ]);

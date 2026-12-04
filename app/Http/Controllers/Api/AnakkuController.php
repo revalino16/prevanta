@@ -430,13 +430,18 @@ class AnakkuController extends Controller
 
     /**
      * GET /api/ortu/riwayat atau /api/orangtua/riwayat
-     * Mengambil riwayat antropometri (pengukuran kader) & imunisasi balita.
-     * Mendukung query ?anak_id=1
+     * Mengambil riwayat antropometri (pengukuran kader) & imunisasi balita secara terpaginasi.
+     * Mendukung query ?anak_id=1&page=1&per_page=10&imunisasi_page=1&imunisasi_per_page=10
      */
     public function riwayat(Request $request): JsonResponse
     {
         Carbon::setLocale('id');
         $now = Carbon::now('Asia/Jakarta');
+
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = max(1, min((int) $request->query('per_page', 10), 50));
+        $imunisasiPage = max(1, (int) $request->query('imunisasi_page', 1));
+        $imunisasiPerPage = max(1, min((int) $request->query('imunisasi_per_page', 10), 50));
 
         $user = $request->user();
 
@@ -446,18 +451,9 @@ class AnakkuController extends Controller
             $orangTua = OrangTua::where('users_id', $user->id)->first();
         }
 
-        // Ambil daftar balita milik orang tua ini
+        // Ambil daftar balita milik orang tua ini tanpa eager-load pengukuran mubazir
         $balitaList = $orangTua
-            ? $orangTua->balita()
-                ->with([
-                    'pengukuran' => function ($q) {
-                        $q->whereHas('verifikasi', fn ($sq) => $sq->where('status', 'terverifikasi'))
-                            ->with(['verifikasi.bidan', 'kader'])
-                            ->orderByDesc('tanggal_pengukuran')
-                            ->orderByDesc('id');
-                    },
-                ])
-                ->get()
+            ? $orangTua->balita()->get()
             : collect();
 
         if ($balitaList->isEmpty()) {
@@ -473,7 +469,23 @@ class AnakkuController extends Controller
                     'anak_aktif' => null,
                     'daftar_anak' => [],
                     'pengukuran' => [],
+                    'pengukuran_meta' => [
+                        'current_page' => 1,
+                        'last_page' => 1,
+                        'per_page' => $perPage,
+                        'total' => 0,
+                        'from' => 0,
+                        'to' => 0,
+                    ],
                     'imunisasi' => [],
+                    'imunisasi_meta' => [
+                        'current_page' => 1,
+                        'last_page' => 1,
+                        'per_page' => $imunisasiPerPage,
+                        'total' => 0,
+                        'from' => 0,
+                        'to' => 0,
+                    ],
                     'diperbarui_label' => $now->locale('id')->translatedFormat('d F Y'),
                 ],
             ]);
@@ -514,16 +526,19 @@ class AnakkuController extends Controller
             'info_posyandu' => 'Posyandu Terpadu • Data tersinkronisasi KMS',
         ];
 
-        // Pengukuran balita aktif — hanya yang sudah terverifikasi
-        $semuaPengukuran = $balitaAktif->pengukuran()
+        // Pengukuran balita aktif — hanya yang sudah terverifikasi, dipaginasi
+        $basePengukuranQuery = $balitaAktif->pengukuran()
             ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
             ->with(['verifikasi.bidan', 'kader'])
             ->orderByDesc('tanggal_pengukuran')
-            ->orderByDesc('id')
-            ->get();
+            ->orderByDesc('id');
 
-        $pengukuranList = $semuaPengukuran->values()->map(function ($p, $index) use ($birthDateAktif, $usiaBulanAktif) {
-            $terbaru = ($index === 0);
+        $paginatedPengukuran = (clone $basePengukuranQuery)->paginate($perPage, ['*'], 'page', $page);
+        $currentPage = $paginatedPengukuran->currentPage();
+        $pengukuranItems = collect($paginatedPengukuran->items())->values();
+
+        $pengukuranList = $pengukuranItems->map(function ($p, $index) use ($birthDateAktif, $usiaBulanAktif, $currentPage) {
+            $terbaru = ($currentPage === 1 && $index === 0);
             $tglUkur = $p->tanggal_pengukuran ? Carbon::parse($p->tanggal_pengukuran) : null;
             $usiaBulanUkur = ($birthDateAktif && $tglUkur)
                 ? (int) $birthDateAktif->diffInMonths($tglUkur)
@@ -638,8 +653,10 @@ class AnakkuController extends Controller
             ];
         });
 
-        // Tentukan status pendampingan dari data pengukuran terbaru
-        $pengukuranTerbaru = $semuaPengukuran->first();
+        // Tentukan status pendampingan dari data pengukuran terbaru sejati (bukan item pertama halaman > 1)
+        $pengukuranTerbaru = $currentPage === 1
+            ? $pengukuranItems->first()
+            : (clone $basePengukuranQuery)->first();
         $statusPendampingan = 'Normal';
         if ($pengukuranTerbaru) {
             $statusLower = strtolower($pengukuranTerbaru->status_pertumbuhan ?? '');
@@ -652,7 +669,7 @@ class AnakkuController extends Controller
             }
         }
 
-        // Ambil data imunisasi & vitamin jika ada
+        // Ambil data imunisasi & vitamin jika ada (urut terbaru & terpaginasi)
         $imunisasiList = collect();
         if (method_exists($balitaAktif, 'imunisasi')) {
             $balitaAktif->loadMissing(['imunisasi.jenisImunisasi', 'imunisasi.kader', 'vitamin.jenisVitamin', 'vitamin.kader']);
@@ -665,6 +682,7 @@ class AnakkuController extends Controller
                     'status' => ucfirst($im->status ?? 'Diberikan'),
                     'jenis' => 'vaksin',
                     'tanggal' => $tgl ? $tgl->locale('id')->translatedFormat('d F Y') : '-',
+                    '_tanggal_urut' => $tgl ? $tgl->toDateString() : '',
                     'usia_label' => ($birthDateAktif && $tgl) ? 'Usia '.(int) $birthDateAktif->diffInMonths($tgl).' Bulan' : '-',
                     'petugas' => $im->kader?->nama ?? 'Kader Posyandu',
                     'jabatan' => 'Kader Posyandu',
@@ -680,6 +698,7 @@ class AnakkuController extends Controller
                         'status' => ucfirst($vit->status ?? 'Diberikan'),
                         'jenis' => 'vitamin',
                         'tanggal' => $tgl ? $tgl->locale('id')->translatedFormat('d F Y') : '-',
+                        '_tanggal_urut' => $tgl ? $tgl->toDateString() : '',
                         'usia_label' => ($birthDateAktif && $tgl) ? 'Usia '.(int) $birthDateAktif->diffInMonths($tgl).' Bulan' : '-',
                         'petugas' => $vit->kader?->nama ?? 'Kader Posyandu',
                         'jabatan' => 'Kader Posyandu',
@@ -687,6 +706,23 @@ class AnakkuController extends Controller
                 }
             }
         }
+
+        $imunisasiSorted = $imunisasiList
+            ->sortByDesc('_tanggal_urut')
+            ->map(function (array $item): array {
+                unset($item['_tanggal_urut']);
+
+                return $item;
+            })
+            ->values();
+
+        $imunisasiTotal = $imunisasiSorted->count();
+        $imunisasiLastPage = max(1, (int) ceil($imunisasiTotal / $imunisasiPerPage));
+        $imunisasiPaged = $imunisasiSorted
+            ->forPage($imunisasiPage, $imunisasiPerPage)
+            ->values();
+        $imunisasiFrom = $imunisasiPaged->isEmpty() ? 0 : (($imunisasiPage - 1) * $imunisasiPerPage) + 1;
+        $imunisasiTo = $imunisasiPaged->isEmpty() ? 0 : $imunisasiFrom + $imunisasiPaged->count() - 1;
 
         $tglDiperbarui = $pengukuranTerbaru && $pengukuranTerbaru->tanggal_pengukuran
             ? Carbon::parse($pengukuranTerbaru->tanggal_pengukuran)->locale('id')->translatedFormat('d F Y')
@@ -704,7 +740,23 @@ class AnakkuController extends Controller
                 'anak_aktif' => $anakAktifData,
                 'daftar_anak' => $daftarAnak,
                 'pengukuran' => $pengukuranList,
-                'imunisasi' => $imunisasiList->values(),
+                'pengukuran_meta' => [
+                    'current_page' => $paginatedPengukuran->currentPage(),
+                    'last_page' => $paginatedPengukuran->lastPage(),
+                    'per_page' => $paginatedPengukuran->perPage(),
+                    'total' => $paginatedPengukuran->total(),
+                    'from' => $paginatedPengukuran->firstItem() ?? 0,
+                    'to' => $paginatedPengukuran->lastItem() ?? 0,
+                ],
+                'imunisasi' => $imunisasiPaged,
+                'imunisasi_meta' => [
+                    'current_page' => $imunisasiPage,
+                    'last_page' => $imunisasiLastPage,
+                    'per_page' => $imunisasiPerPage,
+                    'total' => $imunisasiTotal,
+                    'from' => $imunisasiFrom,
+                    'to' => $imunisasiTo,
+                ],
                 'diperbarui_label' => $tglDiperbarui,
             ],
         ]);
