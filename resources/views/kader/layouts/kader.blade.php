@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
 
@@ -30,19 +30,31 @@
 
 <body>
 
-<div class="app">
+<div class="app app-kader">
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
 
     {{-- SIDEBAR --}}
-    <aside class="sidebar">
+    <aside id="appSidebar" class="sidebar" aria-label="Menu navigasi utama">
 
         <div class="brand">
-            <div class="brand-icon">
-                <img src="{{ asset('images/logo.png') }}" alt="Prevanta">
+            <div class="brand-main">
+                <div class="brand-icon">
+                    <img src="{{ asset('images/logo.png') }}" alt="Prevanta">
+                </div>
+                <div class="brand-text">
+                    <div class="brand-name">Prevanta</div>
+                    <div class="brand-tagline">Cegah Stunting, Wujudkan<br>Generasi Emas Indonesia</div>
+                </div>
             </div>
-            <div class="brand-text">
-                <div class="brand-name">Prevanta</div>
-                <div class="brand-tagline">Cegah Stunting, Wujudkan<br>Generasi Emas Indonesia</div>
-            </div>
+            <button
+                type="button"
+                id="sidebarCloseBtn"
+                class="sidebar-close-btn"
+                aria-label="Tutup menu navigasi"
+            >
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
 
         <nav class="nav">
@@ -125,20 +137,33 @@
 
 
     {{-- MAIN --}}
-    <div class="main">
+    <div id="appMain" class="main">
 
         {{-- TOPBAR --}}
         <header class="topbar">
 
-            <span class="topbar-posyandu">
-                <i class="fa-solid fa-location-dot"></i>
-                Posyandu Jambu 77 - Desa Rowo Indah
-            </span>
+            <div class="topbar-left">
+                <button
+                    type="button"
+                    id="sidebarToggleBtn"
+                    class="sidebar-toggle-btn"
+                    aria-controls="appSidebar"
+                    aria-expanded="false"
+                    aria-label="Buka menu navigasi"
+                >
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
+
+                <span class="topbar-posyandu">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span class="topbar-posyandu-text">Posyandu Jambu 77 - Desa Rowo Indah</span>
+                </span>
+            </div>
 
             <div class="topbar-right">
 
                 <div class="topbar-meta">
-                    <i class="fa-regular fa-calendar"></i>
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
                     <span id="today-label"></span>
                 </div>
 
@@ -149,32 +174,40 @@
                             ->filter(fn ($n) => ($n['expires_at'] ?? PHP_INT_MAX) > $nowTimestamp);
                         $unreadNotifCount = $kaderNotifs->filter(fn ($n) => ! in_array(Auth::id(), $n['read_by'] ?? [], true))->count();
                     @endphp
-                    <div class="kader-notif-wrap" style="position: relative;">
-                        <button type="button" id="kaderNotifBtn" onclick="toggleKaderNotif()" title="Notifikasi Penolakan"
-                            style="position: relative; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #475569; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
-                            <i class="fa-regular fa-bell" style="font-size: 16px;"></i>
+                    <div class="kader-notif-wrap">
+                        <button
+                            type="button"
+                            id="kaderNotifBtn"
+                            class="kader-notif-btn"
+                            onclick="toggleKaderNotif()"
+                            title="Notifikasi Penolakan"
+                            aria-label="Notifikasi Penolakan"
+                            aria-expanded="false"
+                            aria-controls="kaderNotifDropdown"
+                        >
+                            <i class="fa-regular fa-bell" aria-hidden="true"></i>
                             @if ($unreadNotifCount > 0)
-                                <span id="kaderNotifBadge"
-                                    style="position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);">
+                                <span id="kaderNotifBadge" class="kader-notif-badge">
                                     {{ $unreadNotifCount }}
                                 </span>
                             @endif
                         </button>
 
-                        <div id="kaderNotifDropdown" hidden
-                            style="position: absolute; right: 0; top: 48px; width: 350px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14); z-index: 999; overflow: hidden;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <i class="fa-solid fa-bell" style="color: #9f1239; font-size: 14px;"></i>
-                                    <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Notifikasi Penolakan</span>
+                        <div id="kaderNotifDropdown" class="kader-notif-dropdown" hidden>
+                            <div class="kader-notif-head">
+                                <div class="kader-notif-head-title">
+                                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                                    <span>Notifikasi Penolakan</span>
                                 </div>
-                                <span id="kaderNotifStatusBadge"
-                                    style="{{ $unreadNotifCount > 0 ? 'font-size: 11px; font-weight: 700; color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 999px;' : 'font-size: 11px; font-weight: 600; color: #64748b;' }}">
+                                <span
+                                    id="kaderNotifStatusBadge"
+                                    class="kader-notif-status {{ $unreadNotifCount > 0 ? 'has-unread' : '' }}"
+                                >
                                     {{ $unreadNotifCount > 0 ? $unreadNotifCount.' Baru' : 'Terbaca' }}
                                 </span>
                             </div>
 
-                            <div id="kaderNotifList" style="max-height: 340px; overflow-y: auto; padding: 10px;">
+                            <div id="kaderNotifList" class="kader-notif-list">
                                 @forelse ($kaderNotifs as $notif)
                                     @php
                                         $isUnread = ! in_array(Auth::id(), $notif['read_by'] ?? [], true);
@@ -182,21 +215,18 @@
                                         $namaBalitaNotif = $notif['nama_balita'] ?? '-';
                                     @endphp
                                     <div
-                                        class="kader-notif-item"
+                                        class="kader-notif-item {{ $isUnread ? 'is-unread' : '' }}"
                                         data-notif-id="{{ $notifId }}"
-                                        style="display: flex; gap: 11px; padding: 11px 12px; border-radius: 12px; margin-bottom: 8px; border: 1px solid {{ $isUnread ? '#fecdd3' : '#e2e8f0' }}; background: {{ $isUnread ? '#fff1f2' : '#f8fafc' }};"
                                     >
-                                        <div style="width: 34px; height: 34px; border-radius: 10px; background: #ffe4e6; color: #be123c; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;">
-                                            <i class="fa-solid fa-ban"></i>
+                                        <div class="kader-notif-item-icon">
+                                            <i class="fa-solid fa-ban" aria-hidden="true"></i>
                                         </div>
-                                        <div style="flex: 1; min-width: 0;">
-                                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                                                <div style="display: flex; align-items: center; gap: 6px;">
-                                                    <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #be123c;">
-                                                        Ditolak Bidan
-                                                    </span>
+                                        <div class="kader-notif-item-body">
+                                            <div class="kader-notif-item-top">
+                                                <div class="kader-notif-item-label-wrap">
+                                                    <span class="kader-notif-item-label">Ditolak Bidan</span>
                                                     @if ($isUnread)
-                                                        <span class="kader-notif-unread-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #e11d48; flex-shrink: 0;"></span>
+                                                        <span class="kader-notif-unread-dot"></span>
                                                     @endif
                                                 </div>
                                                 @if ($notifId !== '')
@@ -209,29 +239,29 @@
                                                         title="Hapus notifikasi"
                                                         aria-label="Hapus notifikasi penolakan {{ $namaBalitaNotif }}"
                                                     >
-                                                        <i class="fa-regular fa-trash-can"></i>
+                                                        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                                                     </button>
                                                 @endif
                                             </div>
-                                            <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <div class="kader-notif-item-name">
                                                 {{ $namaBalitaNotif }}
                                             </div>
-                                            <div style="font-size: 12px; color: #475569; margin-top: 1px;">
-                                                NIK: <span style="font-weight: 600; color: #334155;">{{ $notif['nik_balita'] ?? '-' }}</span>
+                                            <div class="kader-notif-item-nik">
+                                                NIK: <span>{{ $notif['nik_balita'] ?? '-' }}</span>
                                             </div>
-                                            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #64748b;">
-                                                <span><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i>{{ $notif['tanggal_pengukuran'] ?? '-' }}</span>
+                                            <div class="kader-notif-item-meta">
+                                                <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ $notif['tanggal_pengukuran'] ?? '-' }}</span>
                                                 <span>{{ $notif['created_at'] ?? '' }}</span>
                                             </div>
                                         </div>
                                     </div>
                                 @empty
-                                    <div class="kader-notif-empty" style="text-align: center; padding: 28px 16px; color: #64748b;">
-                                        <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; background: #f1f5f9; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                                            <i class="fa-regular fa-bell-slash"></i>
+                                    <div class="kader-notif-empty">
+                                        <div class="kader-notif-empty-icon">
+                                            <i class="fa-regular fa-bell-slash" aria-hidden="true"></i>
                                         </div>
-                                        <div style="font-size: 13px; font-weight: 600; color: #334155;">Tidak ada notifikasi</div>
-                                        <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Penolakan pengukuran dari bidan akan muncul di sini.</div>
+                                        <div class="kader-notif-empty-title">Tidak ada notifikasi</div>
+                                        <div class="kader-notif-empty-sub">Penolakan pengukuran dari bidan akan muncul di sini.</div>
                                     </div>
                                 @endforelse
                             </div>
@@ -244,7 +274,7 @@
                                     class="kader-notif-clear-btn"
                                     data-delete-all-url="{{ route('kader.notifikasi.destroy-all') }}"
                                 >
-                                    <i class="fa-regular fa-trash-can"></i>
+                                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                                     <span>Hapus Semua</span>
                                 </button>
                             </div>
@@ -310,9 +340,11 @@
 
     function toggleKaderNotif() {
         const dropdown = document.getElementById('kaderNotifDropdown');
+        const btn = document.getElementById('kaderNotifBtn');
         if (!dropdown) return;
         const willOpen = dropdown.hidden;
         dropdown.hidden = !willOpen;
+        btn?.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
 
         const badge = document.getElementById('kaderNotifBadge');
         if (willOpen && badge) {
@@ -327,7 +359,7 @@
                 const statusBadge = document.getElementById('kaderNotifStatusBadge');
                 if (statusBadge) {
                     statusBadge.textContent = 'Terbaca';
-                    statusBadge.style.cssText = 'font-size: 11px; font-weight: 600; color: #64748b;';
+                    statusBadge.classList.remove('has-unread');
                 }
             }).catch(() => {});
         }
@@ -336,11 +368,105 @@
     document.addEventListener('click', function (e) {
         const wrap = document.querySelector('.kader-notif-wrap');
         const dropdown = document.getElementById('kaderNotifDropdown');
+        const btn = document.getElementById('kaderNotifBtn');
         const modal = document.getElementById('kaderNotifConfirmModal');
         if (wrap && dropdown && !wrap.contains(e.target) && !(modal && modal.contains(e.target))) {
             dropdown.hidden = true;
+            btn?.setAttribute('aria-expanded', 'false');
         }
     });
+
+    (() => {
+        const sidebar = document.getElementById('appSidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+        const openBtn = document.getElementById('sidebarToggleBtn');
+        const closeBtn = document.getElementById('sidebarCloseBtn');
+        const mainEl = document.getElementById('appMain');
+        const desktopMq = window.matchMedia('(min-width: 1025px)');
+
+        if (!sidebar || !openBtn) {
+            return;
+        }
+
+        const syncDrawerRole = () => {
+            if (desktopMq.matches) {
+                sidebar.classList.remove('is-open');
+                sidebar.removeAttribute('role');
+                sidebar.removeAttribute('aria-modal');
+                if (backdrop) {
+                    backdrop.classList.remove('is-open');
+                    backdrop.hidden = true;
+                }
+                if (mainEl) {
+                    mainEl.inert = false;
+                }
+                document.body.classList.remove('drawer-open');
+                openBtn.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        const openDrawer = () => {
+            if (desktopMq.matches) return;
+            const dropdown = document.getElementById('kaderNotifDropdown');
+            if (dropdown) {
+                dropdown.hidden = true;
+                document.getElementById('kaderNotifBtn')?.setAttribute('aria-expanded', 'false');
+            }
+            sidebar.setAttribute('role', 'dialog');
+            sidebar.setAttribute('aria-modal', 'true');
+            if (backdrop) {
+                backdrop.hidden = false;
+                requestAnimationFrame(() => backdrop.classList.add('is-open'));
+            }
+            sidebar.classList.add('is-open');
+            if (mainEl) {
+                mainEl.inert = true;
+            }
+            document.body.classList.add('drawer-open');
+            openBtn.setAttribute('aria-expanded', 'true');
+            closeBtn?.focus({ preventScroll: true });
+        };
+
+        const closeDrawer = (restoreFocus = true) => {
+            if (!sidebar.classList.contains('is-open')) return;
+            sidebar.classList.remove('is-open');
+            sidebar.removeAttribute('role');
+            sidebar.removeAttribute('aria-modal');
+            if (backdrop) {
+                backdrop.classList.remove('is-open');
+                window.setTimeout(() => {
+                    if (!sidebar.classList.contains('is-open')) {
+                        backdrop.hidden = true;
+                    }
+                }, 230);
+            }
+            if (mainEl) {
+                mainEl.inert = false;
+            }
+            document.body.classList.remove('drawer-open');
+            openBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) {
+                openBtn.focus({ preventScroll: true });
+            }
+        };
+
+        openBtn.addEventListener('click', openDrawer);
+        closeBtn?.addEventListener('click', () => closeDrawer(true));
+        backdrop?.addEventListener('click', () => closeDrawer(true));
+
+        sidebar.querySelectorAll('.nav-item').forEach((link) => {
+            link.addEventListener('click', () => closeDrawer(false));
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                closeDrawer(true);
+            }
+        });
+
+        desktopMq.addEventListener('change', syncDrawerRole);
+        syncDrawerRole();
+    })();
 
     (() => {
         const modal = document.getElementById('kaderNotifConfirmModal');
@@ -365,12 +491,12 @@
 
         const renderEmptyState = () => {
             notifList.innerHTML = `
-                <div class="kader-notif-empty" style="text-align: center; padding: 28px 16px; color: #64748b;">
-                    <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; background: #f1f5f9; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 18px;">
-                        <i class="fa-regular fa-bell-slash"></i>
+                <div class="kader-notif-empty">
+                    <div class="kader-notif-empty-icon">
+                        <i class="fa-regular fa-bell-slash" aria-hidden="true"></i>
                     </div>
-                    <div style="font-size: 13px; font-weight: 600; color: #334155;">Tidak ada notifikasi</div>
-                    <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Penolakan pengukuran dari bidan akan muncul di sini.</div>
+                    <div class="kader-notif-empty-title">Tidak ada notifikasi</div>
+                    <div class="kader-notif-empty-sub">Penolakan pengukuran dari bidan akan muncul di sini.</div>
                 </div>
             `;
         };
@@ -396,7 +522,7 @@
                     badge?.remove();
                     if (notifStatusBadge) {
                         notifStatusBadge.textContent = 'Terbaca';
-                        notifStatusBadge.style.cssText = 'font-size: 11px; font-weight: 600; color: #64748b;';
+                        notifStatusBadge.classList.remove('has-unread');
                     }
                 } else {
                     if (badge) {
@@ -404,7 +530,7 @@
                     }
                     if (notifStatusBadge) {
                         notifStatusBadge.textContent = `${unreadCount} Baru`;
-                        notifStatusBadge.style.cssText = 'font-size: 11px; font-weight: 700; color: #be123c; background: #ffe4e6; padding: 2px 8px; border-radius: 999px;';
+                        notifStatusBadge.classList.add('has-unread');
                     }
                 }
             }

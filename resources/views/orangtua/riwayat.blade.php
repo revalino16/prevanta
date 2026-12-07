@@ -9,7 +9,13 @@
 
     Sidebar / navbar / topbar sudah dari layout, jadi tidak ada di file ini.
 --}}
-@extends('orangtua.layouts.orangtua') {{-- TODO: samakan dengan @extends di anakku.blade.php --}}
+@extends('orangtua.layouts.orangtua')
+
+@section('title', 'Riwayat Pengukuran — Prevanta')
+
+@push('styles')
+    @vite('resources/css/orangtua/riwayat.css')
+@endpush
 
 @section('content')
 @php
@@ -25,7 +31,6 @@
         default => 'rw-badge-ok',
     };
 @endphp
-@include('orangtua.partials.riwayat-style')
 
 <div class="rw-app">
 <div class="rw-content">
@@ -96,7 +101,7 @@
                         <span class="rw-meta-birth">Lahir: {{ $tglLahir->translatedFormat('d M Y') }}</span>
                     @endif
                 </div>
-                <div class="rw-nik">NIK: <code>{{ $anak->nik }}</code> &nbsp;•&nbsp; {{ $anak->posyandu_nama ?? '-' }} &nbsp;•&nbsp; {{ $anak->jk_label }}</div>
+                <div class="rw-nik">NIK: <code>{{ $anak->nik }}</code> &bull; {{ $anak->posyandu_nama ?? '-' }} &bull; {{ $anak->jk_label }}</div>
             </div>
 
             @if($daftarAnak->count() > 1)

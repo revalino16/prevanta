@@ -217,36 +217,36 @@
     </section>
 
     {{-- 4. CATATAN PENYULUHAN & PENDAMPINGAN BALITA (DI BAWAH GRAFIK SESUAI FIGMA) --}}
-    <section class="counseling-card" aria-labelledby="counseling-title" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px;">
-        <div class="counseling-card-head" style="display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px;">
-            <span class="counseling-icon" style="color: #be185d; font-size: 1.25rem;">
+    <section class="counseling-card" aria-labelledby="counseling-title">
+        <div class="counseling-card-head">
+            <span class="counseling-icon" aria-hidden="true">
                 <i class="fa-solid fa-user-nurse"></i>
             </span>
-            <div>
-                <h2 id="counseling-title" style="margin: 0; font-size: 1.125rem; font-weight: 700; color: #111827;">Catatan Penyuluhan &amp; Pendampingan Balita</h2>
-                <p style="margin: 4px 0 0; font-size: 0.875rem; color: #6b7280;">Log konseling gizi, kepatuhan PMT, dan catatan pemantauan berkala oleh Bidan Desa dan Kader Posyandu.</p>
+            <div class="counseling-head-text">
+                <h2 id="counseling-title">Catatan Penyuluhan &amp; Pendampingan Balita</h2>
+                <p>Log konseling gizi, kepatuhan PMT, dan catatan pemantauan berkala oleh Bidan Desa dan Kader Posyandu.</p>
             </div>
         </div>
 
-        <div class="counseling-content" style="background: #f9fafb; border-radius: 8px; padding: 16px; border: 1px solid #e5e7eb;">
+        <div class="counseling-content">
             @if (!empty($latestMeasurement['counselingNote']))
-                <p class="counseling-note-text" style="margin: 0 0 16px; font-size: 0.95rem; color: #374151; line-height: 1.6;">
+                <p class="counseling-note-text">
                     {{ $latestMeasurement['counselingNote'] }}
                 </p>
 
-                <div class="counseling-meta" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #d1d5db; padding-top: 12px; font-size: 0.8125rem; color: #4b5563;">
+                <div class="counseling-meta">
                     <div class="counseling-authors">
                         <span>Konselor: <strong>{{ $latestMeasurement['counselor'] ?? 'Bidan Desa' }}</strong></span>
-                        <span style="margin: 0 8px;">&bull;</span>
+                        <span class="counseling-sep" aria-hidden="true">&bull;</span>
                         <span>Pendamping: <strong>{{ $latestMeasurement['companion'] ?? 'Kader Posyandu' }}</strong></span>
                     </div>
 
-                    <span class="counseling-badge" style="color: #059669; font-weight: 600; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-circle-check"></i> Tercatat di Kohort Posyandu
+                    <span class="counseling-badge">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Tercatat di Kohort Posyandu
                     </span>
                 </div>
             @else
-                <p style="margin: 0; font-size: 0.95rem; color: #9ca3af; font-style: italic;">
+                <p class="counseling-empty-text">
                     Belum ada catatan penyuluhan atau pendampingan yang dicatat pada pemeriksaan terakhir.
                 </p>
             @endif
@@ -259,86 +259,6 @@
 @push('styles')
     {{-- Memakai css dari styling kader karena strukturnya sama persis --}}
     @vite('resources/css/kader/profil-balita.css')
-    <style>
-        .follow-up-danger {
-            border-color: #f3b8c2;
-            background: #fff0f2;
-            color: #4b5563;
-        }
-
-        .follow-up-danger i {
-            color: #d83954;
-            font-size: 13px;
-        }
-
-        .measurement-card-danger::before {
-            background: #bb3b58;
-        }
-
-        .metric-highlight-danger::after {
-            background: #f1c0ca;
-        }
-
-        .metric-meta strong.metric-zscore-red {
-            color: #c83250;
-        }
-
-        .metric-badge-danger {
-            background: #e98598;
-            color: #722037;
-        }
-
-        .measurement-head-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .measurement-head-actions .measurement-verification {
-            margin-top: 0;
-        }
-
-        .measurement-history-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 8px 14px;
-            border: 1px solid #f1c0ca;
-            border-radius: 999px;
-            background: #fdf2f4;
-            color: var(--primary, #9d1b3f);
-            font-size: 11px;
-            font-weight: 800;
-            line-height: 1.2;
-            text-decoration: none;
-            transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
-        }
-
-        .measurement-history-btn:hover {
-            background: var(--primary, #9d1b3f);
-            border-color: var(--primary, #9d1b3f);
-            color: #fff;
-            box-shadow: 0 4px 12px -4px rgba(157, 27, 63, .45);
-        }
-
-        .measurement-history-btn i {
-            font-size: 10px;
-            transition: transform .18s ease;
-        }
-
-        .measurement-history-btn:hover i {
-            transform: translateX(2px);
-        }
-
-        @media (max-width: 760px) {
-            .measurement-head-actions {
-                width: 100%;
-                justify-content: space-between;
-            }
-        }
-    </style>
 @endpush
 
 @push('scripts')

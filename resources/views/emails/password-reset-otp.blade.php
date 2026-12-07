@@ -4,9 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kode OTP Reset Kata Sandi - Prevanta</title>
+    <style>
+        @media only screen and (max-width: 480px) {
+            .email-outer { padding: 16px 10px !important; }
+            .email-pad { padding: 20px !important; }
+            .email-otp { font-size: 28px !important; letter-spacing: 6px !important; }
+        }
+    </style>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f7f0f2; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #2a2420;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f7f0f2; padding: 28px 16px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" class="email-outer" style="background-color: #f7f0f2; padding: 28px 16px;">
         <tr>
             <td align="center">
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 520px; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #f0dde3;">
@@ -24,7 +31,7 @@
 
                     <!-- Body -->
                     <tr>
-                        <td style="padding: 28px;">
+                        <td class="email-pad" style="padding: 28px;">
                             <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #2a2420;">
                                 Halo, <strong>{{ $userName }}</strong>,
                             </p>
@@ -39,7 +46,7 @@
                                         <p style="margin: 0 0 6px; font-size: 12px; color: #7a2137; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
                                             Kode OTP Anda
                                         </p>
-                                        <p style="margin: 0; font-family: 'Courier New', Courier, monospace; font-size: 34px; font-weight: 800; letter-spacing: 10px; color: #7a2137;">
+                                        <p class="email-otp" style="margin: 0; font-family: 'Courier New', Courier, monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #7a2137;">
                                             {{ $otpCode }}
                                         </p>
                                     </td>

@@ -23,8 +23,18 @@
         </div>
     @endif
 
+    <div class="kms-scroll-hint" aria-hidden="true">
+        <i class="fa-solid fa-arrows-left-right"></i>
+        <span>Geser grafik ke samping untuk melihat rentang penuh &bull; Ketuk titik untuk detail</span>
+    </div>
+
     <div class="who-chart-stage">
-        <div class="chart-shell who-chart-wrapper">
+        <div
+            class="chart-shell who-chart-wrapper"
+            tabindex="0"
+            role="region"
+            aria-label="Grafik pertumbuhan {{ $chart['label'] }} {{ $balita->nama }}"
+        >
             <svg
                 class="growth-chart who-growth-svg who-density-{{ $chart['pointDensity'] ?? 'medium' }}"
                 viewBox="0 0 960 410"
@@ -362,6 +372,22 @@ document.addEventListener('DOMContentLoaded', function () {
             group.addEventListener('blur', function () {
                 hideTooltip();
             });
+
+            group.addEventListener('click', function (event) {
+                event.stopPropagation();
+                if (!tooltip.hidden && tooltip.dataset.activeGroup === String(group.dataset.index || '')) {
+                    hideTooltip();
+                } else {
+                    tooltip.dataset.activeGroup = String(group.dataset.index || '');
+                    showTooltip(group);
+                }
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!stage.contains(event.target)) {
+                hideTooltip();
+            }
         });
 
         tooltip.addEventListener('mouseenter', clearHideTimer);

@@ -32,11 +32,15 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        html,
+        body {
+            overflow-x: clip;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             background-color: #FDF7F9;
             color: #241A1E;
-            overflow-x: hidden;
         }
 
         .font-headline {
@@ -89,7 +93,7 @@
                 </a>
 
                 <!-- Center: Navigation Links -->
-                <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-stone-700">
+                <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold text-stone-700">
                     <a href="#top" class="text-prevanta-800 font-bold hover:text-prevanta-900 transition">Beranda</a>
                     <a href="#tentang" class="hover:text-prevanta-800 transition">Tentang</a>
                     <a href="#program" class="hover:text-prevanta-800 transition">Layanan KMS</a>
@@ -98,31 +102,35 @@
                 </nav>
 
                 <!-- Right: Action Button -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
                     <a href="{{ route('login') }}"
-                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-prevanta-800 text-white hover:bg-prevanta-900 transition shadow-sm hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0">
+                        class="hidden sm:inline-flex items-center gap-2 px-5 lg:px-6 py-2.5 min-h-[44px] rounded-full text-xs sm:text-sm font-bold bg-prevanta-800 text-white hover:bg-prevanta-900 transition shadow-sm hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0">
                         <span>Masuk Portal</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </a>
 
                     <!-- Mobile Hamburger -->
                     <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()"
-                        class="md:hidden p-2 rounded-xl text-stone-700 hover:text-prevanta-800 hover:bg-prevanta-100"
-                        aria-label="Menu">
-                        <i class="fa-solid fa-bars text-lg"></i>
+                        class="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-xl text-stone-700 hover:text-prevanta-800 hover:bg-prevanta-100 transition"
+                        aria-label="Menu"
+                        aria-expanded="false"
+                        aria-controls="mobile-menu">
+                        <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
                     </button>
                 </div>
 
             </div>
 
             <!-- Mobile Menu Dropdown -->
-            <div id="mobile-menu" class="hidden md:hidden pb-5 pt-3 bg-white/95 rounded-2xl p-4 mt-2 border border-prevanta-200/60 shadow-lg flex flex-col gap-2 text-sm font-semibold text-stone-700">
-                <a href="#top" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg bg-prevanta-50 text-prevanta-800 font-bold">Beranda</a>
-                <a href="#tentang" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-prevanta-50">Tentang Posyandu</a>
-                <a href="#program" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-prevanta-50">Layanan KMS</a>
-                <a href="#alur" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-prevanta-50">Alur Kunjungan 5 Meja</a>
-                <a href="#tim" onclick="toggleMobileMenu()" class="px-3 py-2 rounded-lg hover:bg-prevanta-50">Tim Pelaksana</a>
-                <a href="{{ route('login') }}" class="px-3 py-2.5 text-center rounded-xl bg-prevanta-800 text-white font-bold mt-1">Masuk Portal</a>
+            <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-1">
+                <div class="bg-white/95 rounded-2xl p-4 border border-prevanta-200/60 shadow-lg flex flex-col gap-1.5 text-sm font-semibold text-stone-700">
+                    <a href="#top" onclick="toggleMobileMenu()" class="min-h-[44px] px-3 flex items-center rounded-xl bg-prevanta-50 text-prevanta-800 font-bold">Beranda</a>
+                    <a href="#tentang" onclick="toggleMobileMenu()" class="min-h-[44px] px-3 flex items-center rounded-xl hover:bg-prevanta-50">Tentang Posyandu</a>
+                    <a href="#program" onclick="toggleMobileMenu()" class="min-h-[44px] px-3 flex items-center rounded-xl hover:bg-prevanta-50">Layanan KMS</a>
+                    <a href="#alur" onclick="toggleMobileMenu()" class="min-h-[44px] px-3 flex items-center rounded-xl hover:bg-prevanta-50">Alur Kunjungan 5 Meja</a>
+                    <a href="#tim" onclick="toggleMobileMenu()" class="min-h-[44px] px-3 flex items-center rounded-xl hover:bg-prevanta-50">Tim Pelaksana</a>
+                    <a href="{{ route('login') }}" class="min-h-[44px] px-3 flex items-center justify-center rounded-xl bg-prevanta-800 text-white font-bold mt-1">Masuk Portal</a>
+                </div>
             </div>
         </div>
     </header>
@@ -171,17 +179,17 @@
                         </div>
 
                         <!-- Animated Micro Metrics -->
-                        <div class="mt-10 pt-8 border-t border-prevanta-200/80 flex items-center gap-8 w-full">
+                        <div class="mt-10 pt-8 border-t border-prevanta-200/80 flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-8 w-full">
                             <div>
                                 <span class="block text-2xl sm:text-3xl font-extrabold text-prevanta-800">100%</span>
                                 <span class="block text-xs text-stone-500 font-medium mt-0.5">Standar Baku WHO</span>
                             </div>
-                            <div class="w-px h-10 bg-prevanta-200"></div>
+                            <div class="hidden sm:block w-px h-10 bg-prevanta-200"></div>
                             <div>
                                 <span class="block text-2xl sm:text-3xl font-extrabold text-stone-900">RW 03</span>
                                 <span class="block text-xs text-stone-500 font-medium mt-0.5">Sukamaju Cikarang</span>
                             </div>
-                            <div class="w-px h-10 bg-prevanta-200"></div>
+                            <div class="hidden sm:block w-px h-10 bg-prevanta-200"></div>
                             <div>
                                 <span class="block text-2xl sm:text-3xl font-extrabold text-sage-700">0 Stunting</span>
                                 <span class="block text-xs text-stone-500 font-medium mt-0.5">Target Nol Kasus</span>
@@ -191,37 +199,37 @@
                     </div>
 
                     <!-- Right: Large Hero Image with Warm Semi-Circle/Arch Backdrop (Ibunda Style) -->
-                    <div class="lg:col-span-6 relative flex justify-center items-end" data-aos="fade-left" data-aos-duration="800">
+                    <div class="lg:col-span-6 relative flex justify-center items-end pt-6 sm:pt-0" data-aos="fade-left" data-aos-duration="800">
 
                         <!-- Warm Pink-Peach Semi-Circle Arch Backdrop -->
-                        <div class="absolute bottom-0 w-[320px] sm:w-[420px] lg:w-[450px] h-[320px] sm:h-[420px] lg:h-[430px] bg-gradient-to-t from-prevanta-200 via-prevanta-200/80 to-prevanta-100 rounded-t-full -z-10 transform translate-y-3"></div>
+                        <div class="absolute bottom-0 w-full max-w-[300px] sm:max-w-[420px] lg:max-w-[450px] aspect-square lg:h-[430px] bg-gradient-to-t from-prevanta-200 via-prevanta-200/80 to-prevanta-100 rounded-t-full -z-10 transform translate-y-3"></div>
 
                         <!-- Main Image: logoorangtua.png prominently displayed -->
-                        <div class="relative z-10 w-full max-w-[420px] sm:max-w-[480px]">
+                        <div class="relative z-10 w-full max-w-[340px] sm:max-w-[480px]">
                             <img src="{{ asset('images/logoorangtua.png') }}"
                                 alt="Ibu dan Bayi Posyandu Prevanta"
                                 class="w-full h-auto object-contain mx-auto filter drop-shadow-xl transform hover:scale-[1.02] transition-transform duration-500">
                         </div>
 
                         <!-- Interactive Floating Badge 1 (Kiri Atas) with Smooth Float Animation -->
-                        <div class="absolute top-10 -left-2 sm:left-4 z-20 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-prevanta-200/80 shadow-md flex items-center gap-3 animate-float-slow hover:shadow-lg transition cursor-pointer">
-                            <div class="w-10 h-10 rounded-xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-sm font-bold">
+                        <div class="absolute top-2 sm:top-10 left-0 sm:left-4 z-20 bg-white/95 backdrop-blur-md p-2.5 sm:p-4 rounded-2xl border border-prevanta-200/80 shadow-md flex items-center gap-2.5 sm:gap-3 animate-float-slow hover:shadow-lg transition">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-xs sm:text-sm font-bold">
                                 <i class="fa-solid fa-baby"></i>
                             </div>
                             <div>
-                                <span class="block text-[10px] font-bold text-stone-400 uppercase tracking-wider">Kawal 1000 HPK</span>
-                                <span class="block text-xs font-bold text-stone-900">Generasi Bebas Stunting</span>
+                                <span class="block text-[9.5px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wider">Kawal 1000 HPK</span>
+                                <span class="block text-[11px] sm:text-xs font-bold text-stone-900">Generasi Bebas Stunting</span>
                             </div>
                         </div>
 
                         <!-- Interactive Floating Badge 2 (Kanan Bawah) with Float Animation -->
-                        <div class="absolute bottom-6 -right-2 sm:right-4 z-20 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl border border-prevanta-200/80 shadow-md flex items-center gap-3 animate-float-medium hover:shadow-lg transition cursor-pointer">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold">
+                        <div class="absolute bottom-2 sm:bottom-6 right-0 sm:right-4 z-20 bg-white/95 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl border border-prevanta-200/80 shadow-md flex items-center gap-2.5 sm:gap-3 animate-float-medium hover:shadow-lg transition">
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs sm:text-sm font-bold">
                                 <i class="fa-solid fa-user-doctor"></i>
                             </div>
                             <div>
-                                <span class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Supervisi Medis</span>
-                                <span class="block text-xs font-bold text-stone-900">Bidan Desa Sukamaju</span>
+                                <span class="block text-[9.5px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Supervisi Medis</span>
+                                <span class="block text-[11px] sm:text-xs font-bold text-stone-900">Bidan Desa Sukamaju</span>
                             </div>
                         </div>
 
@@ -253,7 +261,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
 
                     <!-- Card 1: Visi Pokok -->
-                    <div class="bg-prevanta-50/70 rounded-3xl p-8 sm:p-10 border border-prevanta-200/70 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300" data-aos="fade-up" data-aos-delay="100">
+                    <div class="bg-prevanta-50/70 rounded-3xl p-6 sm:p-10 border border-prevanta-200/70 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300" data-aos="fade-up" data-aos-delay="100">
                         <div>
                             <div class="w-12 h-12 rounded-2xl bg-white text-prevanta-800 flex items-center justify-center text-xl mb-6 shadow-xs border border-prevanta-200">
                                 <i class="fa-solid fa-bullseye"></i>
@@ -267,7 +275,7 @@
                             </p>
                         </div>
 
-                        <div class="mt-8 pt-6 border-t border-prevanta-200 grid grid-cols-2 gap-4">
+                        <div class="mt-8 pt-6 border-t border-prevanta-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <span class="block text-[11px] font-bold text-stone-400 uppercase tracking-wider">Wilayah Pelayanan</span>
                                 <span class="block text-sm font-bold text-stone-800 mt-1">RT 01 s/d RT 06 RW 03</span>
@@ -280,7 +288,7 @@
                     </div>
 
                     <!-- Card 2: Standarisasi Alat -->
-                    <div class="bg-prevanta-50/70 rounded-3xl p-8 sm:p-10 border border-prevanta-200/70 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300" data-aos="fade-up" data-aos-delay="200">
+                    <div class="bg-prevanta-50/70 rounded-3xl p-6 sm:p-10 border border-prevanta-200/70 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition-transform duration-300" data-aos="fade-up" data-aos-delay="200">
                         <div>
                             <div class="w-12 h-12 rounded-2xl bg-white text-emerald-700 flex items-center justify-center text-xl mb-6 shadow-xs border border-emerald-200">
                                 <i class="fa-solid fa-stethoscope"></i>
@@ -294,26 +302,26 @@
                             </p>
 
                             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-stone-700 font-medium">
-                                <li class="flex items-center gap-3">
-                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
                                         <i class="fa-solid fa-check"></i>
                                     </span>
                                     <span>Infantometer digital presisi tinggi untuk panjang badan bayi</span>
                                 </li>
-                                <li class="flex items-center gap-3">
-                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
                                         <i class="fa-solid fa-check"></i>
                                     </span>
                                     <span>Timbangan bayi (baby scale) &amp; timbangan injak digital terkalibrasi</span>
                                 </li>
-                                <li class="flex items-center gap-3">
-                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
                                         <i class="fa-solid fa-check"></i>
                                     </span>
                                     <span>Stadiometer presisi &amp; pita Lingkar Lengan Atas (LiLA)</span>
                                 </li>
-                                <li class="flex items-center gap-3">
-                                    <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px]">
                                         <i class="fa-solid fa-check"></i>
                                     </span>
                                     <span>Pojok laktasi nyaman dan area edukasi ramah anak</span>
@@ -345,7 +353,7 @@
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
 
                     <!-- Program 1: KMS WHO -->
                     <div class="bg-white rounded-3xl p-8 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1.5 transition-all duration-300" data-aos="fade-up" data-aos-delay="100">
@@ -473,7 +481,7 @@
                 </div>
 
                 <!-- Interactive Detail Card -->
-                <div id="meja-detail-card" class="bg-gradient-to-br from-prevanta-50/90 to-white rounded-3xl p-8 sm:p-10 border border-prevanta-200/80 warm-card-shadow" data-aos="fade-up">
+                <div id="meja-detail-card" class="bg-gradient-to-br from-prevanta-50/90 to-white rounded-3xl p-5 sm:p-10 border border-prevanta-200/80 warm-card-shadow" data-aos="fade-up">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                         
                         <!-- Left: Explanation & Checklist -->
@@ -514,15 +522,15 @@
                         </div>
 
                         <!-- Right: Person In Charge & Tools Used -->
-                        <div class="lg:col-span-5 bg-white rounded-2xl p-6 sm:p-7 border border-prevanta-200/80 shadow-xs">
+                        <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-7 border border-prevanta-200/80 shadow-xs">
                             <span class="block text-[11px] font-bold text-stone-400 uppercase tracking-wider mb-3">
                                 Kader Penanggung Jawab
                             </span>
                             <div class="flex items-center gap-4">
-                                <div class="w-14 h-14 rounded-2xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-2xl font-bold shadow-xs" id="meja-pic-icon">
+                                <div class="w-14 h-14 shrink-0 rounded-2xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-2xl font-bold shadow-xs" id="meja-pic-icon">
                                     <i class="fa-solid fa-clipboard-user"></i>
                                 </div>
-                                <div>
+                                <div class="min-w-0">
                                     <h4 class="font-bold text-stone-900 text-base" id="meja-pic-name">Ibu Nurhayati</h4>
                                     <span class="text-xs text-stone-500 block" id="meja-pic-role">Kader Meja 1 &bull; Pendaftaran</span>
                                     <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Kader Aktif RW 03</span>
@@ -541,12 +549,12 @@
                             </div>
 
                             <!-- Stepper Controls -->
-                            <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
-                                <button type="button" id="prev-meja-btn" onclick="prevMeja()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition inline-flex items-center gap-1.5 disabled:opacity-40" disabled>
+                            <div class="mt-6 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                                <button type="button" id="prev-meja-btn" onclick="prevMeja()" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer" disabled>
                                     <i class="fa-solid fa-arrow-left text-[10px]"></i>
                                     <span>Sebelumnya</span>
                                 </button>
-                                <button type="button" id="next-meja-btn" onclick="nextMeja()" class="px-4 py-2 rounded-xl text-xs font-bold bg-prevanta-800 text-white hover:bg-prevanta-900 transition inline-flex items-center gap-1.5 shadow-xs">
+                                <button type="button" id="next-meja-btn" onclick="nextMeja()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-prevanta-800 text-white hover:bg-prevanta-900 transition inline-flex items-center gap-1.5 shadow-xs cursor-pointer">
                                     <span>Meja Berikutnya</span>
                                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                                 </button>
@@ -586,7 +594,7 @@
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="50">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
-                                <div class="w-12 h-12 rounded-2xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-xl font-bold">
+                                <div class="w-12 h-12 shrink-0 rounded-2xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-xl font-bold">
                                     <i class="fa-solid fa-user-doctor"></i>
                                 </div>
                                 <div>
@@ -607,7 +615,7 @@
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="100">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
-                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl font-bold">
+                                <div class="w-12 h-12 shrink-0 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center text-xl font-bold">
                                     <i class="fa-solid fa-hands-holding"></i>
                                 </div>
                                 <div>
@@ -628,7 +636,7 @@
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="150">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
-                                <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">
+                                <div class="w-12 h-12 shrink-0 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">
                                     <i class="fa-solid fa-clipboard-user"></i>
                                 </div>
                                 <div>
@@ -649,7 +657,7 @@
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="200">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
-                                <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">
+                                <div class="w-12 h-12 shrink-0 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">
                                     <i class="fa-solid fa-weight-scale"></i>
                                 </div>
                                 <div>
@@ -670,7 +678,7 @@
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="250">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
-                                <div class="w-12 h-12 rounded-2xl bg-prevanta-100 text-prevanta-900 flex items-center justify-center text-xl font-bold">
+                                <div class="w-12 h-12 shrink-0 rounded-2xl bg-prevanta-100 text-prevanta-900 flex items-center justify-center text-xl font-bold">
                                     <i class="fa-solid fa-laptop-medical"></i>
                                 </div>
                                 <div>
@@ -682,7 +690,7 @@
                                 Pengisian grafik KMS digital pada aplikasi Prevanta, evaluasi indikator Z-score, dan deteksi dini ke bidan penanggung.
                             </p>
                         </div>
-                        <div class="mt-5 pt-3.5 border-t border-stone-100 text-xs font-semibold text-prevanta-800 font-bold">
+                        <div class="mt-5 pt-3.5 border-t border-stone-100 text-xs font-bold text-prevanta-800">
                             Operator KMS Prevanta
                         </div>
                     </div>
@@ -691,7 +699,7 @@
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="300">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
-                                <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">
+                                <div class="w-12 h-12 shrink-0 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center text-xl font-bold">
                                     <i class="fa-solid fa-utensils"></i>
                                 </div>
                                 <div>
@@ -733,13 +741,13 @@
 
                         <div class="mt-8 flex flex-wrap gap-6 text-xs sm:text-sm text-prevanta-100">
                             <div class="flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-prevanta-200">
+                                <span class="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-prevanta-200">
                                     <i class="fa-regular fa-calendar-check"></i>
                                 </span>
                                 <span><strong>Sabtu Pekan ke-2 &amp; ke-4</strong> (08.00 - 12.00 WIB)</span>
                             </div>
                             <div class="flex items-center gap-3">
-                                <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-prevanta-200">
+                                <span class="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-prevanta-200">
                                     <i class="fa-solid fa-location-dot"></i>
                                 </span>
                                 <span><strong>Balai Warga RW 03</strong>, Desa Sukamaju</span>
@@ -796,7 +804,7 @@
                         <p class="text-prevanta-300 font-bold">Binaan Resmi: Puskesmas Pembantu Sukamaju</p>
                     </div>
 
-                    <a href="#top" class="mt-6 md:mt-0 inline-flex items-center gap-1.5 text-white font-bold hover:underline uppercase tracking-wider text-[11px]">
+                    <a href="#top" class="mt-4 md:mt-0 inline-flex items-center gap-1.5 min-h-[44px] py-2 text-white font-bold hover:underline uppercase tracking-wider text-[11px]">
                         <span>Kembali ke Atas</span>
                         <i class="fa-solid fa-arrow-up text-xs"></i>
                     </a>
@@ -806,10 +814,10 @@
 
             <!-- Bottom Copyright -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 font-medium">
-                <p>
+                <p class="text-center sm:text-left">
                     &copy; 2024–{{ date('Y') }} Prevanta &bull; Posyandu Jambu 77 RW 03 Desa Sukamaju. Seluruh hak cipta dilindungi.
                 </p>
-                <div class="flex items-center gap-4 text-stone-400">
+                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-stone-400">
                     <span>KMS Digital Standar WHO</span>
                     <span>&bull;</span>
                     <span>Buku KIA Kemenkes</span>
@@ -948,12 +956,13 @@
                 const circle = btn.querySelector('.meja-num-badge');
                 const subtitle = btn.querySelector('.meja-sub-label');
 
+                const spanClass = i === 5 ? ' col-span-2 sm:col-span-1' : '';
                 if (i === currentMeja) {
-                    btn.className = 'meja-tab-btn px-4 py-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer bg-prevanta-800 text-white border-prevanta-800 shadow-md ring-2 ring-prevanta-800/30';
+                    btn.className = 'meja-tab-btn px-4 py-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer bg-prevanta-800 text-white border-prevanta-800 shadow-md ring-2 ring-prevanta-800/30' + spanClass;
                     if (circle) circle.className = 'meja-num-badge w-8 h-8 rounded-full bg-white/20 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
                     if (subtitle) subtitle.className = 'meja-sub-label block text-[10px] font-bold opacity-80 uppercase tracking-wider text-white';
                 } else {
-                    btn.className = 'meja-tab-btn px-4 py-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer bg-prevanta-50 text-stone-700 border-prevanta-200 hover:bg-prevanta-100';
+                    btn.className = 'meja-tab-btn px-4 py-3.5 rounded-2xl border text-left flex items-center gap-3 transition-all cursor-pointer bg-prevanta-50 text-stone-700 border-prevanta-200 hover:bg-prevanta-100' + spanClass;
                     if (circle) circle.className = 'meja-num-badge w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-extrabold text-sm flex items-center justify-center shrink-0';
                     if (subtitle) subtitle.className = 'meja-sub-label block text-[10px] font-bold text-stone-400 uppercase tracking-wider';
                 }
@@ -987,7 +996,10 @@
         // 2. Mobile Menu Toggle
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');
-            if (menu) menu.classList.toggle('hidden');
+            const btn = document.getElementById('mobile-menu-btn');
+            if (!menu) return;
+            const isHidden = menu.classList.toggle('hidden');
+            if (btn) btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
         }
 
         // 4. Scroll To Top Visibility

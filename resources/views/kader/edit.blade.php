@@ -73,13 +73,13 @@
                         </span>
                     </div>
 
-                    <div style="display: flex; align-items: center; gap: 18px; margin-top: 8px;">
-                        <div id="avatarPreviewContainer" style="width: 72px; height: 72px; border-radius: 50%; background: #FDE8EF; border: 2px dashed #B02A5A; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; box-shadow: 0 2px 8px rgba(176,42,90,0.12);">
-                            <img id="avatarPreviewImg" src="{{ $balita->foto_profil ? asset($balita->foto_profil) : '' }}" alt="Preview Foto" style="width: 100%; height: 100%; object-fit: cover; {{ $balita->foto_profil ? '' : 'display: none;' }}">
-                            <span id="avatarPreviewInitial" style="font-size: 26px; font-weight: 800; color: #B02A5A; {{ $balita->foto_profil ? 'display: none;' : '' }}">{{ $balita->inisial }}</span>
+                    <div class="avatar-upload-row">
+                        <div id="avatarPreviewContainer" class="avatar-preview-circle">
+                            <img id="avatarPreviewImg" src="{{ $balita->foto_profil ? asset($balita->foto_profil) : '' }}" alt="Preview Foto" style="{{ $balita->foto_profil ? '' : 'display: none;' }}">
+                            <span id="avatarPreviewInitial" class="avatar-preview-initial" style="{{ $balita->foto_profil ? 'display: none;' : '' }}">{{ $balita->inisial }}</span>
                         </div>
 
-                        <div style="flex: 1;">
+                        <div class="avatar-upload-controls">
                             <input
                                 type="file"
                                 name="foto_profil"
@@ -87,13 +87,15 @@
                                 accept="image/jpeg,image/png,image/jpg,image/webp"
                                 style="display: none;"
                             >
-                            <button type="button" onclick="document.getElementById('fotoProfilInput').click()" class="btn-cancel" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 8px 16px; border-radius: 8px; font-size: 13px;">
-                                <i class="fa-solid fa-camera"></i>
-                                Ubah Foto Balita
-                            </button>
-                            <button type="button" id="btnHapusFoto" onclick="resetFotoProfil()" style="{{ $balita->foto_profil ? 'display: inline-flex;' : 'display: none;' }} margin-left: 8px; background: none; border: none; color: #dc2626; font-size: 13px; font-weight: 600; cursor: pointer;">
-                                <i class="fa-regular fa-trash-can"></i> Hapus
-                            </button>
+                            <div class="avatar-upload-btns">
+                                <button type="button" onclick="document.getElementById('fotoProfilInput').click()" class="btn-cancel btn-upload-avatar">
+                                    <i class="fa-solid fa-camera"></i>
+                                    Ubah Foto Balita
+                                </button>
+                                <button type="button" id="btnHapusFoto" onclick="resetFotoProfil()" class="btn-remove-avatar" style="{{ $balita->foto_profil ? 'display: inline-flex;' : 'display: none;' }}">
+                                    <i class="fa-regular fa-trash-can"></i> Hapus
+                                </button>
+                            </div>
                             <div class="form-hint" style="margin-top: 6px;">
                                 <i class="fa-regular fa-circle-question"></i>
                                 Jika tidak diisi, avatar otomatis menggunakan gambar inisial nama balita.

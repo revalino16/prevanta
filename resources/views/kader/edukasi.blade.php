@@ -194,7 +194,7 @@
 
 
 {{-- ══ MODAL DETAIL BACA ════════════════════════════════════════ --}}
-<div class="modal-backdrop" id="modalDetail">
+<div class="modal-backdrop" id="modalDetail" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
         <div class="modal-header">
             <span class="thumb-badge" id="modalBadge">Kategori</span>
@@ -218,17 +218,17 @@
 
             <div class="modal-content-text" id="modalContent"></div>
 
-            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #ECE3D8; display: flex; justify-content: space-between; align-items: center;">
+            <div class="modal-footer-actions">
                 <form id="deleteForm" method="POST" action="" onsubmit="return confirm('Apakah Anda yakin ingin menghapus materi edukasi ini?');">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" style="background: none; border: none; color: #dc2626; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                    <button type="submit" class="modal-delete-btn">
                         <i class="fa-regular fa-trash-can"></i>
                         Hapus Materi
                     </button>
                 </form>
 
-                <button type="button" class="filter-pill" id="modalCloseBtn2" style="padding: 6px 18px;">
+                <button type="button" class="filter-pill modal-footer-close" id="modalCloseBtn2">
                     Tutup
                 </button>
             </div>

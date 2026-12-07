@@ -3,7 +3,7 @@
    Warna, ukuran teks, dan jarak disamakan dengan desain acuan (Anakku-Orangtua.png)
 */
 
-:root {
+.anakku-page {
     --primary: #e2536f;         /* pink/raspberry utama: tombol, tag, angka penting, accent bar */
     --primary-strong: #d63a5c;  /* hover state tombol */
     --primary-dark: #7c2547;    /* avatar & logo (maroon tua) */
@@ -22,9 +22,7 @@
     --border-soft: #eef0f2;
     --gray-pill-bg: #f2f3f5;
     --gray-pill-text: #4b5563;
-}
 
-.anakku-page {
     background: var(--page-bg);
     padding: 24px 32px 48px;
     color: var(--text-dark);
@@ -90,7 +88,7 @@ border-radius: 50%;
     align-items: center;
     gap: 7px;
     background: rgba(255,255,255,.18);
-    border: 1px solid rgba(255, 255, 255, 25);
+    border: 1px solid rgba(255, 255, 255, .25);
     /* color: #fff; */
     font-size: 11px;
     font-weight: 800;
@@ -386,19 +384,23 @@ border-radius: 50%;
     background: var(--primary);
 }
 
+.agenda-horizontal .empty-state {
+    flex: 1 0 100%;
+}
+
 /* Tablet */
 @media (max-width: 900px) {
     .agenda-horizontal .agenda-card {
-        flex: 0 0 80%;
-        min-width: 260px;
+        flex: 0 0 calc((100% - 16px) / 2);
+        min-width: 240px;
     }
 }
 
 /* HP */
-@media (max-width: 480px) {
+@media (max-width: 639px) {
     .agenda-horizontal .agenda-card {
-        flex: 0 0 88%;
-        min-width: 250px;
+        flex: 0 0 86%;
+        min-width: 240px;
     }
 }
 
@@ -447,7 +449,7 @@ border-radius: 50%;
     gap: 14px;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1180px) {
     .anak-card {
         grid-template-columns: 1fr 270px 1fr;
         align-items: center;
@@ -591,12 +593,16 @@ border-radius: 50%;
 /* -- pengukuran -- */
 
 .anak-measure {
-    padding: 10px 16px;
+    padding: 12px 4px;
+    border-top: 1px solid var(--border-soft);
+    border-bottom: 1px solid var(--border-soft);
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1180px) {
     .anak-measure {
         padding: 0 24px;
+        border-top: none;
+        border-bottom: none;
         border-left: 1px solid var(--border-soft);
         border-right: 1px solid var(--border-soft);
     }
@@ -606,6 +612,8 @@ border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
     font-size: 12px;
     color: var(--text-muted);
     margin-bottom: 8px;
@@ -688,7 +696,7 @@ border-radius: 50%;
     text-align: center;
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1180px) {
     .anak-measure-footnote {
         text-align: left;
     }
@@ -838,8 +846,10 @@ border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-bottom: 12px;
-    height: 24px;
+    min-height: 24px;
     flex-shrink: 0;
 }
 
@@ -874,7 +884,7 @@ border-radius: 50%;
     color: var(--text-dark);
     margin: 0 0 6px;
     line-height: 1.4;
-    height: 42px;
+    min-height: 42px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -899,7 +909,7 @@ border-radius: 50%;
     color: var(--text-body);
     margin: 0 0 14px;
     line-height: 1.5;
-    height: 39px;
+    min-height: 39px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -963,42 +973,118 @@ border-radius: 50%;
     margin: 0;
 }
 
+.agenda-grid .empty-state {
+    grid-column: 1 / -1;
+}
+
 /* ══════════ RESPONSIVE ══════════ */
 
-@media (max-width: 900px) {
-    .agenda-grid {
-        grid-template-columns: 1fr;
+@media (max-width: 1120px) {
+    .anakku-hero-left {
+        padding-right: 260px;
     }
 
-    /* .anakku-hero {
-        flex-direction: column;
-        text-align: left;
-    } */
+    .anakku-hero-right {
+        width: 250px;
+    }
+}
 
-     .anakku-hero-left {
+@media (max-width: 1024px) {
+    .agenda-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .anakku-hero {
+        padding: 24px 22px;
+        border-radius: 22px;
+        min-height: 0;
+    }
+
+    .anakku-hero-left {
         padding-right: 0;
     }
 
     .anakku-hero-right {
-        width: none;
+        display: none;
     }
 
     .anakku-hero-title {
         font-size: 24px;
     }
+
+    .anakku-hero-desc {
+        font-size: 13.5px;
+    }
 }
 
 @media (max-width: 640px) {
     .anakku-page {
+        padding: 16px 14px 28px;
+    }
+
+    .agenda-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .anak-card-wrap {
+        gap: 10px;
+    }
+
+    .anak-card {
         padding: 16px;
+    }
+
+    .anak-measure-value {
+        font-size: 18px;
     }
 
     .anak-status {
         flex-direction: column;
         align-items: stretch;
+        gap: 12px;
+    }
+
+    .anak-status-badge {
+        white-space: normal;
+    }
+
+    .anak-status-note {
+        white-space: normal;
+        overflow: visible;
     }
 
     .anak-kms-btn {
         justify-content: center;
+        min-height: 44px;
+    }
+
+    .anakku-selengkapnya-btn {
+        min-height: 40px;
+    }
+
+    .edukasi-card-link {
+        min-height: 40px;
+        padding: 4px 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .anakku-hero {
+        padding: 20px 18px;
+        border-radius: 18px;
+    }
+
+    .anakku-hero-title {
+        font-size: 21px;
+    }
+}
+
+@media (pointer: coarse) {
+    .anak-kms-btn,
+    .anakku-selengkapnya-btn,
+    .edukasi-card-link {
+        min-height: 44px;
     }
 }

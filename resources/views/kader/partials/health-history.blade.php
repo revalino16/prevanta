@@ -22,7 +22,11 @@
     </header>
 
     @if ($healthHistory->isNotEmpty())
-        <div class="health-table-scroll">
+        <div class="kms-scroll-hint" aria-hidden="true">
+            <i class="fa-solid fa-arrows-left-right"></i>
+            <span>Geser tabel ke samping untuk melihat seluruh kolom</span>
+        </div>
+        <div class="health-table-scroll" tabindex="0" role="region" aria-label="Tabel Riwayat Imunisasi dan Suplementasi Vitamin">
             <table class="health-history-table">
                 <thead>
                     <tr>

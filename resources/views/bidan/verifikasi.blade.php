@@ -459,8 +459,7 @@
                         Batal
                     </button>
 
-                    <button type="button" class="verif-btn-cancel"
-                        style="background: #fee2e2; color: #b91c1c; border-color: #fecaca;"
+                    <button type="button" class="verif-btn-reject"
                         onclick="confirmRejectPengukuran()">
                         <i class="fa-solid fa-ban"></i>
                         Tolak Pengukuran
@@ -512,86 +511,6 @@
 
 @push('styles')
     @vite('resources/css/kader/monitoringbalita.css')
-    <style>
-        .verif-confirm-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 1200;
-            background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(2px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-        .verif-confirm-backdrop[hidden] {
-            display: none;
-        }
-        .verif-confirm-card {
-            width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 28px 24px 24px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
-        }
-        .verif-confirm-icon {
-            width: 52px;
-            height: 52px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            background: #fee2e2;
-            color: #b91c1c;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-        }
-        .verif-confirm-title {
-            margin: 0 0 8px;
-            font-size: 18px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-        .verif-confirm-text {
-            margin: 0 0 22px;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #64748b;
-        }
-        .verif-confirm-actions {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-        }
-        .verif-confirm-btn-cancel,
-        .verif-confirm-btn-submit {
-            flex: 1;
-            padding: 11px 16px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.15s ease;
-        }
-        .verif-confirm-btn-cancel {
-            background: #f5f3ef;
-            color: #334155;
-            border-color: #e2e8f0;
-        }
-        .verif-confirm-btn-cancel:hover {
-            background: #eae6df;
-        }
-        .verif-confirm-btn-submit {
-            background: #9f1239;
-            color: #ffffff;
-        }
-        .verif-confirm-btn-submit:hover {
-            background: #881337;
-        }
-    </style>
 @endpush
 
 
@@ -664,7 +583,13 @@
         document.getElementById('verifBackdrop').addEventListener('click', closeVerifModal);
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeVerifModal();
+            if (e.key !== 'Escape') return;
+            const confirmModal = document.getElementById('verifRejectConfirmModal');
+            if (confirmModal && !confirmModal.hidden) {
+                closeRejectConfirmModal();
+                return;
+            }
+            closeVerifModal();
         });
     </script>
 @endpush

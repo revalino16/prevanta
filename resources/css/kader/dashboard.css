@@ -183,6 +183,29 @@
     color: var(--ink);
 }
 
+.dash-card-title--with-icon {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dash-card-title--with-icon i {
+    color: var(--wine);
+    flex-shrink: 0;
+}
+
+.posko-pill {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--wine-deep);
+    background: var(--wine-tint);
+    border: 1px solid var(--wine-tint-line);
+    padding: 6px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
 .dash-card-sub {
     font-size: 12px;
     color: var(--ink-faint);
@@ -296,18 +319,32 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 240px;
+    height: 260px;
+    position: relative;
+    min-width: 0;
 }
 
 .chart-wrap canvas {
-    max-height: 240px;
     width: 100% !important;
+    height: 100% !important;
 }
 
 /* ── Tabel Kelompok Usia ─────────────────────────────────── */
 
+.table-scroll-hint {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-faint);
+}
+
 .usia-table-wrap {
     padding: 0 24px 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 table.usia-table {
@@ -351,7 +388,8 @@ table.usia-table {
 .row-label {
     display: flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .row-dot {
@@ -400,7 +438,7 @@ table.usia-table {
     border: 1px solid #F0DCAE;
     border-radius: 10px;
     padding: 12px 16px;
-    margin: 16px 24px 0;
+    margin: 16px 24px 24px;
     font-size: 12.5px;
     color: #7A4A0A;
     font-weight: 600;
@@ -433,12 +471,118 @@ table.usia-table {
 /* ── Responsive ──────────────────────────────────────────── */
 
 @media (max-width: 1100px) {
-    .stat-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
 
-@media (max-width: 780px) {
-    .stat-grid   { grid-template-columns: repeat(2, 1fr); }
-    .chart-body  { grid-template-columns: 1fr; }
-    .chart-eval  { border-right: none; border-bottom: 1px solid var(--line); }
-    .hero-title  { font-size: 20px; }
+@media (max-width: 1024px) {
+    .chart-body {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-eval {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-banner {
+        padding: 22px 20px;
+        margin-bottom: 18px;
+    }
+
+    .hero-title {
+        font-size: 20px;
+    }
+
+    .hero-subtitle {
+        font-size: 13px;
+    }
+
+    .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+    }
+
+    .dash-card {
+        margin-bottom: 18px;
+    }
+
+    .dash-card-head {
+        padding: 18px 16px 14px;
+        gap: 12px;
+    }
+
+    .dash-card-title {
+        font-size: 15.5px;
+    }
+
+    .chart-eval {
+        padding: 16px;
+    }
+
+    .chart-wrap {
+        padding: 14px 12px 16px;
+        height: 230px;
+    }
+
+    .table-scroll-hint {
+        display: flex;
+    }
+
+    .usia-table-wrap {
+        padding: 0 16px 16px;
+    }
+
+    table.usia-table {
+        min-width: 540px;
+    }
+
+    .alert-hpk {
+        margin: 8px 16px 16px;
+        padding: 12px 14px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .btn-export {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .stat-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 13px 12px;
+    }
+
+    .stat-label {
+        font-size: 11px;
+    }
+
+    .dash-footer {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+}
+
+@media (max-width: 340px) {
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
 }

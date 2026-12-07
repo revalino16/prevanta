@@ -240,9 +240,11 @@
     font-weight: 800;
     color: var(--ink);
     margin-bottom: 5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    line-height: 1.35;
 }
 
 .jadwal-meta {
@@ -303,9 +305,8 @@
     font-weight: 800;
     padding: 2px 9px;
     border-radius: 999px;
-    margin-left: 8px;
-    vertical-align: middle;
     letter-spacing: .03em;
+    flex-shrink: 0;
 }
 
 .lewat-chip {
@@ -320,6 +321,13 @@
     padding: 2px 9px;
     border-radius: 999px;
     text-decoration: line-through;
+    flex-shrink: 0;
+}
+
+.jadwal-time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
 }
 
 
@@ -481,9 +489,11 @@
     .jadwal-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .form-panel {
-        order: -1;
+@media (max-width: 900px) {
+    .jadwal-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -492,7 +502,52 @@
         grid-template-columns: 1fr;
     }
 
+    .jadwal-panel-head {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 14px 16px;
+    }
+
     .jadwal-item {
         flex-wrap: wrap;
+        padding: 14px 16px;
+    }
+
+    .form-panel-head {
+        padding: 14px 16px;
+    }
+
+    .form-body {
+        padding: 16px;
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .btn-tambah {
+        min-height: 46px;
+    }
+
+    .btn-hapus {
+        width: 40px;
+        height: 40px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 420px) {
+    .jadwal-time-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (pointer: coarse) {
+    .btn-hapus {
+        width: 44px;
+        height: 44px;
     }
 }

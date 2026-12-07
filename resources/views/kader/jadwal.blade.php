@@ -248,7 +248,7 @@
                                 oninput="this.setCustomValidity('')" required>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="jadwal-time-grid">
                             <div class="form-group">
                                 <label for="waktu_mulai" class="form-label">Jam Mulai <span>*</span></label>
                                 <input type="time" name="waktu_mulai" id="waktu_mulai" class="form-input"

@@ -38,17 +38,17 @@
             position: absolute;
             top: 10px;
             right: 10px;
-            background: rgba(0,0,0,0.65);
+            background: rgba(42, 36, 32, 0.72);
             color: #fff;
             border: none;
             border-radius: 50%;
-            width: 28px;
-            height: 28px;
+            width: 36px;
+            height: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 14px;
         }
         .kategori-pills {
             display: flex;
@@ -57,25 +57,41 @@
             margin-top: 6px;
         }
         .kategori-btn {
-            padding: 8px 16px;
+            padding: 9px 16px;
+            min-height: 40px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 700;
-            background: #FFFFFF;
-            border: 1.5px solid #ECE3D8;
-            color: #554D48;
+            background: var(--card, #FFFFFF);
+            border: 1.5px solid var(--line, #ECE3D8);
+            color: var(--ink-soft, #554D48);
             cursor: pointer;
             transition: all 0.2s ease;
         }
         .kategori-btn:hover {
             border-color: #D9CFC4;
-            background: #FBF9F6;
+            background: var(--bg, #FBF9F6);
         }
         .kategori-btn.active {
-            background: #9B2A4A;
+            background: var(--wine-deep, #9B2A4A);
             color: #FFFFFF;
-            border-color: #9B2A4A;
+            border-color: var(--wine-deep, #9B2A4A);
             box-shadow: 0 4px 10px rgba(155, 42, 74, 0.2);
+        }
+        @media (max-width: 640px) {
+            .upload-dropzone {
+                padding: 20px 14px;
+            }
+            .upload-preview {
+                height: 180px;
+            }
+            .btn-remove-img {
+                width: 44px;
+                height: 44px;
+            }
+            .kategori-btn {
+                min-height: 44px;
+            }
         }
     </style>
 @endpush

@@ -179,7 +179,8 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 10px 16px;
 }
 
 .measurement-section-title h2 {
@@ -229,7 +230,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 6px 12px;
 }
 
 .measurement-input-label label {
@@ -544,6 +546,7 @@
         padding: 28px 24px;
     }
 
+    .measurement-date-row,
     .measurement-input-grid,
     .service-grid {
         grid-template-columns: 1fr;
@@ -570,6 +573,12 @@
         grid-template-columns: 1fr;
     }
 
+    .measurement-date-control input,
+    .measurement-unit-input input,
+    .select-control select {
+        font-size: 16px;
+    }
+
     .measurement-section-title {
         align-items: center;
     }
@@ -580,9 +589,23 @@
         gap: 12px;
     }
 
+    .measurement-cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        font-size: 13px;
+    }
+
     .measurement-cancel-button,
     .measurement-submit-button {
         width: 100%;
+        min-width: 0;
+        min-height: 44px;
         justify-content: center;
         text-align: center;
     }

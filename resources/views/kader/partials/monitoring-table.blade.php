@@ -367,14 +367,35 @@
                     </a>
                 @endif
 
-                {{-- Page numbers --}}
-                @foreach ($balita->getUrlRange(1, $balita->lastPage()) as $page => $url)
-                    @if ($page == $balita->currentPage())
-                        <span class="page-btn page-btn-active">{{ $page }}</span>
+                {{-- Page numbers (compact window with ellipsis) --}}
+                @php
+                    $currentPage = $balita->currentPage();
+                    $lastPage = $balita->lastPage();
+                    $startPage = max(1, $currentPage - 1);
+                    $endPage = min($lastPage, $currentPage + 1);
+                @endphp
+
+                @if ($startPage > 1)
+                    <a href="{{ $balita->url(1) }}" class="page-btn ajax-page-link">1</a>
+                    @if ($startPage > 2)
+                        <span class="page-btn page-btn-disabled" aria-hidden="true">&hellip;</span>
+                    @endif
+                @endif
+
+                @foreach ($balita->getUrlRange($startPage, $endPage) as $page => $url)
+                    @if ($page == $currentPage)
+                        <span class="page-btn page-btn-active" aria-current="page">{{ $page }}</span>
                     @else
                         <a href="{{ $url }}" class="page-btn ajax-page-link">{{ $page }}</a>
                     @endif
                 @endforeach
+
+                @if ($endPage < $lastPage)
+                    @if ($endPage < $lastPage - 1)
+                        <span class="page-btn page-btn-disabled" aria-hidden="true">&hellip;</span>
+                    @endif
+                    <a href="{{ $balita->url($lastPage) }}" class="page-btn ajax-page-link">{{ $lastPage }}</a>
+                @endif
 
                 {{-- Next --}}
                 @if ($balita->hasMorePages())

@@ -223,15 +223,15 @@
 
         <div class="dash-card-head">
             <div>
-                <div class="dash-card-title" style="display:flex;align-items:center;gap:10px;">
-                    <i class="fa-solid fa-people-group" style="color:var(--wine);"></i>
-                    Statistik Berdasarkan Kelompok Usia
+                <div class="dash-card-title dash-card-title--with-icon">
+                    <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+                    <span>Statistik Berdasarkan Kelompok Usia</span>
                 </div>
                 <div class="dash-card-sub">
                     Klasifikasi status gizi antropometri menurut batas baku TB/U WHO &amp; Permenkes
                 </div>
             </div>
-            <span style="font-size:12px;font-weight:800;color:var(--wine-deep);background:var(--wine-tint);border:1px solid var(--wine-tint-line);padding:6px 14px;border-radius:999px;">
+            <span class="posko-pill">
                 Posko RW 03
             </span>
         </div>
@@ -243,7 +243,12 @@
             $totalAll    = $stat023['total']   + $stat2459['total'];
         @endphp
 
-        <div class="usia-table-wrap">
+        <div class="table-scroll-hint" aria-hidden="true">
+            <i class="fa-solid fa-arrows-left-right"></i>
+            <span>Geser tabel ke samping untuk melihat seluruh kolom</span>
+        </div>
+
+        <div class="usia-table-wrap" tabindex="0" role="region" aria-label="Tabel Statistik Berdasarkan Kelompok Usia">
             <table class="usia-table">
                 <thead>
                     <tr>
@@ -321,7 +326,6 @@
 @endsection
 
 @push('scripts')
-@push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 {{-- <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script> --}}
 <script>
@@ -367,7 +371,7 @@
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
                     position: 'bottom',

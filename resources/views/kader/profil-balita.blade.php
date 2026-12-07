@@ -237,12 +237,12 @@
                     </div>
                 </div>
 
-                <div style="margin-top: 1rem; padding: 0.75rem 1rem; background-color: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 0.5rem; font-size: 0.875rem;">
-                    <div style="margin-bottom: {{ $measurement['counselingNote'] ? '0.5rem' : '0' }};">
+                <div class="measurement-counseling-box">
+                    <div class="measurement-counseling-row {{ $measurement['counselingNote'] ? 'has-note' : '' }}">
                         <strong>Status Tindak Lanjut:</strong> {{ $measurement['followUp'] }}
                     </div>
                     @if($measurement['counselingNote'])
-                        <div style="color: var(--slate-700);">
+                        <div class="measurement-counseling-note">
                             <strong>Catatan Penyuluhan:</strong> {{ $measurement['counselingNote'] }}
                         </div>
                     @endif

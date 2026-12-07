@@ -169,8 +169,78 @@
 }
 
 .form-group textarea {
-    height: 90px;
+    min-height: 90px;
+    height: auto;
     resize: vertical;
+}
+
+.avatar-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 8px;
+}
+
+.avatar-preview-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--wine-tint);
+    border: 2px dashed var(--wine-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(155, 42, 74, 0.12);
+}
+
+.avatar-preview-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-preview-initial {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--wine-deep);
+}
+
+.avatar-upload-controls {
+    flex: 1;
+    min-width: 0;
+}
+
+.avatar-upload-btns {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn-upload-avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.btn-remove-avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--red-tint);
+    border: 1px solid var(--red-tint-line);
+    color: var(--wine-deep);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .input-icon-wrap {
@@ -572,11 +642,57 @@
 
 /* ============ RESPONSIVE ============ */
 
+@media (max-width: 900px) {
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .session-chip {
+        white-space: normal;
+    }
+}
+
 @media (max-width: 640px) {
 
     .form-row-2,
     .gender-toggle {
         grid-template-columns: 1fr;
+    }
+
+    .form-panel-head {
+        padding: 20px 18px;
+    }
+
+    .form-panel form {
+        padding: 20px 18px 22px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .back-link,
+    .link-add {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .ortu-clear {
+        width: 34px;
+        height: 34px;
+    }
+
+    .ortu-selected-info {
+        min-width: 0;
+    }
+
+    .btn-ganti-ortu {
+        min-height: 40px;
     }
 
     .form-actions {
@@ -587,9 +703,36 @@
     .btn-submit,
     .btn-cancel {
         justify-content: center;
+        min-height: 44px;
     }
 
     .session-chip {
         white-space: normal;
+    }
+}
+
+@media (max-width: 480px) {
+    .avatar-upload-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .avatar-upload-btns,
+    .btn-upload-avatar,
+    .btn-remove-avatar {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .ortu-selected-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .btn-ganti-ortu {
+        width: 100%;
+        justify-content: center;
     }
 }

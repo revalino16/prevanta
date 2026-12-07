@@ -183,7 +183,7 @@
             <h3>Tidak Ada Materi Edukasi</h3>
             <p>Belum ada artikel untuk kategori atau pencarian ini. Coba pilih topik lain atau tambahkan materi baru.</p>
             <div style="margin-top: 18px;">
-                <a href="{{ route('orangtua.edukasi') }}" class="filter-pill" style="display:inline-block;">Reset Filter</a>
+                <a href="{{ route('orangtua.edukasi') }}" class="filter-pill">Reset Filter</a>
             </div>
         </div>
     @endif
@@ -191,7 +191,7 @@
 </main>
 
 {{-- ══ MODAL DETAIL BACA ════════════════════════════════════════ --}}
-<div class="modal-backdrop" id="modalDetail">
+<div class="modal-backdrop" id="modalDetail" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
         <div class="modal-header">
             <span class="thumb-badge" id="modalBadge">Kategori</span>

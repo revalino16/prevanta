@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
 
@@ -30,18 +30,20 @@
 
 <body>
 
-<div class="app">
+<div class="app app-orangtua">
 
-    {{-- SIDEBAR --}}
+    {{-- SIDEBAR (Desktop >= 1025px) --}}
     <aside class="sidebar">
 
         <div class="brand">
-            <div class="brand-icon">
-                <img src="{{ asset('images/logo.png') }}" alt="Prevanta">
-            </div>
-            <div class="brand-text">
-                <div class="brand-name">Prevanta</div>
-                <div class="brand-tagline">Cegah Stunting, Wujudkan<br>Generasi Emas Indonesia</div>
+            <div class="brand-main">
+                <div class="brand-icon">
+                    <img src="{{ asset('images/logo.png') }}" alt="Prevanta">
+                </div>
+                <div class="brand-text">
+                    <div class="brand-name">Prevanta</div>
+                    <div class="brand-tagline">Cegah Stunting, Wujudkan<br>Generasi Emas Indonesia</div>
+                </div>
             </div>
         </div>
 
@@ -103,15 +105,17 @@
         {{-- TOPBAR --}}
         <header class="topbar">
 
-            <span class="topbar-posyandu">
-                <i class="fa-solid fa-location-dot"></i>
-                Posyandu Jambu 77 - Desa Rowo Indah
-            </span>
+            <div class="topbar-left">
+                <span class="topbar-posyandu">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span class="topbar-posyandu-text">Posyandu Jambu 77 - Desa Rowo Indah</span>
+                </span>
+            </div>
 
             <div class="topbar-right">
 
                 <div class="topbar-meta">
-                    <i class="fa-regular fa-calendar"></i>
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
                     <span id="today-label"></span>
                 </div>
 
@@ -137,6 +141,18 @@
                             <span class="user-role">{{ $authUser->role === 'orang_tua' ? 'Orang Tua' : ucfirst($authUser->role) }}</span>
                         </div>
                     </a>
+
+                    <form action="{{ route('logout') }}" method="POST" class="topbar-logout-mobile-form">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="topbar-logout-mobile"
+                            title="Keluar Akun"
+                            aria-label="Keluar Akun"
+                        >
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                        </button>
+                    </form>
                 @endauth
 
             </div>
@@ -147,6 +163,45 @@
         @yield('content')
 
     </div>
+
+    {{-- BOTTOM NAVIGATION BAR (Mobile & Tablet <= 1024px) --}}
+    <nav class="ot-bottom-nav" aria-label="Navigasi utama Orang Tua">
+        <a
+            href="{{ route('orangtua.anakku') }}"
+            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.anakku', 'orangtua.balita.kms') ? 'active' : '' }}"
+            aria-current="{{ request()->routeIs('orangtua.anakku', 'orangtua.balita.kms') ? 'page' : 'false' }}"
+        >
+            <i class="fa-solid fa-face-smile" aria-hidden="true"></i>
+            <span>Anakku</span>
+        </a>
+
+        <a
+            href="{{ route('orangtua.riwayat') }}"
+            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.riwayat') ? 'active' : '' }}"
+            aria-current="{{ request()->routeIs('orangtua.riwayat') ? 'page' : 'false' }}"
+        >
+            <i class="fa-solid fa-file-medical" aria-hidden="true"></i>
+            <span>Riwayat</span>
+        </a>
+
+        <a
+            href="{{ route('orangtua.edukasi') }}"
+            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.edukasi*') ? 'active' : '' }}"
+            aria-current="{{ request()->routeIs('orangtua.edukasi*') ? 'page' : 'false' }}"
+        >
+            <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
+            <span>Edukasi</span>
+        </a>
+
+        <a
+            href="{{ route('orangtua.profil.edit') }}"
+            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.profil*') ? 'active' : '' }}"
+            aria-current="{{ request()->routeIs('orangtua.profil*') ? 'page' : 'false' }}"
+        >
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <span>Profil</span>
+        </a>
+    </nav>
 
 </div>
 
