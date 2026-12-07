@@ -33,6 +33,7 @@ class BalitaController extends Controller
         $balita = Balita::with([
             'orangTua.user',
             'pengukuran' => fn ($query) => $query
+                ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
                 ->with(['verifikasi.bidan', 'kader'])
                 ->orderByDesc('tanggal_pengukuran')
                 ->orderByDesc('id'),
@@ -45,6 +46,22 @@ class BalitaController extends Controller
                 ->orderByDesc('tanggal_pemberian')
                 ->orderByDesc('id'),
         ])->findOrFail($id);
+
+        $verifiedDates = $balita->pengukuran
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->all();
+
+        $unverifiedMeasurementDates = $balita->pengukuran()
+            ->whereDoesntHave('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
+            ->reject(fn (string $date): bool => in_array($date, $verifiedDates, true))
+            ->unique()
+            ->all();
 
         $birthDate = $balita->tanggal_lahir ? Carbon::parse($balita->tanggal_lahir) : null;
         $now = Carbon::now('Asia/Jakarta');
@@ -89,27 +106,33 @@ class BalitaController extends Controller
         $pengukuranFrom = $pengukuranPaged->isEmpty() ? 0 : (($pengukuranPage - 1) * $pengukuranPerPage) + 1;
         $pengukuranTo = $pengukuranPaged->isEmpty() ? 0 : $pengukuranFrom + $pengukuranPaged->count() - 1;
 
-        $allServiceHistory = $balita->imunisasi->map(fn ($item) => [
-            'id' => $item->id,
-            'jenis' => 'imunisasi',
-            'nama' => $item->jenisImunisasi?->nama_imunisasi ?? 'Imunisasi',
-            'tanggal' => $item->tanggal_pemberian?->locale('id')->translatedFormat('d M Y') ?? '-',
-            '_tanggal_urut' => $item->tanggal_pemberian?->toDateString() ?? '',
-            'status' => $item->status === 'sudah_diberikan' ? 'Sudah diberikan' : 'Belum diberikan',
-            'petugas' => $item->kader?->nama ?? 'Kader Posyandu',
-        ])->concat($balita->vitamin->map(fn ($item) => [
-            'id' => $item->id,
-            'jenis' => 'vitamin',
-            'nama' => $item->jenisVitamin?->nama_vitamin ?? 'Vitamin',
-            'tanggal' => $item->tanggal_pemberian?->locale('id')->translatedFormat('d M Y') ?? '-',
-            '_tanggal_urut' => $item->tanggal_pemberian?->toDateString() ?? '',
-            'status' => $item->status === 'sudah_diberikan' ? 'Sudah diberikan' : 'Belum diberikan',
-            'petugas' => $item->kader?->nama ?? 'Kader Posyandu',
-        ]))->sortByDesc('_tanggal_urut')->map(function (array $item): array {
-            unset($item['_tanggal_urut']);
+        $allServiceHistory = $balita->imunisasi
+            ->reject(fn ($item): bool => $item->tanggal_pemberian !== null
+                && in_array($item->tanggal_pemberian->toDateString(), $unverifiedMeasurementDates, true))
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'jenis' => 'imunisasi',
+                'nama' => $item->jenisImunisasi?->nama_imunisasi ?? 'Imunisasi',
+                'tanggal' => $item->tanggal_pemberian?->locale('id')->translatedFormat('d M Y') ?? '-',
+                '_tanggal_urut' => $item->tanggal_pemberian?->toDateString() ?? '',
+                'status' => $item->status === 'sudah_diberikan' ? 'Sudah diberikan' : 'Belum diberikan',
+                'petugas' => $item->kader?->nama ?? 'Kader Posyandu',
+            ])->concat($balita->vitamin
+            ->reject(fn ($item): bool => $item->tanggal_pemberian !== null
+                && in_array($item->tanggal_pemberian->toDateString(), $unverifiedMeasurementDates, true))
+            ->map(fn ($item) => [
+                'id' => $item->id,
+                'jenis' => 'vitamin',
+                'nama' => $item->jenisVitamin?->nama_vitamin ?? 'Vitamin',
+                'tanggal' => $item->tanggal_pemberian?->locale('id')->translatedFormat('d M Y') ?? '-',
+                '_tanggal_urut' => $item->tanggal_pemberian?->toDateString() ?? '',
+                'status' => $item->status === 'sudah_diberikan' ? 'Sudah diberikan' : 'Belum diberikan',
+                'petugas' => $item->kader?->nama ?? 'Kader Posyandu',
+            ]))->sortByDesc('_tanggal_urut')->map(function (array $item): array {
+                unset($item['_tanggal_urut']);
 
-            return $item;
-        })->values();
+                return $item;
+            })->values();
 
         $riwayatLayananTotal = $allServiceHistory->count();
         $riwayatLayananLastPage = max(1, (int) ceil($riwayatLayananTotal / $riwayatLayananPerPage));

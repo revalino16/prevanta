@@ -98,43 +98,66 @@ class BalitaKmsController extends Controller
      */
     private function healthHistory(Balita $balita, Carbon $birthDate): Collection
     {
-        $immunizations = $balita->imunisasi->map(function (ImunisasiBalita $record) use ($birthDate): array {
-            $givenAt = Carbon::parse($record->tanggal_pemberian);
+        $verifiedDates = $balita->pengukuran
+            ->filter(fn (Pengukuran $m): bool => $m->verifikasi?->status === 'terverifikasi')
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->all();
 
-            return [
-                'id' => (int) $record->getKey(),
-                'type' => 'Imunisasi',
-                'tone' => 'immunization',
-                'icon' => 'fa-syringe',
-                'name' => $record->jenisImunisasi?->nama_imunisasi ?? 'Imunisasi',
-                'description' => $record->jenisImunisasi?->deskripsi,
-                'date' => $this->dateLabel($givenAt),
-                'age' => $this->healthAgeLabel($birthDate, $givenAt),
-                'timestamp' => $givenAt->getTimestamp(),
-                'status' => $this->healthStatus($record->status),
-                'recorder' => $record->kader?->nama ?? 'Kader posyandu',
-                'recorderRole' => $this->healthRecorderRole($record->kader?->role),
-            ];
-        });
+        $unverifiedMeasurementDates = $balita->pengukuran
+            ->reject(fn (Pengukuran $m): bool => $m->verifikasi?->status === 'terverifikasi')
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
+            ->reject(fn (string $date): bool => in_array($date, $verifiedDates, true))
+            ->unique()
+            ->all();
 
-        $vitamins = $balita->vitamin->map(function (VitaminBalita $record) use ($birthDate): array {
-            $givenAt = Carbon::parse($record->tanggal_pemberian);
+        $immunizations = $balita->imunisasi
+            ->reject(fn (ImunisasiBalita $record): bool => $record->tanggal_pemberian !== null
+                && in_array(Carbon::parse($record->tanggal_pemberian)->toDateString(), $unverifiedMeasurementDates, true))
+            ->map(function (ImunisasiBalita $record) use ($birthDate): array {
+                $givenAt = Carbon::parse($record->tanggal_pemberian);
 
-            return [
-                'id' => (int) $record->getKey(),
-                'type' => 'Vitamin',
-                'tone' => 'vitamin',
-                'icon' => 'fa-prescription-bottle-medical',
-                'name' => $record->jenisVitamin?->nama_vitamin ?? 'Vitamin',
-                'description' => $record->jenisVitamin?->deskripsi,
-                'date' => $this->dateLabel($givenAt),
-                'age' => $this->healthAgeLabel($birthDate, $givenAt),
-                'timestamp' => $givenAt->getTimestamp(),
-                'status' => $this->healthStatus($record->status),
-                'recorder' => $record->kader?->nama ?? 'Kader posyandu',
-                'recorderRole' => $this->healthRecorderRole($record->kader?->role),
-            ];
-        });
+                return [
+                    'id' => (int) $record->getKey(),
+                    'type' => 'Imunisasi',
+                    'tone' => 'immunization',
+                    'icon' => 'fa-syringe',
+                    'name' => $record->jenisImunisasi?->nama_imunisasi ?? 'Imunisasi',
+                    'description' => $record->jenisImunisasi?->deskripsi,
+                    'date' => $this->dateLabel($givenAt),
+                    'age' => $this->healthAgeLabel($birthDate, $givenAt),
+                    'timestamp' => $givenAt->getTimestamp(),
+                    'status' => $this->healthStatus($record->status),
+                    'recorder' => $record->kader?->nama ?? 'Kader posyandu',
+                    'recorderRole' => $this->healthRecorderRole($record->kader?->role),
+                ];
+            });
+
+        $vitamins = $balita->vitamin
+            ->reject(fn (VitaminBalita $record): bool => $record->tanggal_pemberian !== null
+                && in_array(Carbon::parse($record->tanggal_pemberian)->toDateString(), $unverifiedMeasurementDates, true))
+            ->map(function (VitaminBalita $record) use ($birthDate): array {
+                $givenAt = Carbon::parse($record->tanggal_pemberian);
+
+                return [
+                    'id' => (int) $record->getKey(),
+                    'type' => 'Vitamin',
+                    'tone' => 'vitamin',
+                    'icon' => 'fa-prescription-bottle-medical',
+                    'name' => $record->jenisVitamin?->nama_vitamin ?? 'Vitamin',
+                    'description' => $record->jenisVitamin?->deskripsi,
+                    'date' => $this->dateLabel($givenAt),
+                    'age' => $this->healthAgeLabel($birthDate, $givenAt),
+                    'timestamp' => $givenAt->getTimestamp(),
+                    'status' => $this->healthStatus($record->status),
+                    'recorder' => $record->kader?->nama ?? 'Kader posyandu',
+                    'recorderRole' => $this->healthRecorderRole($record->kader?->role),
+                ];
+            });
 
         return $immunizations
             ->concat($vitamins)

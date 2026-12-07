@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ImunisasiBalita;
 use App\Models\Pengukuran;
 use App\Models\Verifikasi;
+use App\Models\VitaminBalita;
 use App\Services\KaderRejectionNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class BidanController extends Controller
 {
@@ -122,6 +125,25 @@ class BidanController extends Controller
 
         $deletedId = (int) $pengukuran->id;
         $namaBalita = $pengukuran->balita?->nama ?? 'balita';
+        $tanggalUkur = $pengukuran->tanggal_pengukuran?->toDateString();
+
+        if ($tanggalUkur !== null) {
+            if (Schema::hasTable('imunisasi_balita')) {
+                ImunisasiBalita::query()
+                    ->where('balita_id', $pengukuran->balita_id)
+                    ->where('kader_id', $pengukuran->kader_id)
+                    ->whereDate('tanggal_pemberian', $tanggalUkur)
+                    ->delete();
+            }
+
+            if (Schema::hasTable('vitamin_balita')) {
+                VitaminBalita::query()
+                    ->where('balita_id', $pengukuran->balita_id)
+                    ->where('kader_id', $pengukuran->kader_id)
+                    ->whereDate('tanggal_pemberian', $tanggalUkur)
+                    ->delete();
+            }
+        }
 
         $pengukuran->delete();
 

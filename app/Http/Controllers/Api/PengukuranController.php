@@ -22,11 +22,28 @@ class PengukuranController extends Controller
     public function options(Request $request): JsonResponse
     {
         $balitaId = $request->integer('balita_id');
-        $sudahDiukurBulanIni = $balitaId > 0 && Pengukuran::query()
-            ->where('balita_id', $balitaId)
-            ->whereYear('tanggal_pengukuran', now('Asia/Jakarta')->year)
-            ->whereMonth('tanggal_pengukuran', now('Asia/Jakarta')->month)
-            ->exists();
+        $today = now('Asia/Jakarta')->startOfDay();
+        $balita = $balitaId > 0 ? Balita::find($balitaId) : null;
+        $birthDate = $balita?->tanggal_lahir
+            ? Carbon::parse($balita->tanggal_lahir)->startOfDay()
+            : null;
+        $maximumMeasurementDate = $birthDate
+            ? $birthDate->copy()->addYears(5)->min($today)
+            : $today->copy();
+        $defaultMeasurementDate = $maximumMeasurementDate->copy();
+
+        $recordedMonths = $balitaId > 0
+            ? Pengukuran::query()
+                ->where('balita_id', $balitaId)
+                ->pluck('tanggal_pengukuran')
+                ->filter()
+                ->map(fn ($date): string => Carbon::parse($date)->format('Y-m'))
+                ->unique()
+                ->values()
+                ->all()
+            : [];
+
+        $sudahDiukurBulanIni = in_array($today->format('Y-m'), $recordedMonths, true);
 
         return response()->json([
             'success' => true,
@@ -38,7 +55,10 @@ class PengukuranController extends Controller
                     ->orderBy('nama_vitamin')
                     ->get(['id', 'nama_vitamin']),
                 'batas' => AnthropometricMeasurementLimits::all(),
-                'tanggal_pengukuran' => now('Asia/Jakarta')->toDateString(),
+                'tanggal_pengukuran' => $defaultMeasurementDate->toDateString(),
+                'tanggal_minimal' => $birthDate?->toDateString(),
+                'tanggal_maksimal' => $maximumMeasurementDate->toDateString(),
+                'bulan_tercatat' => $recordedMonths,
                 'sudah_diukur_bulan_ini' => $sudahDiukurBulanIni,
             ],
         ]);

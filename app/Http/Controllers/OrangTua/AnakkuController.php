@@ -479,12 +479,40 @@ class AnakkuController extends Controller
          * IMUNISASI & VITAMIN
          * ==========================================================
          */
+        $verifiedDates = $balita->pengukuran()
+            ->whereHas('verifikasi', function ($q) {
+                $q->where('status', 'terverifikasi');
+            })
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->all();
+
+        $unverifiedMeasurementDates = $balita->pengukuran()
+            ->whereDoesntHave('verifikasi', function ($q) {
+                $q->where('status', 'terverifikasi');
+            })
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->reject(fn (string $date) => in_array($date, $verifiedDates, true))
+            ->unique()
+            ->all();
+
         $imunisasi = method_exists(
             $balita,
             'imunisasi'
         )
             ? $balita->imunisasi()
                 ->get()
+                ->reject(function ($i) use ($unverifiedMeasurementDates) {
+                    $tanggal = $this->pick($i, ['tanggal', 'tanggal_imunisasi', 'tanggal_pemberian']);
+
+                    return $tanggal !== null
+                        && in_array(Carbon::parse($tanggal)->toDateString(), $unverifiedMeasurementDates, true);
+                })
+                ->values()
                 ->map(
                     fn ($i) => (object) [
                         'nama' => $this->pick(

@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Bidan;
 
 use App\Http\Controllers\Controller;
+use App\Models\ImunisasiBalita;
 use App\Models\Pengukuran;
 use App\Models\Verifikasi;
+use App\Models\VitaminBalita;
 use App\Services\KaderRejectionNotificationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class VerifikasiController extends Controller
@@ -93,6 +96,25 @@ class VerifikasiController extends Controller
         }
 
         $namaBalita = $pengukuran->balita?->nama ?? 'balita';
+        $tanggalUkur = $pengukuran->tanggal_pengukuran?->toDateString();
+
+        if ($tanggalUkur !== null) {
+            if (Schema::hasTable('imunisasi_balita')) {
+                ImunisasiBalita::query()
+                    ->where('balita_id', $pengukuran->balita_id)
+                    ->where('kader_id', $pengukuran->kader_id)
+                    ->whereDate('tanggal_pemberian', $tanggalUkur)
+                    ->delete();
+            }
+
+            if (Schema::hasTable('vitamin_balita')) {
+                VitaminBalita::query()
+                    ->where('balita_id', $pengukuran->balita_id)
+                    ->where('kader_id', $pengukuran->kader_id)
+                    ->whereDate('tanggal_pemberian', $tanggalUkur)
+                    ->delete();
+            }
+        }
 
         $pengukuran->delete();
         $notificationService->recordRejection($pengukuran);

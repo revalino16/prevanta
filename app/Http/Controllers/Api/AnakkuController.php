@@ -670,12 +670,33 @@ class AnakkuController extends Controller
         }
 
         // Ambil data imunisasi & vitamin jika ada (urut terbaru & terpaginasi)
+        // Kecualikan layanan yang dicatat pada tanggal pengukuran yang belum diverifikasi bidan
+        $verifiedDates = $balitaAktif->pengukuran()
+            ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->all();
+
+        $unverifiedMeasurementDates = $balitaAktif->pengukuran()
+            ->whereDoesntHave('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+            ->pluck('tanggal_pengukuran')
+            ->filter()
+            ->map(fn ($date): string => Carbon::parse($date)->toDateString())
+            ->reject(fn (string $date): bool => in_array($date, $verifiedDates, true))
+            ->unique()
+            ->all();
+
         $imunisasiList = collect();
         if (method_exists($balitaAktif, 'imunisasi')) {
             $balitaAktif->loadMissing(['imunisasi.jenisImunisasi', 'imunisasi.kader', 'vitamin.jenisVitamin', 'vitamin.kader']);
 
             foreach ($balitaAktif->imunisasi as $im) {
                 $tgl = $im->tanggal_pemberian ? Carbon::parse($im->tanggal_pemberian) : null;
+                if ($tgl && in_array($tgl->toDateString(), $unverifiedMeasurementDates, true)) {
+                    continue;
+                }
                 $imunisasiList->push([
                     'nama' => $im->jenisImunisasi?->nama_imunisasi ?? 'Imunisasi',
                     'keterangan' => $im->jenisImunisasi?->deskripsi ?? 'Pemberian vaksin imunisasi lengkap.',
@@ -692,6 +713,9 @@ class AnakkuController extends Controller
             if (isset($balitaAktif->vitamin)) {
                 foreach ($balitaAktif->vitamin as $vit) {
                     $tgl = $vit->tanggal_pemberian ? Carbon::parse($vit->tanggal_pemberian) : null;
+                    if ($tgl && in_array($tgl->toDateString(), $unverifiedMeasurementDates, true)) {
+                        continue;
+                    }
                     $imunisasiList->push([
                         'nama' => $vit->jenisVitamin?->nama_vitamin ?? 'Vitamin A',
                         'keterangan' => $vit->jenisVitamin?->deskripsi ?? 'Pemberian kapsul vitamin balita.',
