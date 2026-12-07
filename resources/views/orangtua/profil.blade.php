@@ -85,75 +85,101 @@
                 value="{{ old('hapus_foto', '0') }}"
             >
 
-            {{-- ══ 2. HERO IDENTITY & FOTO PROFIL CARD ═══════════════ --}}
+            {{-- ══ 2. HERO IDENTITY & FOTO PROFIL CARD (Selaras prevanta_mobile) ══ --}}
             <section class="op-hero-card" aria-label="Identitas Akun Orang Tua">
-                <div class="op-hero-identity">
-                    <div
-                        class="op-avatar-wrap"
-                        id="op-avatar-preview"
-                        data-initial-letter="{{ $initialLetter }}"
-                        data-saved-photo-url="{{ $savedPhotoUrl ?? '' }}"
-                    >
-                        @if ($hasInitialPhoto)
-                            <img src="{{ $savedPhotoUrl }}" alt="Foto profil {{ $user->nama }}">
-                        @else
-                            <span>{{ $initialLetter }}</span>
-                        @endif
-                    </div>
+                <span class="op-hero-orb op-hero-orb-1" aria-hidden="true"></span>
+                <span class="op-hero-orb op-hero-orb-2" aria-hidden="true"></span>
+                <span class="op-hero-orb op-hero-orb-3" aria-hidden="true"></span>
+                <i class="fa-solid fa-people-group op-hero-watermark" aria-hidden="true"></i>
 
-                    <div class="op-identity-meta">
-                        <h2 class="op-identity-name">
-                            <span>{{ $user->nama }}</span>
-                            <i class="fa-solid fa-circle-check" title="Akun terverifikasi"></i>
-                        </h2>
+                <div class="op-hero-inner">
+                    <div class="op-hero-main">
+                        <div class="op-hero-badge">
+                            <i class="fa-solid fa-star" aria-hidden="true"></i>
+                            <span>PROFIL ORANG TUA</span>
+                        </div>
 
-                        <p class="op-identity-nik">
-                            NIK: {{ $orangTua?->nik ?: '-' }}
-                        </p>
+                        <div class="op-hero-identity">
+                            <div class="op-avatar-ring">
+                                <div
+                                    class="op-avatar-wrap"
+                                    id="op-avatar-preview"
+                                    data-initial-letter="{{ $initialLetter }}"
+                                    data-saved-photo-url="{{ $savedPhotoUrl ?? '' }}"
+                                >
+                                    @if ($hasInitialPhoto)
+                                        <img src="{{ $savedPhotoUrl }}" alt="Foto profil {{ $user->nama }}">
+                                    @else
+                                        <span>{{ $initialLetter }}</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="op-identity-meta">
+                                <h2 class="op-identity-name">
+                                    <span>{{ $user->nama }}</span>
+                                    <i class="fa-solid fa-circle-check" title="Akun terverifikasi"></i>
+                                </h2>
+
+                                <p class="op-identity-nik">
+                                    NIK: {{ $orangTua?->nik ?: '-' }}
+                                </p>
+
+                                <p class="op-identity-location">
+                                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                    <span>Terdaftar di Posyandu Mawar Melati &bull; RW 03</span>
+                                </p>
+                            </div>
+                        </div>
 
                         <div class="op-identity-pills">
-                            <span class="op-pill op-pill-wine">{{ $hubunganLabel }}</span>
-                            <span class="op-pill op-pill-neutral">{{ $jenisKelaminLabel }}</span>
-                            <span class="op-pill op-pill-green">
-                                <i class="fa-solid fa-location-dot"></i>
-                                Posyandu Mawar Melati &bull; RW 03
+                            <span class="op-pill op-pill-glass">
+                                <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+                                <span>{{ $hubunganLabel }}</span>
+                            </span>
+                            <span class="op-pill op-pill-glass">
+                                <i
+                                    class="fa-solid {{ $orangTua?->jenis_kelamin === 'L' ? 'fa-mars' : 'fa-venus' }}"
+                                    aria-hidden="true"
+                                ></i>
+                                <span>{{ $jenisKelaminLabel }}</span>
                             </span>
                         </div>
                     </div>
-                </div>
 
-                <div class="op-hero-photo-actions">
-                    <input
-                        type="file"
-                        id="foto_profil"
-                        name="foto_profil"
-                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                        class="op-sr-only"
-                    >
-
-                    <div class="op-photo-btn-row">
-                        <label for="foto_profil" class="op-btn-upload">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Ubah Foto Profil</span>
-                        </label>
-
-                        <button
-                            type="button"
-                            id="btn-hapus-foto"
-                            class="op-btn-remove-photo"
-                            @disabled(! $hasInitialPhoto)
+                    <div class="op-hero-photo-actions">
+                        <input
+                            type="file"
+                            id="foto_profil"
+                            name="foto_profil"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            class="op-sr-only"
                         >
-                            Hapus Foto
-                        </button>
+
+                        <div class="op-photo-btn-row">
+                            <label for="foto_profil" class="op-btn-upload">
+                                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+                                <span>Ubah Foto Profil</span>
+                            </label>
+
+                            <button
+                                type="button"
+                                id="btn-hapus-foto"
+                                class="op-btn-remove-photo"
+                                @disabled(! $hasInitialPhoto)
+                            >
+                                Hapus Foto
+                            </button>
+                        </div>
+
+                        <p class="op-photo-hint">
+                            Foto profil orang tua (bukan foto balita). Format JPG, PNG, atau WEBP, maksimal ukuran berkas 2 MB.
+                        </p>
+
+                        @error('foto_profil')
+                            <span class="op-hero-error-text">{{ $message }}</span>
+                        @enderror
                     </div>
-
-                    <p class="op-photo-hint">
-                        Foto profil orang tua (bukan foto balita). Format JPG, PNG, atau WEBP, maksimal ukuran berkas 2 MB.
-                    </p>
-
-                    @error('foto_profil')
-                        <span class="op-error-text">{{ $message }}</span>
-                    @enderror
                 </div>
             </section>
 

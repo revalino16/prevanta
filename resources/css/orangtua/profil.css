@@ -111,43 +111,131 @@
     padding: 0;
 }
 
-/* ══════════ 2. HERO IDENTITY CARD ══════════ */
+/* ══════════ 2. HERO IDENTITY CARD (Selaras prevanta_mobile) ══════════ */
 
 .op-hero-card {
-    background: linear-gradient(100deg, #FFFFFF 0%, #FDF2F5 55%, #F9DCE4 100%);
-    border: 1px solid #F3DCE3;
-    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #6E142F 0%, #9E234F 52%, #D63A5C 100%);
+    border: 1.2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
     padding: 24px 28px;
+    margin-bottom: 22px;
+    box-shadow:
+        0 10px 24px rgba(110, 20, 47, 0.32),
+        0 3px 8px rgba(158, 35, 79, 0.16);
+}
+
+.op-hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.op-hero-orb-1 {
+    top: -42px;
+    right: -28px;
+    width: 165px;
+    height: 165px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.op-hero-orb-2 {
+    top: 38px;
+    right: 48px;
+    width: 90px;
+    height: 90px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.op-hero-orb-3 {
+    left: -32px;
+    bottom: -38px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.op-hero-watermark {
+    position: absolute;
+    right: 18px;
+    bottom: -14px;
+    font-size: 108px;
+    color: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.op-hero-inner {
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 22px;
-    box-shadow: 0 10px 28px -18px rgba(124, 39, 64, 0.22);
+}
+
+.op-hero-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
+}
+
+.op-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    line-height: 1.2;
+}
+
+.op-hero-badge i {
+    color: #FFD700;
+    font-size: 11px;
 }
 
 .op-hero-identity {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     min-width: 0;
+    width: 100%;
+}
+
+.op-avatar-ring {
+    width: 82px;
+    height: 82px;
+    padding: 3px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.26);
+    border: 2.2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    flex-shrink: 0;
 }
 
 .op-avatar-wrap {
-    width: 92px;
-    height: 92px;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
-    border: 3px solid #FFFFFF;
-    box-shadow: 0 8px 20px -6px rgba(124, 39, 64, 0.28);
-    background: linear-gradient(135deg, #C85A7A 0%, #9B2A4A 100%);
-    color: #FFFFFF;
+    background: #FDE8EE;
+    color: #B02A5A;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
+    font-size: 28px;
     font-weight: 800;
     overflow: hidden;
-    flex-shrink: 0;
 }
 
 .op-avatar-wrap img {
@@ -159,17 +247,19 @@
 
 .op-identity-meta {
     min-width: 0;
+    flex: 1;
 }
 
 .op-identity-name {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 7px;
     font-size: 20px;
     font-weight: 800;
-    color: var(--op-ink);
-    margin: 0 0 3px;
+    color: #FFFFFF;
+    line-height: 1.25;
+    margin: 0 0 4px;
 }
 
 .op-identity-name span {
@@ -177,50 +267,63 @@
 }
 
 .op-identity-name i {
-    color: var(--op-green-bright);
+    color: #4ADE80;
     font-size: 16px;
+    flex-shrink: 0;
 }
 
 .op-identity-nik {
-    font-size: 13px;
-    color: var(--op-ink-soft);
-    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    color: rgba(255, 255, 255, 0.90);
+    margin: 0 0 4px;
+}
+
+.op-identity-location {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    line-height: 1.35;
+}
+
+.op-identity-location i {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 12px;
+    flex-shrink: 0;
 }
 
 .op-identity-pills {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
 .op-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 11px;
+    padding: 5.5px 12px;
     border-radius: 999px;
     font-size: 11.5px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.3;
 }
 
-.op-pill-wine {
-    background: var(--op-primary-light);
-    border: 1px solid var(--op-primary-border);
-    color: var(--op-wine);
+.op-pill-glass {
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: #FFFFFF;
 }
 
-.op-pill-neutral {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid var(--op-line);
-    color: var(--op-ink-soft);
-}
-
-.op-pill-green {
-    background: var(--op-green-tint);
-    border: 1px solid var(--op-green-line);
-    color: var(--op-green);
+.op-pill-glass i {
+    color: #FDE8EE;
+    font-size: 12px;
 }
 
 .op-hero-photo-actions {
@@ -242,54 +345,73 @@
 .op-btn-upload {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    min-height: 42px;
     padding: 9px 16px;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #FFFFFF;
-    border: 1px solid #EAD7DE;
-    color: var(--op-wine);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    color: #B02A5A;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(124, 39, 64, 0.08);
-    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    box-shadow: 0 4px 12px rgba(72, 12, 30, 0.16);
+    transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
 }
 
 .op-btn-upload:hover {
-    background: #FFF9FB;
-    border-color: var(--op-wine);
+    background: #FFF7FA;
     transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(72, 12, 30, 0.22);
 }
 
 .op-btn-remove-photo {
-    border: none;
-    background: transparent;
-    color: var(--op-ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    padding: 8px 10px;
-    border-radius: 8px;
     cursor: pointer;
-    transition: background .15s ease, color .15s ease;
+    transition: background .15s ease, border-color .15s ease;
 }
 
 .op-btn-remove-photo:hover:not(:disabled) {
-    background: rgba(200, 62, 83, 0.08);
-    color: var(--op-red);
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.72);
 }
 
 .op-btn-remove-photo:disabled {
-    opacity: 0.45;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.20);
+    color: rgba(255, 255, 255, 0.45);
     cursor: not-allowed;
 }
 
 .op-photo-hint {
     font-size: 11.5px;
-    color: var(--op-ink-soft);
+    color: rgba(255, 255, 255, 0.80);
     text-align: right;
     max-width: 295px;
     line-height: 1.45;
     margin: 0;
+}
+
+.op-hero-error-text {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(253, 236, 239, 0.94);
+    color: #9B1C34;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 /* ══════════ 3. MAIN IDENTITY & CONTACT CARD ══════════ */
@@ -661,18 +783,24 @@
 /* ══════════ RESPONSIVE ══════════ */
 
 @media (max-width: 1024px) {
-    .op-hero-card {
+    .op-hero-inner {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+        gap: 16px;
     }
 
     .op-hero-photo-actions {
-        align-items: flex-start;
+        align-items: stretch;
         width: 100%;
     }
 
     .op-photo-btn-row {
         justify-content: flex-start;
+        width: 100%;
+    }
+
+    .op-btn-upload {
+        flex: 1 1 auto;
     }
 
     .op-photo-hint {
@@ -741,9 +869,13 @@
         gap: 14px;
     }
 
-    .op-avatar-wrap {
-        width: 72px;
-        height: 72px;
+    .op-avatar-ring {
+        width: 74px;
+        height: 74px;
+    }
+
+    .op-identity-name {
+        font-size: 18px;
     }
 
     .op-verified-badge {
