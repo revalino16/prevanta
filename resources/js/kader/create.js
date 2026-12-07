@@ -178,17 +178,37 @@ const usiaValue =
 const usiaTag =
     document.getElementById('usiaTag');
 
+function parseDateInputValue(rawValue) {
+    const parts = String(rawValue || '').split('-').map(Number);
+
+    if (parts.length !== 3 || parts.some(Number.isNaN)) {
+        return null;
+    }
+
+    const [year, month, day] = parts;
+    const parsed = new Date(year, month - 1, day);
+
+    if (
+        parsed.getFullYear() !== year ||
+        parsed.getMonth() !== month - 1 ||
+        parsed.getDate() !== day
+    ) {
+        return null;
+    }
+
+    return parsed;
+}
+
 function updateUsia() {
+    const lahir = parseDateInputValue(tanggalLahirInput.value);
 
-    if (!tanggalLahirInput.value) {
-
+    if (!lahir) {
         usiaValue.textContent = 'Usia: -';
         usiaTag.textContent = '-';
 
         return;
     }
 
-    const lahir = new Date(tanggalLahirInput.value);
     const now = new Date();
 
     let months =
@@ -206,28 +226,17 @@ function updateUsia() {
     usiaValue.textContent = `Usia: ${months} Bulan`;
 
     if (months < 24) {
-
-        usiaTag.textContent =
-            'Baduta (Bawah Dua Tahun)';
-
+        usiaTag.textContent = 'Baduta (Bawah Dua Tahun)';
     } else if (months <= 59) {
-
-        usiaTag.textContent =
-            'Balita (Dua–Lima Tahun)';
-
+        usiaTag.textContent = 'Balita (Dua–Lima Tahun)';
     } else {
-
-        usiaTag.textContent =
-            'Di Luar Rentang Balita';
+        usiaTag.textContent = 'Di Luar Rentang Balita';
     }
 }
 
 if (tanggalLahirInput) {
-
-    tanggalLahirInput.addEventListener(
-        'change',
-        updateUsia
-    );
+    tanggalLahirInput.addEventListener('change', updateUsia);
+    tanggalLahirInput.addEventListener('input', updateUsia);
 
     updateUsia();
 }

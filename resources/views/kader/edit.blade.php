@@ -267,7 +267,8 @@
                         </label>
 
                         <input type="date" name="tanggal_lahir" id="tanggalLahirInput"
-                            value="{{ old('tanggal_lahir', $balita->tanggal_lahir) }}" required>
+                            value="{{ old('tanggal_lahir', $balita->tanggal_lahir?->toDateString()) }}"
+                            max="{{ now()->toDateString() }}" required>
 
                         <div class="form-hint">
                             <i class="fa-regular fa-circle-question"></i>
@@ -363,24 +364,6 @@
 
 @push('scripts')
     @vite('resources/js/kader/create.js')
-
-    @if ($selectedOrtu)
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                if (typeof updateUsia === 'function') {
-                    updateUsia();
-                }
-            });
-        </script>
-    @else
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                if (typeof updateUsia === 'function') {
-                    updateUsia();
-                }
-            });
-        </script>
-    @endif
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const fileInput = document.getElementById('fotoProfilInput');

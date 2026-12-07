@@ -297,6 +297,7 @@
                         name="tanggal_lahir"
                         id="tanggalLahirInput"
                         value="{{ old('tanggal_lahir') }}"
+                        max="{{ now()->toDateString() }}"
                         required
                     >
 
