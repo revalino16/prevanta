@@ -117,7 +117,7 @@
                     $pengukuran = $item->latest_pengukuran;
                 @endphp
 
-                <div class="balita-row" data-name="{{ strtolower($item->nama) }}" data-nik="{{ $item->nik }}"
+                <div class="balita-row {{ $loop->first ? 'is-expanded' : '' }}" data-name="{{ strtolower($item->nama) }}" data-nik="{{ $item->nik }}"
                     data-gender="{{ $item->jenis_kelamin }}" data-status="{{ $item->status_key }}">
 
                     {{-- STATUS BAR --}}
@@ -187,6 +187,15 @@
 
 
                             </div>
+
+                            <button
+                                type="button"
+                                class="pm-row-chevron web-mobile-only"
+                                aria-label="Buka atau tutup detail balita"
+                                aria-expanded="{{ $loop->first ? 'true' : 'false' }}"
+                            >
+                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            </button>
 
                         </div>
 
@@ -270,6 +279,15 @@
 
 
                             </div>
+
+                            <button
+                                type="button"
+                                class="pm-row-chevron web-mobile-only"
+                                aria-label="Buka atau tutup detail balita"
+                                aria-expanded="{{ $loop->first ? 'true' : 'false' }}"
+                            >
+                                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                            </button>
 
                         </div>
 

@@ -1755,6 +1755,752 @@
     transition: transform .2s ease;
 }
 
+/* =========================================================
+   MOBILE PARITY prevanta_mobile (<= 1024px ONLY)
+   Desktop >= 1025px 100% Tetap Asli
+   ========================================================= */
+
+.pm-tab-mobile {
+    display: none;
+}
+
+.growth-head-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pm-kms-top {
+    display: none;
+}
+
+.pm-kms-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pm-kms-back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid #F0E5EB;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.pm-kms-crumb-trail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12.5px;
+}
+
+.pm-kms-crumb-parent {
+    color: #64748B;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.pm-kms-crumb-sep {
+    color: #94A3B8;
+}
+
+.pm-kms-crumb-current {
+    color: #BE3455;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pm-kms-ortu-heading {
+    margin-top: 12px;
+}
+
+.pm-kms-ortu-heading h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.3px;
+    margin: 0 0 2px;
+}
+
+.pm-kms-ortu-heading p {
+    font-size: 12.5px;
+    color: #64748B;
+    margin: 0;
+}
+
+.pm-kms-cta-btn {
+    margin-top: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: #BE3455;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(190, 52, 85, 0.24);
+    transition: background .15s ease;
+}
+
+.pm-kms-cta-btn:hover {
+    background: #A72947;
+}
+
+/* Mobile Health Passport Card */
+.pm-kms-passport {
+    background: #FFFFFF;
+    border: 1px solid #F0E5EB;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 3px 10px rgba(190, 52, 85, 0.04);
+}
+
+.pm-passport-head {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.pm-passport-avatar-wrap {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+}
+
+.pm-passport-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #9B2A4A;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    overflow: hidden;
+}
+
+.pm-passport-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pm-passport-gender {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    color: #FFFFFF;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.pm-passport-gender.is-boy {
+    background: #2563EB;
+}
+
+.pm-passport-gender.is-girl {
+    background: #EC4899;
+}
+
+.pm-passport-ident {
+    min-width: 0;
+    flex: 1;
+}
+
+.pm-passport-name {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #1E293B;
+    letter-spacing: -0.25px;
+    line-height: 1.25;
+    margin: 0 0 4px;
+}
+
+.pm-passport-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.pm-passport-code {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pm-passport-age {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748B;
+}
+
+.pm-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.pm-status-chip--success {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    color: #15803D;
+}
+
+.pm-status-chip--warning {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #B45309;
+}
+
+.pm-status-chip--danger {
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    color: #DC2626;
+}
+
+.pm-status-chip--neutral {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+}
+
+.pm-passport-divider {
+    border: none;
+    border-top: 1px solid #F1F5F9;
+    margin: 12px 0;
+}
+
+.pm-vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.pm-vital-tile {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+
+.pm-vital-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #64748B;
+    margin-bottom: 2px;
+}
+
+.pm-vital-val {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+}
+
+.pm-vital-val strong {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1E293B;
+    line-height: 1.15;
+}
+
+.pm-vital-val small {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #64748B;
+}
+
+.pm-bio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.pm-bio-field {
+    min-width: 0;
+}
+
+.pm-bio-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #64748B;
+    margin-bottom: 2px;
+}
+
+.pm-bio-value {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.pm-followup-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.pm-followup-box i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.pm-followup-box--success {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    color: #166534;
+}
+
+.pm-followup-box--warning {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+}
+
+.pm-followup-box--danger {
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    color: #BE123C;
+}
+
+.pm-followup-box--neutral {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+}
+
+/* Mobile KMS Chart Helpers */
+.pm-kms-fullscreen-btn {
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #FDF2F4;
+    border: 1px solid #F0E5EB;
+    color: #BE3455;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.pm-kms-status-pill {
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.pm-kms-status-pill--success {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    color: #16A34A;
+}
+
+.pm-kms-status-pill--warning {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #D97706;
+}
+
+.pm-kms-status-pill--danger {
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    color: #E11D48;
+}
+
+.pm-kms-status-pill--neutral {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+}
+
+.pm-kms-touch-hint {
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 8px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #64748B;
+    text-align: center;
+}
+
+.pm-riwayat-heading {
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.pm-riwayat-accent {
+    width: 3px;
+    height: 16px;
+    border-radius: 2px;
+    background: #BE3455;
+    flex-shrink: 0;
+}
+
+.pm-riwayat-heading h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1E293B;
+    letter-spacing: -0.2px;
+    margin: 0;
+}
+
+/* Mobile Compact Service Cards (Imunisasi & Vitamin) */
+.pm-service-list {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+}
+
+.pm-service-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid #F0E5EB;
+}
+
+.pm-service-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.pm-service-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pm-service-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1E293B;
+    line-height: 1.3;
+}
+
+.pm-service-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    color: #15803D;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.pm-service-desc {
+    margin: 3px 0 6px;
+    font-size: 11.5px;
+    color: #64748B;
+    line-height: 1.4;
+}
+
+.pm-service-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 11px;
+    color: #64748B;
+    font-weight: 500;
+}
+
+.pm-service-meta i {
+    color: #94A3B8;
+    margin-right: 3px;
+}
+
+.pm-kms-age-latest {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #E11D48;
+    color: #FFFFFF;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.pm-kms-age-box {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #334155;
+    color: #FFFFFF;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.pm-kms-age-box.is-alt {
+    background: #64748B;
+}
+
+.pm-kms-age-box strong {
+    display: block;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.pm-kms-age-box small {
+    display: block;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 1;
+    margin: 0;
+}
+
+.pm-kms-card-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pm-kms-latest-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #FFE4EC;
+    color: #BE3455;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.pm-kms-card-chevron {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: #F1F5F9;
+    color: #64748B;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .2s ease, background .15s ease, color .15s ease;
+}
+
+.measurement-card.is-expanded .pm-kms-card-chevron {
+    transform: rotate(180deg);
+    background: #FDF2F4;
+    color: #BE3455;
+}
+
+.pm-kms-verif-bar {
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: #ECFDF5;
+    border: 1px solid #BBF7D0;
+    color: #15803D;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.pm-kms-verif-bar.is-pending {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    color: #B45309;
+}
+
+.pm-pagination-wrap--inside {
+    padding: 12px 16px 16px;
+    margin: 0;
+    border-top: 1px solid var(--line);
+}
+
+.pm-ortu-riwayat-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Fullscreen KMS Modal */
+.pm-kms-fs-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.pm-kms-fs-backdrop.is-open {
+    display: flex;
+}
+
+.pm-kms-fs-sheet {
+    width: 100%;
+    max-width: 960px;
+    max-height: 92dvh;
+    background: #FFFFFF;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.42);
+}
+
+.pm-kms-fs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #F0E5EB;
+    background: #FAF7F2;
+}
+
+.pm-kms-fs-title-wrap {
+    min-width: 0;
+}
+
+.pm-kms-fs-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #BE3455;
+}
+
+.pm-kms-fs-title {
+    margin: 2px 0 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #1E293B;
+}
+
+.pm-kms-fs-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.pm-kms-fs-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748B;
+}
+
+.pm-kms-fs-body {
+    padding: 14px 16px 18px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.pm-kms-fs-canvas {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    background: #FFFFFF;
+    padding: 8px;
+}
+
+.pm-kms-fs-svg {
+    width: 820px !important;
+    min-width: 820px !important;
+    height: auto !important;
+    display: block;
+}
+
+.pm-kms-fs-legend {
+    margin-top: 12px;
+}
+
 @media (max-width: 1180px) {
     .child-details-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1773,100 +2519,345 @@
     }
 }
 
-@media (max-width: 900px) {
-    .child-profile-card {
-        grid-template-columns: 1fr;
-    }
-
-    .child-photo-wrap,
-    .child-photo {
-        width: 120px;
-        height: 120px;
-    }
-}
-
-@media (max-width: 760px) {
+@media (max-width: 1024px) {
     .kms-page {
-        gap: 16px;
+        gap: 14px;
     }
 
-    .kms-back-link {
-        min-height: 40px;
-        display: inline-flex;
-        align-items: center;
+    .pm-kms-top {
+        display: block;
     }
 
-    .kms-heading {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .kms-record-button {
-        align-self: stretch;
-        width: 100%;
-        min-width: 0;
-        min-height: 44px;
-        justify-content: center;
-    }
-
-    .kms-scroll-hint {
+    .pm-kms-fullscreen-btn,
+    .pm-kms-status-pill,
+    .pm-kms-touch-hint,
+    .pm-riwayat-heading {
         display: flex;
     }
 
-    .child-details-grid,
-    .measurement-grid {
-        grid-template-columns: 1fr;
+    .pm-service-list {
+        display: flex;
+    }
+
+    /* Orang Tua KMS order selaras KmsScreen prevanta_mobile:
+       Breadcrumb -> Passport -> Grafik KMS -> Pengukuran Terbaru -> Catatan Penyuluhan */
+    .kms-page-orangtua .pm-kms-top {
+        order: 1;
+    }
+
+    .kms-page-orangtua .pm-kms-passport {
+        order: 2;
+    }
+
+    .kms-page-orangtua .growth-card {
+        order: 3;
+    }
+
+    .kms-page-orangtua .pm-ortu-riwayat-wrap {
+        order: 4;
+    }
+
+    .kms-page-orangtua .counseling-card {
+        order: 5;
+    }
+
+    .pm-kms-age-latest,
+    .pm-kms-age-box,
+    .pm-kms-card-chevron,
+    .pm-kms-verif-bar {
+        display: flex;
+    }
+
+    /* Grafik KMS Card: Ringkas & Fit Layar seperti KaderGrowthChartCard */
+    .growth-card {
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid #F0E5EB;
+        box-shadow: 0 3px 10px rgba(190, 52, 85, 0.04);
+    }
+
+    .growth-card-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .growth-head-title-row {
+        width: 100%;
+    }
+
+    .growth-card-head h2 {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: #1E293B;
+        letter-spacing: -0.25px;
+        margin: 0;
     }
 
     .metric-tabs {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+        background: transparent;
+        padding: 0;
+        border-radius: 0;
     }
 
     .metric-tab {
-        min-height: 44px;
+        min-height: 38px;
+        padding: 8px 4px;
+        border-radius: 10px;
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .metric-tab.is-active {
+        background: #BE3455;
+        border-color: #BE3455;
+        color: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(190, 52, 85, 0.22);
+    }
+
+    .pm-tab-desktop {
+        display: none;
+    }
+
+    .pm-tab-mobile {
+        display: inline;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .who-chart-header,
+    .kms-scroll-hint {
+        display: none !important;
+    }
+
+    .who-chart-wrapper {
+        overflow-x: hidden;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        background: #FFFFFF;
+        padding: 6px 2px;
+    }
+
+    .who-growth-svg {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        display: block;
+    }
+
+    .who-chart-legend {
+        margin-top: 10px;
+        gap: 6px 12px;
+        font-size: 10.5px;
+    }
+
+    .chart-note {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    /* Riwayat Sub-Filter Pills (Timbangan | Imunisasi & Vit) */
+    .history-tabs {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+        background: transparent;
+        border-radius: 0;
+        width: 100%;
+    }
+
+    .history-tab {
+        min-height: 38px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .history-tab.is-active {
+        background: #BE3455;
+        border-color: #BE3455;
+        color: #FFFFFF;
+    }
+
+    /* Compact Measurement Cards (Accordion selaras prevanta_mobile) */
+    .measurement-history {
+        gap: 10px;
+    }
+
+    .measurement-card {
+        padding: 13px 14px;
+        border-radius: 16px;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .measurement-card::before {
+        display: none;
+    }
+
+    .measurement-card.is-latest {
+        background: #FFF9FB;
+        border: 1.2px solid #F7C8D8;
+        box-shadow: 0 4px 14px rgba(190, 52, 85, 0.08);
+    }
+
+    .measurement-card.is-compact .measurement-head {
+        cursor: pointer;
+    }
+
+    .measurement-card.is-compact:not(.is-expanded) .measurement-card-body {
+        display: none;
     }
 
     .measurement-head {
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-left: 0;
+    }
+
+    .measurement-title-wrap {
+        flex: 1;
+        min-width: 0;
+        gap: 11px;
+    }
+
+    .measurement-head h2 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #0F172A;
+    }
+
+    .measurement-head p {
+        font-size: 11px;
+        color: #64748B;
     }
 
     .measurement-verification {
+        margin-top: 0;
         text-align: left;
+        font-size: 11px;
     }
 
     .measurement-head-actions {
         width: 100%;
         justify-content: space-between;
+        gap: 8px;
     }
 
     .measurement-history-btn {
-        min-height: 40px;
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 11.5px;
+    }
+
+    .measurement-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .measurement-metric {
+        min-height: auto;
+        padding: 10px 11px;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+    }
+
+    .metric-highlight::after {
+        width: 42px;
+        height: 42px;
+        border-radius: 0 0 0 42px;
+    }
+
+    .metric-label-row {
+        font-size: 9.5px;
+    }
+
+    .metric-value {
+        margin-top: 6px;
+        font-size: 20px;
+    }
+
+    .metric-meta {
+        padding-top: 8px;
+        font-size: 10px;
+    }
+
+    .metric-meta strong {
+        font-size: 10px;
+    }
+
+    .metric-badge {
+        margin-top: 6px;
+        font-size: 10px;
+        padding: 3px 8px;
+    }
+
+    .measurement-counseling-box {
+        margin-top: 10px;
+        padding: 10px 12px;
         font-size: 12px;
     }
 
-    .history-tabs {
-        display: flex;
-        width: 100%;
+    .health-history-card {
+        border-radius: 16px;
+        border-color: #F0E5EB;
+    }
+
+    .health-history-head {
         flex-direction: column;
-    }
-
-    .history-tab {
-        min-height: 42px;
-    }
-
-    .health-history-head,
-    .health-history-footer {
         align-items: flex-start;
-        flex-direction: column;
+        gap: 10px;
+        padding: 14px 16px;
     }
 
-    .health-kia-badge {
-        align-self: flex-start;
+    .health-history-title-line h2 {
+        font-size: 15px;
+    }
+
+    .health-history-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 12px 16px;
+        font-size: 11px;
     }
 
     .counseling-card {
-        padding: 18px 16px;
+        padding: 16px;
+        border-radius: 16px;
+        border-color: #F0E5EB;
+    }
+
+    .counseling-head-text h2 {
+        font-size: 15px;
+    }
+
+    .counseling-head-text p {
+        font-size: 12px;
     }
 
     .btn-toggle-more {
@@ -1876,24 +2867,57 @@
     }
 }
 
-@media (max-width: 480px) {
-    .child-profile-card,
+/* Tablet Stretch (769px - 1024px): Tampilan HP regular yang diperlebar proporsional */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .pm-kms-passport,
     .growth-card,
     .measurement-card,
-    .health-history-card {
-        padding: 16px;
+    .counseling-card {
+        padding: 20px;
     }
 
-    .who-header-title {
-        font-size: 14px;
+    .pm-passport-avatar-wrap,
+    .pm-passport-avatar {
+        width: 64px;
+        height: 64px;
     }
 
-    .metric-label-row,
-    .metric-badge,
-    .metric-meta,
-    .child-detail-label,
-    .measurement-verification {
+    .pm-passport-name {
+        font-size: 18px;
+    }
+
+    .pm-vital-val strong {
+        font-size: 18px;
+    }
+
+    .measurement-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .metric-tab {
+        font-size: 13px;
+        min-height: 42px;
+    }
+}
+
+@media (max-width: 360px) {
+    .pm-kms-passport,
+    .growth-card {
+        padding: 13px;
+    }
+
+    .pm-vital-tile {
+        padding: 7px 6px;
+    }
+
+    .pm-vital-val strong {
+        font-size: 14.5px;
+    }
+
+    .metric-tab {
         font-size: 11px;
+        padding: 8px 2px;
     }
 }
 

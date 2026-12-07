@@ -10,6 +10,7 @@ use App\Models\VitaminBalita;
 use App\Support\BalitaGrowthChartBuilder;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class BalitaKmsController extends Controller
@@ -47,7 +48,39 @@ class BalitaKmsController extends Controller
 
         $healthHistory = $this->healthHistory($balita, $birthDate);
 
-        $view = request()->user()?->role === 'orang_tua'
+        $allMeasurementsNewest = $measurementHistory->reverse()->values();
+        $perPage = 5;
+        $request = request();
+
+        $pengukuranPage = max(1, (int) $request->query('pengukuran_page', 1));
+        $paginatedMeasurements = new LengthAwarePaginator(
+            $allMeasurementsNewest->forPage($pengukuranPage, $perPage)->values(),
+            $allMeasurementsNewest->count(),
+            $perPage,
+            $pengukuranPage,
+            [
+                'path' => $request->url(),
+                'pageName' => 'pengukuran_page',
+                'query' => array_merge($request->except('pengukuran_page'), ['tab' => 'anthropometry']),
+                'fragment' => 'riwayat-pengukuran',
+            ]
+        );
+
+        $layananPage = max(1, (int) $request->query('layanan_page', 1));
+        $paginatedHealthHistory = new LengthAwarePaginator(
+            $healthHistory->forPage($layananPage, $perPage)->values(),
+            $healthHistory->count(),
+            $perPage,
+            $layananPage,
+            [
+                'path' => $request->url(),
+                'pageName' => 'layanan_page',
+                'query' => array_merge($request->except('layanan_page'), ['tab' => 'immunization-vitamin']),
+                'fragment' => 'riwayat-layanan',
+            ]
+        );
+
+        $view = $request->user()?->role === 'orang_tua'
             ? 'orangtua.profil-balita'
             : 'kader.profil-balita';
 
@@ -57,10 +90,11 @@ class BalitaKmsController extends Controller
             'currentAgeLabel' => $this->ageLabel($birthDate, now('Asia/Jakarta')),
             'childCode' => 'BLT-'.str_pad((string) $balita->getKey(), 3, '0', STR_PAD_LEFT),
             'latestMeasurement' => $measurementHistory->last(),
-            'measurementHistory' => $measurementHistory->reverse()->values(),
+            'measurementHistory' => $paginatedMeasurements,
             'growthCharts' => $growthChartBuilder->build($verifiedMeasurements, $birthDate, (string) ($balita->jenis_kelamin ?? 'L')),
-            'healthHistory' => $healthHistory,
+            'healthHistory' => $paginatedHealthHistory,
             'healthLastUpdated' => $healthHistory->first()['date'] ?? null,
+            'activeHistoryTab' => $request->query('tab') === 'immunization-vitamin' ? 'immunization-vitamin' : 'anthropometry',
         ]);
     }
 
@@ -77,6 +111,7 @@ class BalitaKmsController extends Controller
             'id' => (int) $measurement->getKey(),
             'date' => $this->dateLabel($measurementDate),
             'age' => $this->healthAgeLabel($birthDate, $measurementDate),
+            'ageMonths' => (int) $birthDate->diffInMonths($measurementDate),
             'weight' => $this->measurementValue($measurement->berat_badan),
             'height' => $this->measurementValue($measurement->tinggi_badan),
             'headCircumference' => $this->measurementValue($measurement->lingkar_kepala),

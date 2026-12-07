@@ -20,6 +20,15 @@
                     Jadwal yang Anda buat akan terlihat oleh orang tua balita.
                 </p>
             </div>
+
+            <button
+                type="button"
+                id="btnOpenJadwalSheet"
+                class="pm-jadwal-add-btn web-mobile-only"
+            >
+                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                <span>Buat Jadwal Baru</span>
+            </button>
         </div>
 
         {{-- SUCCESS MESSAGE --}}
@@ -216,14 +225,25 @@
 
             </div>
 
-            {{-- KANAN: FORM TAMBAH JADWAL --}}
-            <div class="jadwal-col-right">
+            {{-- KANAN: FORM TAMBAH JADWAL (Desktop: Panel Kanan | Mobile <= 1024px: Bottom Sheet) --}}
+            <div id="jadwalSheetBackdrop" class="pm-jadwal-backdrop {{ $errors->any() ? 'is-open' : '' }}" aria-hidden="true"></div>
+            <div id="jadwalFormPanel" class="jadwal-col-right {{ $errors->any() ? 'is-open' : '' }}">
 
                 <div class="form-panel">
 
                     <div class="form-panel-head">
-                        <div class="form-panel-title">Buat Jadwal Baru</div>
-                        <div class="form-panel-sub">Tambahkan kegiatan Posyandu baru</div>
+                        <div>
+                            <div class="form-panel-title">Buat Jadwal Baru</div>
+                            <div class="form-panel-sub">Tambahkan kegiatan Posyandu baru</div>
+                        </div>
+                        <button
+                            type="button"
+                            id="btnCloseJadwalSheet"
+                            class="pm-jadwal-close web-mobile-only"
+                            aria-label="Tutup form jadwal"
+                        >
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
                     </div>
 
                     <form action="{{ route('kader.jadwal.store') }}" method="POST" class="form-body"
@@ -290,3 +310,38 @@
     </main>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const openBtn = document.getElementById('btnOpenJadwalSheet');
+    const closeBtn = document.getElementById('btnCloseJadwalSheet');
+    const panel = document.getElementById('jadwalFormPanel');
+    const backdrop = document.getElementById('jadwalSheetBackdrop');
+
+    if (!openBtn || !panel || !backdrop) return;
+
+    const openSheet = () => {
+        panel.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        panel.querySelector('#jenis_kegiatan')?.focus();
+    };
+
+    const closeSheet = () => {
+        panel.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+    };
+
+    openBtn.addEventListener('click', openSheet);
+    closeBtn?.addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel.classList.contains('is-open')) {
+            closeSheet();
+        }
+    });
+});
+</script>
+@endpush

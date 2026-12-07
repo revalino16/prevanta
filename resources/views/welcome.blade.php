@@ -144,82 +144,104 @@
                         </div>
 
                         <!-- Main Headline with Elegant Serif Accent -->
-                        <h1 class="font-headline text-4xl sm:text-5xl lg:text-[58px] font-bold text-stone-900 leading-[1.12]">
+                        <h1 class="font-headline text-3xl sm:text-5xl lg:text-[58px] font-bold text-stone-900 leading-[1.14]">
                             Kasih Sayang dan Perawatan Terbaik untuk Si Kecil
                         </h1>
 
                         <!-- Subtitle -->
-                        <p class="mt-6 text-base sm:text-lg text-stone-600 leading-relaxed font-normal max-w-xl">
+                        <p class="mt-4 sm:mt-6 text-sm sm:text-lg text-stone-600 leading-relaxed font-normal max-w-xl">
                             Mengawal 1.000 Hari Pertama Kehidupan anak dengan pemantauan tumbuh kembang presisi standar WHO, KMS digital, pendampingan gizi, dan kepedulian tulus kader Posyandu Jambu 77 RW 03.
                         </p>
 
                         <!-- Action Buttons -->
-                        <div class="mt-8 sm:mt-10 flex flex-wrap items-center gap-4">
+                        <div class="mt-7 sm:mt-10 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
                             <a href="{{ route('login') }}"
-                                class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-prevanta-800 text-white font-bold text-sm sm:text-base hover:bg-prevanta-900 transition shadow-lg shadow-prevanta-900/15 hover:-translate-y-0.5 active:translate-y-0">
+                                class="inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 min-h-[46px] rounded-full bg-prevanta-800 text-white font-bold text-sm sm:text-base hover:bg-prevanta-900 transition shadow-lg shadow-prevanta-900/15 hover:-translate-y-0.5 active:translate-y-0">
                                 <span>Buka Layanan Posyandu</span>
                                 <i class="fa-solid fa-arrow-right text-xs"></i>
                             </a>
 
                             <a href="#alur"
-                                class="inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white text-stone-700 font-bold text-sm border border-prevanta-200 hover:bg-prevanta-50 transition shadow-xs">
+                                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 min-h-[46px] rounded-full bg-white text-stone-700 font-bold text-sm border border-prevanta-200 hover:bg-prevanta-50 transition shadow-xs">
                                 <span>Alur Interaktif 5 Meja</span>
                                 <i class="fa-solid fa-chevron-down text-xs text-prevanta-600"></i>
                             </a>
                         </div>
 
                         <!-- Animated Micro Metrics -->
-                        <div class="mt-10 pt-8 border-t border-prevanta-200/80 flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-8 w-full">
+                        <div class="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-prevanta-200/80 grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-8 w-full">
                             <div>
-                                <span class="block text-2xl sm:text-3xl font-extrabold text-prevanta-800">100%</span>
-                                <span class="block text-xs text-stone-500 font-medium mt-0.5">Standar Baku WHO</span>
+                                <span class="block text-xl sm:text-3xl font-extrabold text-prevanta-800">100%</span>
+                                <span class="block text-[11px] sm:text-xs text-stone-500 font-medium mt-0.5">Standar Baku WHO</span>
                             </div>
                             <div class="hidden sm:block w-px h-10 bg-prevanta-200"></div>
                             <div>
-                                <span class="block text-2xl sm:text-3xl font-extrabold text-stone-900">RW 03</span>
-                                <span class="block text-xs text-stone-500 font-medium mt-0.5">Sukamaju Cikarang</span>
+                                <span class="block text-xl sm:text-3xl font-extrabold text-stone-900">RW 03</span>
+                                <span class="block text-[11px] sm:text-xs text-stone-500 font-medium mt-0.5">Sukamaju Cikarang</span>
                             </div>
                             <div class="hidden sm:block w-px h-10 bg-prevanta-200"></div>
                             <div>
-                                <span class="block text-2xl sm:text-3xl font-extrabold text-sage-700">0 Stunting</span>
-                                <span class="block text-xs text-stone-500 font-medium mt-0.5">Target Nol Kasus</span>
+                                <span class="block text-xl sm:text-3xl font-extrabold text-sage-700">0 Stunting</span>
+                                <span class="block text-[11px] sm:text-xs text-stone-500 font-medium mt-0.5">Target Nol Kasus</span>
                             </div>
                         </div>
 
                     </div>
 
                     <!-- Right: Large Hero Image with Warm Semi-Circle/Arch Backdrop (Ibunda Style) -->
-                    <div class="lg:col-span-6 relative flex justify-center items-end pt-6 sm:pt-0" data-aos="fade-left" data-aos-duration="800">
+                    <div class="lg:col-span-6 relative flex flex-col sm:flex-row justify-center items-center sm:items-end pt-4 sm:pt-0" data-aos="fade-left" data-aos-duration="800">
 
                         <!-- Warm Pink-Peach Semi-Circle Arch Backdrop -->
-                        <div class="absolute bottom-0 w-full max-w-[300px] sm:max-w-[420px] lg:max-w-[450px] aspect-square lg:h-[430px] bg-gradient-to-t from-prevanta-200 via-prevanta-200/80 to-prevanta-100 rounded-t-full -z-10 transform translate-y-3"></div>
+                        <div class="absolute bottom-0 w-full max-w-[260px] sm:max-w-[420px] lg:max-w-[450px] aspect-square lg:h-[430px] bg-gradient-to-t from-prevanta-200 via-prevanta-200/80 to-prevanta-100 rounded-t-full -z-10 transform translate-y-3"></div>
 
                         <!-- Main Image: logoorangtua.png prominently displayed -->
-                        <div class="relative z-10 w-full max-w-[340px] sm:max-w-[480px]">
+                        <div class="relative z-10 w-full max-w-[280px] sm:max-w-[480px]">
                             <img src="{{ asset('images/logoorangtua.png') }}"
                                 alt="Ibu dan Bayi Posyandu Prevanta"
                                 class="w-full h-auto object-contain mx-auto filter drop-shadow-xl transform hover:scale-[1.02] transition-transform duration-500">
                         </div>
 
                         <!-- Interactive Floating Badge 1 (Kiri Atas) with Smooth Float Animation -->
-                        <div class="absolute top-2 sm:top-10 left-0 sm:left-4 z-20 bg-white/95 backdrop-blur-md p-2.5 sm:p-4 rounded-2xl border border-prevanta-200/80 shadow-md flex items-center gap-2.5 sm:gap-3 animate-float-slow hover:shadow-lg transition">
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-xs sm:text-sm font-bold">
+                        <div class="hidden sm:flex absolute top-10 left-4 z-20 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-prevanta-200/80 shadow-md items-center gap-3 animate-float-slow hover:shadow-lg transition">
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-sm font-bold">
                                 <i class="fa-solid fa-baby"></i>
                             </div>
                             <div>
-                                <span class="block text-[9.5px] sm:text-[10px] font-bold text-stone-400 uppercase tracking-wider">Kawal 1000 HPK</span>
-                                <span class="block text-[11px] sm:text-xs font-bold text-stone-900">Generasi Bebas Stunting</span>
+                                <span class="block text-[10px] font-bold text-stone-400 uppercase tracking-wider">Kawal 1000 HPK</span>
+                                <span class="block text-xs font-bold text-stone-900">Generasi Bebas Stunting</span>
                             </div>
                         </div>
 
                         <!-- Interactive Floating Badge 2 (Kanan Bawah) with Float Animation -->
-                        <div class="absolute bottom-2 sm:bottom-6 right-0 sm:right-4 z-20 bg-white/95 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl border border-prevanta-200/80 shadow-md flex items-center gap-2.5 sm:gap-3 animate-float-medium hover:shadow-lg transition">
-                            <div class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs sm:text-sm font-bold">
+                        <div class="hidden sm:flex absolute bottom-6 right-4 z-20 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl border border-prevanta-200/80 shadow-md items-center gap-3 animate-float-medium hover:shadow-lg transition">
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold">
                                 <i class="fa-solid fa-user-doctor"></i>
                             </div>
                             <div>
-                                <span class="block text-[9.5px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Supervisi Medis</span>
-                                <span class="block text-[11px] sm:text-xs font-bold text-stone-900">Bidan Desa Sukamaju</span>
+                                <span class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Supervisi Medis</span>
+                                <span class="block text-xs font-bold text-stone-900">Bidan Desa Sukamaju</span>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Compact Trust Chips (Pengganti floating badge agar gambar hero bersih di HP < 640px) -->
+                        <div class="grid grid-cols-2 gap-2.5 w-full mt-4 sm:hidden">
+                            <div class="bg-white/95 p-2.5 rounded-2xl border border-prevanta-200/80 shadow-xs flex items-center gap-2">
+                                <div class="w-8 h-8 shrink-0 rounded-xl bg-prevanta-100 text-prevanta-800 flex items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-baby"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-bold text-stone-400 uppercase tracking-wider truncate">Kawal 1000 HPK</span>
+                                    <span class="block text-[11px] font-bold text-stone-900 truncate">Bebas Stunting</span>
+                                </div>
+                            </div>
+                            <div class="bg-white/95 p-2.5 rounded-2xl border border-prevanta-200/80 shadow-xs flex items-center gap-2">
+                                <div class="w-8 h-8 shrink-0 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-[9px] font-bold text-emerald-700 uppercase tracking-wider truncate">Supervisi Medis</span>
+                                    <span class="block text-[11px] font-bold text-stone-900 truncate">Bidan Sukamaju</span>
+                                </div>
                             </div>
                         </div>
 

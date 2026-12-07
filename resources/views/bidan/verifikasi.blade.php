@@ -67,7 +67,7 @@
                         $highlightLabel = $pengukuran->highlight_label;
                     @endphp
 
-                    <div class="balita-row" data-name="{{ strtolower($item->nama) }}" data-nik="{{ $item->nik }}"
+                    <div class="balita-row {{ $loop->first ? 'is-expanded' : '' }}" data-name="{{ strtolower($item->nama) }}" data-nik="{{ $item->nik }}"
                         data-gender="{{ $item->jenis_kelamin }}" data-status="{{ $statusKey }}">
 
                         {{-- STATUS BAR --}}
@@ -134,6 +134,15 @@
                                     </div>
 
                                 </div>
+
+                                <button
+                                    type="button"
+                                    class="pm-row-chevron web-mobile-only"
+                                    aria-label="Buka atau tutup detail pengukuran"
+                                    aria-expanded="{{ $loop->first ? 'true' : 'false' }}"
+                                >
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                </button>
 
                             </div>
 
@@ -214,6 +223,15 @@
                                     </div>
 
                                 </div>
+
+                                <button
+                                    type="button"
+                                    class="pm-row-chevron web-mobile-only"
+                                    aria-label="Buka atau tutup detail pengukuran"
+                                    aria-expanded="{{ $loop->first ? 'true' : 'false' }}"
+                                >
+                                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                                </button>
 
                             </div>
 
@@ -590,6 +608,18 @@
                 return;
             }
             closeVerifModal();
+        });
+
+        // Accordion toggle pada kartu verifikasi di Mobile/Tablet (<= 1024px)
+        document.addEventListener('click', function(e) {
+            if (!window.matchMedia('(max-width: 1024px)').matches) return;
+            const whoHeader = e.target.closest('.balita-row .who');
+            if (!whoHeader || e.target.closest('a, button:not(.pm-row-chevron)')) return;
+            const row = whoHeader.closest('.balita-row');
+            if (!row) return;
+            const expanded = row.classList.toggle('is-expanded');
+            const chev = row.querySelector('.pm-row-chevron');
+            chev?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         });
     </script>
 @endpush

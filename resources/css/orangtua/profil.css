@@ -783,6 +783,11 @@
 /* ══════════ RESPONSIVE ══════════ */
 
 @media (max-width: 1024px) {
+    .op-page {
+        background: transparent;
+        padding: 14px 16px 28px;
+    }
+
     .op-hero-inner {
         flex-direction: column;
         align-items: stretch;

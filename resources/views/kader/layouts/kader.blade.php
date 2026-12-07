@@ -138,16 +138,22 @@
         <header class="topbar">
 
             <div class="topbar-left">
-                <button
-                    type="button"
-                    id="sidebarToggleBtn"
-                    class="sidebar-toggle-btn"
-                    aria-controls="appSidebar"
-                    aria-expanded="false"
-                    aria-label="Buka menu navigasi"
+                <a
+                    href="{{ Auth::user()->role === 'bidan' ? route('bidan.dashboard') : route('kader.dashboard') }}"
+                    class="mobile-brand-header"
+                    aria-label="Prevanta Beranda"
                 >
-                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
-                </button>
+                    <span class="mobile-brand-logo">
+                        <img src="{{ asset('images/logo.png') }}" alt="Prevanta">
+                    </span>
+                    <span class="mobile-brand-meta">
+                        <span class="mobile-brand-title">Prevanta</span>
+                        <span class="mobile-brand-loc">
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                            <span>Posyandu Jambu 77</span>
+                        </span>
+                    </span>
+                </a>
 
                 <span class="topbar-posyandu">
                     <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
@@ -287,6 +293,19 @@
                             <span class="user-role">{{ ucfirst(Auth::user()->role) }}</span>
                         </div>
                     </div>
+
+                    <button
+                        type="button"
+                        id="mobileLogoutTrigger"
+                        class="mobile-avatar-btn"
+                        aria-label="Menu akun dan keluar"
+                        title="Keluar Akun"
+                    >
+                        <span class="mobile-avatar-circle">
+                            {{ strtoupper(substr(Auth::user()->nama, 0, 1)) }}
+                        </span>
+                        <span class="mobile-avatar-online" aria-hidden="true"></span>
+                    </button>
                 @endauth
 
             </div>
@@ -298,7 +317,112 @@
 
     </div>
 
+    {{-- FLOATING PILL BOTTOM NAVIGATION BAR (Mobile & Tablet <= 1024px, Selaras prevanta_mobile) --}}
+    <nav
+        class="pm-bottom-nav {{ Auth::user()->role === 'bidan' ? 'pm-bottom-nav--3' : 'pm-bottom-nav--4' }}"
+        aria-label="Navigasi utama"
+    >
+        @if(Auth::user()->role === 'bidan')
+            <a
+                href="{{ route('bidan.dashboard') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('bidan.dashboard') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('bidan.dashboard') ? 'page' : 'false' }}"
+            >
+                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                <span>Dasbor</span>
+            </a>
+
+            <a
+                href="{{ route('bidan.monitoringbalita') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('bidan.monitoringbalita', 'bidan.balita.kms') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('bidan.monitoringbalita', 'bidan.balita.kms') ? 'page' : 'false' }}"
+            >
+                <i class="fa-solid fa-face-smile" aria-hidden="true"></i>
+                <span>Monitoring</span>
+            </a>
+
+            <a
+                href="{{ route('bidan.verifikasi') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('bidan.verifikasi') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('bidan.verifikasi') ? 'page' : 'false' }}"
+            >
+                <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                <span>Verifikasi</span>
+            </a>
+        @else
+            <a
+                href="{{ route('kader.dashboard') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('kader.dashboard') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('kader.dashboard') ? 'page' : 'false' }}"
+            >
+                <i class="fa-solid fa-house" aria-hidden="true"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a
+                href="{{ route('kader.monitoringbalita') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('kader.monitoringbalita', 'kader.balita.tambah', 'kader.balita.edit', 'kader.balita.kms', 'kader.balita.pengukuran.*') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('kader.monitoringbalita', 'kader.balita.tambah', 'kader.balita.edit', 'kader.balita.kms', 'kader.balita.pengukuran.*') ? 'page' : 'false' }}"
+            >
+                <i class="fa-solid fa-face-smile" aria-hidden="true"></i>
+                <span>Monitoring</span>
+            </a>
+
+            <a
+                href="{{ route('kader.jadwal') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('kader.jadwal') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('kader.jadwal') ? 'page' : 'false' }}"
+            >
+                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                <span>Jadwal</span>
+            </a>
+
+            <a
+                href="{{ route('kader.edukasi') }}"
+                class="pm-bottom-nav-item {{ request()->routeIs('kader.edukasi*') ? 'active' : '' }}"
+                aria-current="{{ request()->routeIs('kader.edukasi*') ? 'page' : 'false' }}"
+            >
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span>Edukasi</span>
+            </a>
+        @endif
+    </nav>
+
 </div>
+
+@auth
+    {{-- MODAL KONFIRMASI KELUAR AKUN (Selaras KaderHeader._showLogoutDialog prevanta_mobile) --}}
+    <div
+        id="mobileLogoutModal"
+        class="pm-logout-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pm-logout-title"
+        hidden
+    >
+        <div class="pm-logout-card">
+            <div class="pm-logout-avatar">
+                {{ strtoupper(substr(Auth::user()->nama, 0, 1)) }}
+            </div>
+            <h3 id="pm-logout-title" class="pm-logout-name">{{ Auth::user()->nama }}</h3>
+            <span class="pm-logout-role">{{ strtoupper(Auth::user()->role) }}</span>
+            <hr class="pm-logout-divider">
+            <p class="pm-logout-text">Apakah Anda yakin ingin keluar dari akun ini?</p>
+            <div class="pm-logout-actions">
+                <button type="button" id="btnCancelMobileLogout" class="pm-logout-btn-cancel">
+                    Batal
+                </button>
+                <form action="{{ route('logout') }}" method="POST" class="pm-logout-form">
+                    @csrf
+                    <button type="submit" class="pm-logout-btn-confirm">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+@endauth
 
 @if (Auth::check() && Auth::user()->role === 'kader')
     {{-- MODAL KONFIRMASI HAPUS NOTIFIKASI PENOLAKAN --}}
@@ -684,6 +808,39 @@
         });
 
     }
+
+    (() => {
+        const trigger = document.getElementById('mobileLogoutTrigger');
+        const modal = document.getElementById('mobileLogoutModal');
+        const cancelBtn = document.getElementById('btnCancelMobileLogout');
+        if (!trigger || !modal) return;
+
+        const openLogout = () => {
+            const dropdown = document.getElementById('kaderNotifDropdown');
+            if (dropdown) {
+                dropdown.hidden = true;
+                document.getElementById('kaderNotifBtn')?.setAttribute('aria-expanded', 'false');
+            }
+            modal.hidden = false;
+            modal.classList.add('is-open');
+            cancelBtn?.focus();
+        };
+
+        const closeLogout = () => {
+            modal.classList.remove('is-open');
+            modal.hidden = true;
+            trigger.focus();
+        };
+
+        trigger.addEventListener('click', openLogout);
+        cancelBtn?.addEventListener('click', closeLogout);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeLogout();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) closeLogout();
+        });
+    })();
 
 </script>
 

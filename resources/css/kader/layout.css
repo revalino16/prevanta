@@ -586,61 +586,311 @@ a.topbar-user:hover {
     font-size: 13px;
 }
 
-/* ============ BOTTOM NAVIGATION BAR (ORANG TUA MOBILE/TABLET) ============ */
+/* ============ DUAL-MODE HELPERS (ZERO DESKTOP >= 1025px REGRESSION) ============ */
 
-.ot-bottom-nav {
+@media (min-width: 1025px) {
+    .web-mobile-only {
+        display: none !important;
+    }
+}
+
+/* ============ MOBILE HEADER & FLOATING BOTTOM NAV (Selaras prevanta_mobile) ============ */
+
+.mobile-brand-header {
     display: none;
-    position: fixed;
-    left: 0;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+}
+
+.mobile-brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FDECEF;
+    border: 1px solid rgba(176, 42, 90, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.mobile-brand-logo img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    display: block;
+}
+
+.mobile-brand-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.mobile-brand-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #B02A5A;
+    letter-spacing: -0.3px;
+}
+
+.mobile-brand-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mobile-brand-loc i {
+    font-size: 10.5px;
+    color: #B02A5A;
+    flex-shrink: 0;
+}
+
+.mobile-avatar-btn {
+    display: none;
+    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.mobile-avatar-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FDE8EC;
+    border: 1.4px solid #F7CBD4;
+    color: #B02A5A;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(176, 42, 90, 0.10);
+}
+
+.mobile-avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.mobile-avatar-online {
+    position: absolute;
     right: 0;
     bottom: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10B981;
+    border: 2px solid #FFFFFF;
+}
+
+/* Floating Pill Bottom Navigation Bar */
+.pm-bottom-nav {
+    display: none;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
     z-index: 95;
-    background: var(--card);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -8px 24px -12px rgba(60, 30, 24, .16);
-    padding: 6px max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 28px;
+    padding: 7px 8px;
+    box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.08),
+        0 1px 4px rgba(15, 23, 42, 0.04);
     gap: 4px;
 }
 
-.ot-bottom-nav-item {
+.pm-bottom-nav--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pm-bottom-nav--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pm-bottom-nav-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     min-height: 48px;
-    padding: 6px 4px;
-    border-radius: 12px;
-    color: var(--ink-soft);
-    font-size: 11px;
-    font-weight: 600;
+    padding: 6px 6px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    color: #64748B;
+    font-size: 10.5px;
+    font-weight: 500;
     text-align: center;
     line-height: 1.15;
-    transition: background .15s ease, color .15s ease;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
 
-.ot-bottom-nav-item i {
-    font-size: 16px;
+.pm-bottom-nav-item i {
+    font-size: 17px;
     line-height: 1;
 }
 
-.ot-bottom-nav-item span {
+.pm-bottom-nav-item span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.ot-bottom-nav-item:hover {
-    background: var(--bg);
-    color: var(--wine-deep);
+.pm-bottom-nav-item:hover {
+    color: #BE3455;
 }
 
-.ot-bottom-nav-item.active {
-    background: var(--wine-tint);
-    color: var(--wine-deep);
+.pm-bottom-nav-item.active {
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+    color: #BE3455;
     font-weight: 700;
+}
+
+/* Modal Konfirmasi Keluar Akun (Selaras prevanta_mobile) */
+.pm-logout-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.pm-logout-backdrop.is-open {
+    display: flex;
+}
+
+.pm-logout-card {
+    width: 100%;
+    max-width: 340px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 24px 20px 18px;
+    box-shadow: 0 24px 48px -16px rgba(15, 23, 42, 0.32);
+    text-align: center;
+}
+
+.pm-logout-avatar {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #FDE8E8;
+    border: 2px solid rgba(176, 42, 90, 0.22);
+    color: #B02A5A;
+    font-size: 24px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.pm-logout-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pm-logout-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1E293B;
+    margin: 0 0 6px;
+}
+
+.pm-logout-role {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.pm-logout-divider {
+    border: none;
+    border-top: 1px solid #F1F5F9;
+    margin: 16px 0 14px;
+}
+
+.pm-logout-text {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.45;
+    margin: 0 0 18px;
+}
+
+.pm-logout-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pm-logout-form {
+    flex: 1;
+    display: flex;
+}
+
+.pm-logout-btn-cancel {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #64748B;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pm-logout-btn-confirm {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: #B02A5A;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.pm-logout-btn-confirm:hover {
+    background: #98214B;
 }
 
 /* ============ NOTIFIKASI PENOLAKAN KADER ============ */
@@ -955,102 +1205,107 @@ a.topbar-user:hover {
 
 @media (max-width: 1024px) {
     :root {
-        --topbar-height: 64px;
+        --topbar-height: 62px;
+        --bottom-nav-height: 82px;
+    }
+
+    .web-desktop-only {
+        display: none !important;
+    }
+
+    body {
+        background-color: #FAF7F2;
+        background-image:
+            radial-gradient(circle at 92% 4%, rgba(254, 205, 211, 0.35) 0%, rgba(255, 241, 242, 0.14) 24%, rgba(250, 247, 242, 0) 48%),
+            radial-gradient(circle at 4% 38%, rgba(253, 226, 232, 0.25) 0%, rgba(250, 247, 242, 0) 42%),
+            radial-gradient(circle at 96% 86%, rgba(252, 231, 236, 0.30) 0%, rgba(250, 247, 242, 0) 46%);
+        background-attachment: fixed;
+    }
+
+    .sidebar,
+    .sidebar-backdrop {
+        display: none !important;
     }
 
     .main {
         margin-left: 0;
         width: 100%;
+        padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
     }
 
     .topbar {
         left: 0;
         width: 100%;
-        padding: 0 16px;
+        padding: 0 18px;
+        gap: 10px;
+        background: rgba(250, 247, 242, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(240, 229, 235, 0.85);
+    }
+
+    .topbar-posyandu,
+    .topbar-user,
+    .topbar-logout-mobile-form,
+    .sidebar-toggle-btn {
+        display: none !important;
+    }
+
+    .mobile-brand-header {
+        display: inline-flex;
+    }
+
+    .mobile-avatar-btn {
+        display: inline-flex;
+    }
+
+    .topbar-right {
         gap: 10px;
     }
 
-    .content {
-        padding: 20px 16px;
+    .kader-notif-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: #FFFFFF;
+        border-color: #F0E5EB;
+        color: #475569;
     }
 
-    /* Kader & Bidan: Off-Canvas Drawer */
-    .app-kader .sidebar-toggle-btn {
-        display: inline-flex;
-    }
-
-    .app-kader .sidebar-close-btn {
-        display: inline-flex;
-    }
-
-    .app-kader .sidebar {
-        width: min(280px, 85dvw);
-        min-height: 0;
-        height: 100vh;
-        height: 100svh;
-        transform: translateX(-100%);
-        transition: transform .24s cubic-bezier(0.22, 1, 0.36, 1);
-        z-index: 1100;
-        box-shadow: 0 24px 48px -12px rgba(42, 36, 32, 0.32);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .app-kader .sidebar.is-open {
-        transform: translateX(0);
-    }
-
-    .app-kader .sidebar-backdrop {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: rgba(42, 36, 32, 0.45);
-        backdrop-filter: blur(2px);
-        z-index: 1050;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity .22s ease;
-    }
-
-    .app-kader .sidebar-backdrop.is-open {
-        opacity: 1;
-        pointer-events: auto;
-    }
-
-    .app-kader .brand {
-        padding: 16px 14px 14px 18px;
-        border-bottom: 1px solid var(--line);
-    }
-
-    /* Orang Tua: Fixed Bottom Navigation Bar */
-    .app-orangtua .sidebar {
-        display: none;
-    }
-
-    .app-orangtua .main {
-        padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
-    }
-
-    .app-orangtua .ot-bottom-nav {
+    .pm-bottom-nav {
         display: grid;
     }
 
-    .app-orangtua .topbar-logout-mobile-form {
-        display: inline-flex;
+    .content {
+        padding: 14px 16px 24px;
     }
 
-    html:has(.app-orangtua) {
+    html {
         scroll-padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
     }
+}
 
-    /* Touch-friendly controls inside mobile/tablet shell */
-    .nav-item,
-    .logout-btn {
-        min-height: 44px;
+@media (min-width: 769px) and (max-width: 1024px) {
+    .topbar {
+        padding: 0 24px;
     }
 
-    .kader-notif-btn {
-        width: 44px;
-        height: 44px;
+    .content {
+        padding: 18px 24px 28px;
+    }
+
+    .pm-bottom-nav {
+        left: 24px;
+        right: 24px;
+        padding: 8px 12px;
+    }
+
+    .pm-bottom-nav-item {
+        min-height: 52px;
+        font-size: 11.5px;
+    }
+
+    .pm-bottom-nav-item i {
+        font-size: 18px;
     }
 }
 
@@ -1268,6 +1523,107 @@ a.topbar-user:hover {
 .kn-btn-delete:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+}
+
+/* ============ SHARED PREVANTA PAGINATION BAR (Selaras prevanta_mobile) ============ */
+
+.pm-pagination-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 8px;
+}
+
+.pm-pagination-summary {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #9C9289;
+    text-align: center;
+    margin: 0;
+}
+
+.pm-pagination-bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 7px 8px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.pm-pagination-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.pm-page-btn {
+    min-width: 34px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.pm-page-btn:hover:not(.is-disabled):not(.is-active) {
+    background: #FDF2F4;
+    border-color: #F0E5EB;
+    color: #B02A5A;
+}
+
+.pm-page-btn.is-nav {
+    background: #F8FAFC;
+    font-size: 12px;
+}
+
+.pm-page-btn.is-active {
+    background: #B02A5A;
+    border-color: #B02A5A;
+    color: #FFFFFF;
+    cursor: default;
+}
+
+.pm-page-btn.is-disabled {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+    color: #CBD5E1;
+    cursor: default;
+    pointer-events: none;
+}
+
+.pm-page-ellipsis {
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #94A3B8;
+    user-select: none;
+}
+
+.pm-pagination-trust {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #94A3B8;
+    text-align: center;
 }
 
 /* PAGE TRANSITION */

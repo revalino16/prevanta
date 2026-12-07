@@ -142,6 +142,20 @@
                 return;
             }
 
+            // Cek Toggle Accordion Card Balita di Mobile/Tablet (<= 1024px)
+            if (window.matchMedia('(max-width: 1024px)').matches) {
+                const whoHeader = e.target.closest('#monitoring-ajax-wrapper .balita-row .who');
+                if (whoHeader && !e.target.closest('a, button:not(.pm-row-chevron)')) {
+                    const row = whoHeader.closest('.balita-row');
+                    if (row) {
+                        const expanded = row.classList.toggle('is-expanded');
+                        const chev = row.querySelector('.pm-row-chevron');
+                        chev?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                    }
+                    return;
+                }
+            }
+
             // Cek Pagination link
             const pageLink = e.target.closest('#monitoring-ajax-wrapper .pagination-wrap a.page-btn');
             if (pageLink) {

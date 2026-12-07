@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Edukasi;
 use App\Models\Jadwal;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -464,9 +465,11 @@ class AnakkuController extends Controller
             ->with([
                 'verifikasi.bidan',
             ])
-            ->latest('tanggal_pengukuran')
-            ->get()
-            ->map(
+            ->orderByDesc('tanggal_pengukuran')
+            ->orderByDesc('id')
+            ->paginate(10, ['*'], 'page')
+            ->withQueryString()
+            ->through(
                 fn ($p) => $this->mapPengukuran(
                     $p,
                     $tglLahir,
@@ -500,7 +503,7 @@ class AnakkuController extends Controller
             ->unique()
             ->all();
 
-        $imunisasi = method_exists(
+        $imunisasiAll = method_exists(
             $balita,
             'imunisasi'
         )
@@ -545,6 +548,20 @@ class AnakkuController extends Controller
                     ]
                 )
             : collect();
+
+        $imunisasiPerPage = 10;
+        $imunisasiPage = max(1, (int) $request->query('imunisasi_page', 1));
+        $imunisasi = new LengthAwarePaginator(
+            $imunisasiAll->forPage($imunisasiPage, $imunisasiPerPage)->values(),
+            $imunisasiAll->count(),
+            $imunisasiPerPage,
+            $imunisasiPage,
+            [
+                'path' => $request->url(),
+                'pageName' => 'imunisasi_page',
+                'query' => array_merge($request->except('imunisasi_page'), ['tab' => 'imunisasi']),
+            ]
+        );
 
         return view(
             'orangtua.riwayat',

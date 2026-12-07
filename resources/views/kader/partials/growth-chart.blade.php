@@ -235,6 +235,13 @@
         ></div>
     </div>
 
+    @if (!empty($chart['points']))
+        <div class="pm-kms-touch-hint web-mobile-only" aria-hidden="true">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span>Ketuk titik pada grafik untuk melihat detail pengukuran</span>
+        </div>
+    @endif
+
     <div class="chart-legend who-chart-legend">
         @foreach ($chart['legends'] as $legend)
             <span>
@@ -415,6 +422,70 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
+
+    // Fullscreen KMS Chart Modal (Mobile & Tablet <= 1024px)
+    const fsModal = document.getElementById('pmKmsFullscreenModal');
+    const fsBody = document.getElementById('pmKmsFullscreenBody');
+    const fsTitle = document.getElementById('pm-kms-fs-title');
+    const openFsBtn = document.querySelector('[data-kms-fullscreen-open]');
+    const closeFsBtn = document.querySelector('[data-kms-fullscreen-close]');
+
+    if (fsModal && fsBody && openFsBtn) {
+        const closeFs = function () {
+            fsModal.classList.remove('is-open');
+            fsModal.hidden = true;
+            document.body.style.overflow = '';
+            fsBody.innerHTML = '';
+            openFsBtn.focus();
+        };
+
+        openFsBtn.addEventListener('click', function () {
+            const activePanel = document.querySelector('.growth-chart-panel:not([hidden])');
+            if (!activePanel) return;
+
+            const panelTitle = activePanel.querySelector('.who-header-title')?.textContent?.trim();
+            if (fsTitle) {
+                fsTitle.textContent = panelTitle || 'Grafik Pertumbuhan (KMS)';
+            }
+
+            fsBody.innerHTML = '';
+
+            const svgOriginal = activePanel.querySelector('.who-growth-svg');
+            const legendOriginal = activePanel.querySelector('.who-chart-legend');
+
+            if (svgOriginal) {
+                const scrollWrap = document.createElement('div');
+                scrollWrap.className = 'pm-kms-fs-canvas';
+                const clonedSvg = svgOriginal.cloneNode(true);
+                clonedSvg.classList.add('pm-kms-fs-svg');
+                scrollWrap.appendChild(clonedSvg);
+                fsBody.appendChild(scrollWrap);
+            }
+
+            if (legendOriginal) {
+                const clonedLegend = legendOriginal.cloneNode(true);
+                clonedLegend.classList.add('pm-kms-fs-legend');
+                fsBody.appendChild(clonedLegend);
+            }
+
+            fsModal.hidden = false;
+            fsModal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            closeFsBtn?.focus();
+        });
+
+        closeFsBtn?.addEventListener('click', closeFs);
+        fsModal.addEventListener('click', function (event) {
+            if (event.target === fsModal) {
+                closeFs();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && fsModal.classList.contains('is-open')) {
+                closeFs();
+            }
+        });
+    }
 });
 </script>
 @endPushOnce

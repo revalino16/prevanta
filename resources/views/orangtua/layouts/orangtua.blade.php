@@ -101,6 +101,23 @@
         <header class="topbar">
 
             <div class="topbar-left">
+                <a
+                    href="{{ route('orangtua.anakku') }}"
+                    class="mobile-brand-header"
+                    aria-label="Prevanta Beranda"
+                >
+                    <span class="mobile-brand-logo">
+                        <img src="{{ asset('images/logo.png') }}" alt="Prevanta">
+                    </span>
+                    <span class="mobile-brand-meta">
+                        <span class="mobile-brand-title">Prevanta</span>
+                        <span class="mobile-brand-loc">
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                            <span>Posyandu Jambu 77</span>
+                        </span>
+                    </span>
+                </a>
+
                 <span class="topbar-posyandu">
                     <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                     <span class="topbar-posyandu-text">Posyandu Jambu 77 - Desa Rowo Indah</span>
@@ -137,17 +154,22 @@
                         </div>
                     </a>
 
-                    <form action="{{ route('logout') }}" method="POST" class="topbar-logout-mobile-form">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="topbar-logout-mobile"
-                            title="Keluar Akun"
-                            aria-label="Keluar Akun"
-                        >
-                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                        </button>
-                    </form>
+                    <button
+                        type="button"
+                        id="mobileLogoutTrigger"
+                        class="mobile-avatar-btn"
+                        aria-label="Menu akun dan keluar"
+                        title="Keluar Akun"
+                    >
+                        <span class="mobile-avatar-circle">
+                            @if ($fotoProfilUrl)
+                                <img src="{{ $fotoProfilUrl }}" alt="Foto profil {{ $authUser->nama }}">
+                            @else
+                                {{ strtoupper(substr($authUser->nama, 0, 1)) }}
+                            @endif
+                        </span>
+                        <span class="mobile-avatar-online" aria-hidden="true"></span>
+                    </button>
                 @endauth
 
             </div>
@@ -159,38 +181,38 @@
 
     </div>
 
-    {{-- BOTTOM NAVIGATION BAR (Mobile & Tablet <= 1024px) --}}
-    <nav class="ot-bottom-nav" aria-label="Navigasi utama Orang Tua">
+    {{-- FLOATING PILL BOTTOM NAVIGATION BAR (Mobile & Tablet <= 1024px, Selaras prevanta_mobile) --}}
+    <nav class="pm-bottom-nav pm-bottom-nav--4" aria-label="Navigasi utama Orang Tua">
         <a
             href="{{ route('orangtua.anakku') }}"
-            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.anakku', 'orangtua.balita.kms') ? 'active' : '' }}"
+            class="pm-bottom-nav-item {{ request()->routeIs('orangtua.anakku', 'orangtua.balita.kms') ? 'active' : '' }}"
             aria-current="{{ request()->routeIs('orangtua.anakku', 'orangtua.balita.kms') ? 'page' : 'false' }}"
         >
-            <i class="fa-solid fa-face-smile" aria-hidden="true"></i>
-            <span>Anakku</span>
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            <span>Dashboard</span>
         </a>
 
         <a
             href="{{ route('orangtua.riwayat') }}"
-            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.riwayat') ? 'active' : '' }}"
+            class="pm-bottom-nav-item {{ request()->routeIs('orangtua.riwayat') ? 'active' : '' }}"
             aria-current="{{ request()->routeIs('orangtua.riwayat') ? 'page' : 'false' }}"
         >
-            <i class="fa-solid fa-file-medical" aria-hidden="true"></i>
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
             <span>Riwayat</span>
         </a>
 
         <a
             href="{{ route('orangtua.edukasi') }}"
-            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.edukasi*') ? 'active' : '' }}"
+            class="pm-bottom-nav-item {{ request()->routeIs('orangtua.edukasi*') ? 'active' : '' }}"
             aria-current="{{ request()->routeIs('orangtua.edukasi*') ? 'page' : 'false' }}"
         >
-            <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
             <span>Edukasi</span>
         </a>
 
         <a
             href="{{ route('orangtua.profil.edit') }}"
-            class="ot-bottom-nav-item {{ request()->routeIs('orangtua.profil*') ? 'active' : '' }}"
+            class="pm-bottom-nav-item {{ request()->routeIs('orangtua.profil*') ? 'active' : '' }}"
             aria-current="{{ request()->routeIs('orangtua.profil*') ? 'page' : 'false' }}"
         >
             <i class="fa-solid fa-user" aria-hidden="true"></i>
@@ -199,6 +221,48 @@
     </nav>
 
 </div>
+
+@auth
+    @php
+        $logoutUser = Auth::user();
+        $logoutPhotoUrl = $logoutUser->orangTua?->foto_profil_url;
+    @endphp
+    {{-- MODAL KONFIRMASI KELUAR AKUN (Selaras showPrevantaLogoutDialog prevanta_mobile) --}}
+    <div
+        id="mobileLogoutModal"
+        class="pm-logout-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pm-logout-title"
+        hidden
+    >
+        <div class="pm-logout-card">
+            <div class="pm-logout-avatar">
+                @if ($logoutPhotoUrl)
+                    <img src="{{ $logoutPhotoUrl }}" alt="Foto profil {{ $logoutUser->nama }}">
+                @else
+                    {{ strtoupper(substr($logoutUser->nama, 0, 1)) }}
+                @endif
+            </div>
+            <h3 id="pm-logout-title" class="pm-logout-name">{{ $logoutUser->nama }}</h3>
+            <span class="pm-logout-role">{{ strtoupper(str_replace('_', ' ', $logoutUser->role)) }}</span>
+            <hr class="pm-logout-divider">
+            <p class="pm-logout-text">Apakah Anda yakin ingin keluar dari akun ini?</p>
+            <div class="pm-logout-actions">
+                <button type="button" id="btnCancelMobileLogout" class="pm-logout-btn-cancel">
+                    Batal
+                </button>
+                <form action="{{ route('logout') }}" method="POST" class="pm-logout-form">
+                    @csrf
+                    <button type="submit" class="pm-logout-btn-confirm">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+@endauth
 
 
 <script>
@@ -217,6 +281,34 @@
         });
 
     }
+
+    (() => {
+        const trigger = document.getElementById('mobileLogoutTrigger');
+        const modal = document.getElementById('mobileLogoutModal');
+        const cancelBtn = document.getElementById('btnCancelMobileLogout');
+        if (!trigger || !modal) return;
+
+        const openLogout = () => {
+            modal.hidden = false;
+            modal.classList.add('is-open');
+            cancelBtn?.focus();
+        };
+
+        const closeLogout = () => {
+            modal.classList.remove('is-open');
+            modal.hidden = true;
+            trigger.focus();
+        };
+
+        trigger.addEventListener('click', openLogout);
+        cancelBtn?.addEventListener('click', closeLogout);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeLogout();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) closeLogout();
+        });
+    })();
 
 </script>
 

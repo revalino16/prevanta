@@ -541,52 +541,44 @@
     background: linear-gradient(135deg, #9d304d, #741f38);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
     .measurement-form-card {
-        padding: 28px 24px;
+        padding: 18px 16px;
+        border-radius: 16px;
+        border: 1px solid #F0E5EB;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
     }
 
     .measurement-date-row,
-    .measurement-input-grid,
-    .service-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 640px) {
-    .measurement-form-card {
-        padding: 22px 16px;
-        border-radius: 17px;
-    }
-
-    .measurement-form-card-head {
-        align-items: center;
-    }
-
-    .measurement-form-card-head h1 {
-        font-size: 16px;
-    }
-
-    .measurement-date-row,
-    .position-options,
+    .service-grid,
     .photo-upload-field {
         grid-template-columns: 1fr;
+    }
+
+    .measurement-input-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
     .measurement-date-control input,
     .measurement-unit-input input,
     .select-control select {
         font-size: 16px;
-    }
-
-    .measurement-section-title {
-        align-items: center;
+        min-height: 44px;
     }
 
     .measurement-form-actions {
         flex-direction: column-reverse;
         align-items: stretch;
-        gap: 12px;
+        gap: 10px;
+    }
+
+    .measurement-submit-button {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        border-radius: 12px;
+        background: #BE3455;
     }
 
     .measurement-cancel-button {
@@ -595,18 +587,15 @@
         justify-content: center;
         min-height: 44px;
         padding: 10px 16px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        background: var(--bg);
-        font-size: 13px;
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
+        background: #FFFFFF;
     }
+}
 
-    .measurement-cancel-button,
-    .measurement-submit-button {
-        width: 100%;
-        min-width: 0;
-        min-height: 44px;
-        justify-content: center;
-        text-align: center;
+@media (max-width: 360px) {
+    .measurement-input-grid,
+    .position-options {
+        grid-template-columns: 1fr;
     }
 }

@@ -642,29 +642,33 @@
 
 /* ============ RESPONSIVE ============ */
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
+    .form-panel {
+        border-radius: 16px;
+        border-color: #F0E5EB;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .form-panel-head {
+        padding: 18px 16px;
+    }
+
+    .form-panel form {
+        padding: 18px 16px 20px;
+    }
+
     .form-row-2 {
         grid-template-columns: 1fr;
     }
 
-    .session-chip {
-        white-space: normal;
-    }
-}
-
-@media (max-width: 640px) {
-
-    .form-row-2,
     .gender-toggle {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
-    .form-panel-head {
-        padding: 20px 18px;
-    }
-
-    .form-panel form {
-        padding: 20px 18px 22px;
+    .gender-btn {
+        min-height: 44px;
+        font-size: 13px;
     }
 
     .form-group input[type="text"],
@@ -673,6 +677,7 @@
     .form-group textarea {
         font-size: 16px;
         min-height: 44px;
+        border-radius: 12px;
     }
 
     .back-link,
@@ -703,7 +708,12 @@
     .btn-submit,
     .btn-cancel {
         justify-content: center;
-        min-height: 44px;
+        min-height: 46px;
+        border-radius: 12px;
+    }
+
+    .btn-submit {
+        background: #BE3455;
     }
 
     .session-chip {

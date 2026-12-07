@@ -977,7 +977,7 @@ border-radius: 50%;
     grid-column: 1 / -1;
 }
 
-/* ══════════ RESPONSIVE ══════════ */
+/* ══════════ RESPONSIVE (Selaras AnakkuScreen prevanta_mobile <= 1024px) ══════════ */
 
 @media (max-width: 1120px) {
     .anakku-hero-left {
@@ -990,16 +990,19 @@ border-radius: 50%;
 }
 
 @media (max-width: 1024px) {
-    .agenda-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .anakku-page {
+        background: transparent;
+        padding: 14px 16px 28px;
     }
-}
 
-@media (max-width: 900px) {
     .anakku-hero {
-        padding: 24px 22px;
+        background: linear-gradient(135deg, #6E142F 0%, #9E234F 52%, #D63A5C 100%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
         border-radius: 22px;
+        padding: 20px;
         min-height: 0;
+        box-shadow: 0 10px 24px rgba(110, 20, 47, 0.26);
+        margin-bottom: 18px;
     }
 
     .anakku-hero-left {
@@ -1011,28 +1014,19 @@ border-radius: 50%;
     }
 
     .anakku-hero-title {
-        font-size: 24px;
+        font-size: 20px;
+        line-height: 1.25;
     }
 
     .anakku-hero-desc {
-        font-size: 13.5px;
-    }
-}
-
-@media (max-width: 640px) {
-    .anakku-page {
-        padding: 16px 14px 28px;
-    }
-
-    .agenda-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .anak-card-wrap {
-        gap: 10px;
+        font-size: 12.5px;
+        line-height: 1.5;
     }
 
     .anak-card {
+        border-radius: 16px;
+        border: 1px solid #F0E5EB;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
         padding: 16px;
     }
 
@@ -1043,7 +1037,7 @@ border-radius: 50%;
     .anak-status {
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
+        gap: 10px;
     }
 
     .anak-status-badge {
@@ -1056,28 +1050,78 @@ border-radius: 50%;
     }
 
     .anak-kms-btn {
+        width: 100%;
         justify-content: center;
         min-height: 44px;
+        background: #BE3455;
+        border-radius: 12px;
+    }
+
+    .agenda-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .edukasi-card {
+        min-height: 0;
+        border-radius: 16px;
+        border-color: #F0E5EB;
+    }
+
+    .edukasi-cover-wrap {
+        height: 112px;
+        margin-bottom: 10px;
+    }
+
+    .edukasi-card .agenda-title {
+        font-size: 13px;
+        min-height: 0;
+    }
+
+    .edukasi-card .agenda-desc {
+        font-size: 11.5px;
+        min-height: 0;
+        margin-bottom: 10px;
     }
 
     .anakku-selengkapnya-btn {
-        min-height: 40px;
+        min-height: 36px;
+        font-size: 12px;
+        padding: 5px 12px;
     }
 
     .edukasi-card-link {
-        min-height: 40px;
-        padding: 4px 0;
+        min-height: 36px;
+        font-size: 11.5px;
     }
 }
 
-@media (max-width: 480px) {
+@media (min-width: 769px) and (max-width: 1024px) {
+    .anakku-page {
+        padding: 18px 24px 32px;
+    }
+
     .anakku-hero {
-        padding: 20px 18px;
-        border-radius: 18px;
+        padding: 24px 26px;
     }
 
     .anakku-hero-title {
-        font-size: 21px;
+        font-size: 24px;
+    }
+
+    .agenda-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .edukasi-cover-wrap {
+        height: 136px;
+    }
+}
+
+@media (max-width: 420px) {
+    .agenda-grid {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1085,6 +1129,6 @@ border-radius: 50%;
     .anak-kms-btn,
     .anakku-selengkapnya-btn,
     .edukasi-card-link {
-        min-height: 44px;
+        min-height: 42px;
     }
 }

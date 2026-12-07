@@ -1495,31 +1495,144 @@
     color: #9B2A4A;
 }
 
-/* Mobile responsive adjustments for tabs & monitoring panel */
-@media (max-width: 768px) {
-    .page-head-actions {
-        width: 100%;
-    }
+/* Mobile Accordion Chevron */
+.pm-row-chevron {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #64748B;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: auto;
+    transition: transform .2s ease, background .15s ease, color .15s ease;
+}
 
-    .page-head-actions .btn {
-        flex: 1 1 160px;
-        min-height: 44px;
-    }
+.balita-row.is-expanded .pm-row-chevron {
+    transform: rotate(180deg);
+    background: #FDF2F4;
+    border-color: #F0E5EB;
+    color: #BE3455;
+}
 
-    .filter-panel {
-        padding: 14px;
-    }
-
-    .filter-row {
-        flex-direction: column;
-        align-items: stretch;
+/* Mobile & Tablet Parity prevanta_mobile (<= 1024px ONLY; Desktop >= 1025px Utuh) */
+@media (max-width: 1024px) {
+    .page-head {
+        margin-bottom: 14px;
         gap: 10px;
     }
 
+    .page-head .eyebrow {
+        display: none;
+    }
+
+    .page-head h1 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #0F172A;
+        letter-spacing: -0.3px;
+        margin-bottom: 3px;
+    }
+
+    .page-head p {
+        font-size: 12.5px;
+        color: #64748B;
+        line-height: 1.45;
+    }
+
+    .page-head-actions {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .page-head-actions .btn {
+        flex: 1 1 140px;
+        min-height: 42px;
+        border-radius: 12px;
+        font-size: 12.5px;
+        padding: 9px 12px;
+    }
+
+    .page-head-actions .btn-primary {
+        background: #BE3455;
+        box-shadow: 0 4px 12px rgba(190, 52, 85, 0.22);
+    }
+
+    /* Filter Panel selaras SharedMonitoringBalitaScreen: Search di atas, chips horizontal di bawah */
+    .filter-panel {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin-bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-row {
+        order: 1;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .search-box {
+        flex: 1 1 auto;
+        min-width: 0;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 24px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .search-box input {
+        width: 100%;
+        min-height: 44px;
+        font-size: 14px;
+        border-radius: 24px;
+        background: transparent;
+        border: none;
+    }
+
+    #genderFilter {
+        width: auto;
+        min-width: 118px;
+        max-width: 138px;
+        min-height: 44px;
+        border-radius: 24px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #334155;
+        padding: 0 12px;
+        flex-shrink: 0;
+    }
+
+    .filter-row {
+        order: 2;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+    }
+
     .tabs {
+        flex: 1;
+        display: flex;
         flex-wrap: nowrap;
         overflow-x: auto;
         white-space: nowrap;
+        gap: 6px;
+        background: transparent;
+        padding: 2px 0;
+        border-radius: 0;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
     }
@@ -1529,88 +1642,295 @@
     }
 
     .tab {
-        min-height: 40px;
+        min-height: 36px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
         flex-shrink: 0;
+        box-shadow: none;
+    }
+
+    .tab.active {
+        background: #BE3455;
+        border-color: #BE3455;
+        color: #FFFFFF;
+        font-weight: 700;
     }
 
     .reset-link {
-        align-self: flex-end;
-        min-height: 36px;
-        padding: 4px 6px;
+        font-size: 11.5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 6px 8px;
     }
 
-    .search-row {
+    /* Monitoring / Verifikasi Panel: Card List ala BalitaMonitoringCard */
+    .monitoring-panel {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .panel-head {
+        background: transparent;
+        border: none;
+        padding: 0 2px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .panel-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #1E293B;
+    }
+
+    .panel-title i {
+        display: none;
+    }
+
+    .panel-count {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid #E8EDEE;
+        color: #64748B;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .balita-list {
+        display: flex;
         flex-direction: column;
         gap: 10px;
     }
 
-    .search-box,
-    #genderFilter {
-        width: 100%;
-        min-width: 0;
+    .balita-row {
+        position: relative;
+        background: #FFFFFF;
+        border: 1px solid #F0E5EB;
+        border-radius: 16px;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+        border-bottom: 1px solid #F0E5EB;
     }
 
-    .search-box input,
-    #genderFilter {
-        font-size: 16px;
-        min-height: 44px;
-    }
-
-    .panel-head {
-        padding: 14px 16px;
+    .balita-row .row-bar {
+        width: 4px;
     }
 
     .row-body {
-        padding: 14px 16px;
-        gap: 12px;
+        display: flex;
+        flex-direction: column;
+        padding: 13px 14px 13px 16px;
+        gap: 10px;
     }
 
     .who {
         width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        cursor: pointer;
     }
 
-    .measure {
-        width: 100%;
-        border-top: 1px dashed var(--line);
-        padding-top: 10px;
+    .pm-row-chevron {
+        display: inline-flex;
+    }
+
+    .avatar-wrap {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+    }
+
+    .avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+    }
+
+    .who-name {
+        font-size: 14.5px;
+        font-weight: 800;
+        color: #1E293B;
+    }
+
+    .who-nik {
+        font-size: 11.5px;
+        color: #64748B;
+    }
+
+    .who-meta {
+        margin-top: 3px;
+        font-size: 11px;
     }
 
     .status-col {
         width: 100%;
+        display: flex;
         flex-direction: row;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
         flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .zscore-text {
+        font-size: 11px;
+        color: #64748B;
+    }
+
+    /* Accordion Collapsed State */
+    .balita-row:not(.is-expanded) .measure,
+    .balita-row:not(.is-expanded) .row-actions {
+        display: none;
+    }
+
+    .measure {
+        width: 100%;
+        border-top: 1px solid #F1F5F9;
+        padding-top: 10px;
+    }
+
+    .m-top {
+        font-size: 11.5px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .m-vals {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
+        width: 100%;
+    }
+
+    .val-item {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 7px 9px;
+        text-align: left;
+    }
+
+    .val-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: #64748B;
+    }
+
+    .val-num {
+        font-size: 15px;
+        font-weight: 800;
     }
 
     .row-actions {
         width: 100%;
-        justify-content: flex-end;
-        flex-wrap: wrap;
+        display: flex;
+        align-items: center;
         gap: 8px;
+        padding-top: 4px;
     }
 
     .btn-kms,
     .btn-verif-trigger {
-        min-height: 40px;
+        flex: 1;
+        min-height: 42px;
+        border-radius: 12px;
+        justify-content: center;
+        font-size: 13px;
     }
 
     .btn-edit {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        flex-shrink: 0;
     }
 
     .pagination-wrap {
-        padding: 16px 12px;
+        padding: 14px 4px 4px;
         gap: 6px;
     }
 
     .page-btn {
         min-width: 38px;
         height: 38px;
-        padding: 0 10px;
+        border-radius: 10px;
         font-size: 13px;
+    }
+
+    /* Bidan Pemeriksaan Modal -> Slide-Up Bottom Sheet ala pemeriksaan_sheet.dart */
+    .verif-modal {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .verif-modal-inner {
+        max-width: 100%;
+        max-height: 92dvh;
+        border-radius: 24px 24px 0 0;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(28px);
+    }
+
+    .verif-modal.open .verif-modal-inner {
+        transform: translateY(0);
+    }
+
+    .verif-modal-header {
+        padding: 18px 18px 14px;
+        border-radius: 24px 24px 0 0;
+    }
+
+    .verif-section-label {
+        margin: 16px 18px 10px;
+    }
+
+    .verif-data-grid,
+    .verif-ukur-grid {
+        margin: 0 18px;
+    }
+
+    .verif-ukur-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .search-row {
+        flex-direction: column;
+    }
+
+    #genderFilter {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .balita-row .row-body {
+        padding: 16px 18px 16px 20px;
+    }
+
+    .verif-modal-inner {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .verif-ukur-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
