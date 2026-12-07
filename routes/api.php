@@ -39,7 +39,7 @@ Route::get('/media/profil-orangtua/{filename}', [ProfilOrangTuaController::class
 // AUTHENTICATION (PUBLIC)
 // =========================================================
 Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:5,1')
     ->name('api.login');
 Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:10,1')

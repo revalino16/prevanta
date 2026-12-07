@@ -210,7 +210,11 @@
 
             {{-- Chart kanan --}}
             <div class="chart-wrap">
-                <canvas id="trendChart"></canvas>
+                <canvas
+                    id="trendChart"
+                    data-labels="{{ json_encode($trenLabels) }}"
+                    data-values="{{ json_encode($trenValues) }}"
+                ></canvas>
             </div>
 
         </div>
@@ -326,92 +330,5 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-{{-- <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script> --}}
-<script>
-(function () {
-    const labels = @json($trenLabels);
-    const data   = @json($trenValues);
-
-    const ctx = document.getElementById('trendChart');
-    if (!ctx) return;
-
-    const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 200);
-    gradient.addColorStop(0, 'rgba(200, 90, 122, 0.18)');
-    gradient.addColorStop(1, 'rgba(200, 90, 122, 0)');
-
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels,
-            datasets: [
-                {
-                    label: 'Prevalensi Stunting (%)',
-                    data,
-                    borderColor: '#C85A7A',
-                    backgroundColor: gradient,
-                    borderWidth: 2.5,
-                    pointRadius: 5,
-                    pointBackgroundColor: '#fff',
-                    pointBorderColor: '#C85A7A',
-                    pointBorderWidth: 2.5,
-                    tension: 0.35,
-                    fill: true,
-                },
-                {
-                    label: 'Target Nasional (14%)',
-                    data: Array(labels.length).fill(14),
-                    borderColor: '#2FA36B',
-                    borderWidth: 1.5,
-                    borderDash: [5, 5],
-                    pointRadius: 0,
-                    fill: false,
-                },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        font: { family: 'Inter', size: 11, weight: '700' },
-                        color: '#6B6259',
-                        boxWidth: 14,
-                        padding: 16,
-                    },
-                },
-                tooltip: {
-                    callbacks: {
-                        label: ctx => ` ${ctx.parsed.y}%`,
-                    },
-                },
-            },
-            scales: {
-                x: {
-                    grid: { display: false },
-                    ticks: {
-                        font: { family: 'Inter', size: 11, weight: '700' },
-                        color: '#9C9289',
-                    },
-                },
-                y: {
-                    min: 0,
-                    ticks: {
-                        callback: v => v + '%',
-                        font: { family: 'Inter', size: 11 },
-                        color: '#9C9289',
-                        stepSize: 5,
-                    },
-                    grid: { color: '#ECE3D8' },
-                },
-            },
-        },
-    });
-
-
-
-})();
-</script>
+@vite('resources/js/kader/dashboard-chart.js')
 @endpush

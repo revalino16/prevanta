@@ -8,7 +8,9 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/css/vendor/fontawesome.css',
                 'resources/js/app.js',
+                'resources/js/welcome-aos.js',
                 'resources/css/kader/layout.css',
                 'resources/css/kader/monitoringbalita.css',
                 'resources/js/kader/monitoringbalita.js',
@@ -17,6 +19,7 @@ export default defineConfig({
                 'resources/css/kader/create.css',
                 'resources/js/kader/create.js',
                 'resources/css/kader/dashboard.css',
+                'resources/js/kader/dashboard-chart.js',
                 'resources/css/kader/jadwal.css',
                 'resources/css/kader/edukasi.css',
                 'resources/css/orangtua/anakku.css',

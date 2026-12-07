@@ -18,18 +18,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap"
         rel="stylesheet">
 
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-    <!-- AOS (Animate on Scroll) CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"
-        integrity="sha512-1cK78a1o+ht2JcaW6g8OXYwqpev9+6GqOkz9kcIE9mN4MvyWD2ULqcGxFybCDhok9fRb5MWxDhxArMD3gEKh3g=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-    <!-- Vite Assets -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Vite Assets (Tailwind, Font Awesome, AOS, & App JS) -->
+    @vite(['resources/css/app.css', 'resources/css/vendor/fontawesome.css', 'resources/js/app.js', 'resources/js/welcome-aos.js'])
 
     <style>
         html,
@@ -826,11 +816,6 @@
         </div>
     </footer>
 
-    <!-- AOS JS Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"
-        integrity="sha512-A7AYk1fGKX6S2SsHyWMPkrnzTZHrgiVT7GcQkLGDe2ev0aWb8zejytzS8wjo7PGEXKqJOrjQ4oORtnimIRZBtw=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
     <!-- Reliable Interactive Logic -->
     <script>
         // 1. Data Alur 5 Meja
@@ -1012,22 +997,6 @@
             } else {
                 btn.classList.add('opacity-0', 'pointer-events-none');
                 btn.classList.remove('opacity-100');
-            }
-        });
-
-        // 5. Inisialisasi Aman AOS
-        window.addEventListener('load', function() {
-            try {
-                if (typeof AOS !== 'undefined') {
-                    AOS.init({
-                        duration: 700,
-                        easing: 'ease-out-cubic',
-                        once: true,
-                        offset: 40,
-                    });
-                }
-            } catch (err) {
-                console.warn('AOS initialization skipped:', err);
             }
         });
     </script>

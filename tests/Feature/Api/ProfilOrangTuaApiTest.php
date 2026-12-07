@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -349,12 +350,30 @@ class ProfilOrangTuaApiTest extends TestCase
         Storage::fake('public');
         Storage::disk('public')->put('profil-orangtua/avatar.png', 'fake-image-binary');
 
+        // Akses tanpa autentikasi maupun signed URL harus ditolak (403)
+        $this->get('/api/media/profil-orangtua/avatar.png')
+            ->assertForbidden();
+
+        // Akses dengan signed URL valid harus tetap menyajikan gambar beserta header CORS
+        $signedAvatarUrl = URL::temporarySignedRoute(
+            'api.media.profil-orangtua',
+            now()->addMinutes(30),
+            ['filename' => 'avatar.png'],
+        );
+
         $this->withHeaders(['Origin' => 'http://localhost:50000'])
-            ->get('/api/media/profil-orangtua/avatar.png')
+            ->get($signedAvatarUrl)
             ->assertOk()
             ->assertHeader('Access-Control-Allow-Origin', '*');
 
-        $this->get('/api/media/profil-orangtua/tidak-ada.png')
+        // Signed URL untuk berkas yang tidak ada tetap mengembalikan 404
+        $signedMissingUrl = URL::temporarySignedRoute(
+            'api.media.profil-orangtua',
+            now()->addMinutes(30),
+            ['filename' => 'tidak-ada.png'],
+        );
+
+        $this->get($signedMissingUrl)
             ->assertNotFound();
     }
 

@@ -120,10 +120,19 @@ class ProfilOrangTuaController extends Controller
 
     /**
      * GET /api/media/profil-orangtua/{filename}
-     * Menyajikan file foto profil orang tua via Laravel agar mendukung CORS.
+     * Menyajikan file foto profil orang tua secara privat (memerlukan signed URL valid atau user terautentikasi)
+     * via Laravel agar tetap mendukung CORS.
      */
-    public function showPhoto(string $filename): StreamedResponse
+    public function showPhoto(Request $request, string $filename): StreamedResponse
     {
+        if (
+            ! $request->hasValidSignature()
+            && $request->user('sanctum') === null
+            && $request->user('web') === null
+        ) {
+            abort(403, 'Akses media profil memerlukan autentikasi.');
+        }
+
         $safeFilename = basename($filename);
         $path = 'profil-orangtua/'.$safeFilename;
 
@@ -132,7 +141,7 @@ class ProfilOrangTuaController extends Controller
         }
 
         return Storage::disk('public')->response($path, null, [
-            'Cache-Control' => 'public, max-age=86400',
+            'Cache-Control' => 'private, max-age=3600',
         ]);
     }
 }

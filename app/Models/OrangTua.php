@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\URL;
 
 class OrangTua extends Model
 {
@@ -27,7 +28,7 @@ class OrangTua extends Model
     ];
 
     /**
-     * Mendapatkan URL publik foto profil orang tua jika tersedia.
+     * Mendapatkan URL bertanda tangan sementara (signed URL) foto profil orang tua jika tersedia.
      */
     protected function fotoProfilUrl(): Attribute
     {
@@ -43,9 +44,11 @@ class OrangTua extends Model
                     return null;
                 }
 
-                return route('api.media.profil-orangtua', [
-                    'filename' => $filename,
-                ]);
+                return URL::temporarySignedRoute(
+                    'api.media.profil-orangtua',
+                    now()->addHours(12),
+                    ['filename' => $filename],
+                );
             },
         );
     }

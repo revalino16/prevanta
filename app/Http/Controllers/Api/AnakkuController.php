@@ -526,16 +526,25 @@ class AnakkuController extends Controller
             'info_posyandu' => 'Posyandu Terpadu • Data tersinkronisasi KMS',
         ];
 
-        // Pengukuran balita aktif — hanya yang sudah terverifikasi, dipaginasi
-        $basePengukuranQuery = $balitaAktif->pengukuran()
-            ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+        // Pengukuran balita aktif — muat satu kali beserta relasi verifikasi agar bebas query duplikat
+        $allPengukuran = $balitaAktif->pengukuran()
             ->with(['verifikasi.bidan', 'kader'])
             ->orderByDesc('tanggal_pengukuran')
-            ->orderByDesc('id');
+            ->orderByDesc('id')
+            ->get();
 
-        $paginatedPengukuran = (clone $basePengukuranQuery)->paginate($perPage, ['*'], 'page', $page);
-        $currentPage = $paginatedPengukuran->currentPage();
-        $pengukuranItems = collect($paginatedPengukuran->items())->values();
+        $verifiedPengukuran = $allPengukuran
+            ->filter(fn ($p): bool => strtolower((string) ($p->verifikasi?->status ?? '')) === 'terverifikasi')
+            ->values();
+
+        $pengukuranTotal = $verifiedPengukuran->count();
+        $pengukuranLastPage = max(1, (int) ceil($pengukuranTotal / $perPage));
+        $currentPage = $page;
+        $pengukuranItems = $verifiedPengukuran
+            ->forPage($currentPage, $perPage)
+            ->values();
+        $pengukuranFrom = $pengukuranItems->isEmpty() ? 0 : (($currentPage - 1) * $perPage) + 1;
+        $pengukuranTo = $pengukuranItems->isEmpty() ? 0 : $pengukuranFrom + $pengukuranItems->count() - 1;
 
         $pengukuranList = $pengukuranItems->map(function ($p, $index) use ($birthDateAktif, $usiaBulanAktif, $currentPage) {
             $terbaru = ($currentPage === 1 && $index === 0);
@@ -654,9 +663,7 @@ class AnakkuController extends Controller
         });
 
         // Tentukan status pendampingan dari data pengukuran terbaru sejati (bukan item pertama halaman > 1)
-        $pengukuranTerbaru = $currentPage === 1
-            ? $pengukuranItems->first()
-            : (clone $basePengukuranQuery)->first();
+        $pengukuranTerbaru = $verifiedPengukuran->first();
         $statusPendampingan = 'Normal';
         if ($pengukuranTerbaru) {
             $statusLower = strtolower($pengukuranTerbaru->status_pertumbuhan ?? '');
@@ -671,16 +678,15 @@ class AnakkuController extends Controller
 
         // Ambil data imunisasi & vitamin jika ada (urut terbaru & terpaginasi)
         // Kecualikan layanan yang dicatat pada tanggal pengukuran yang belum diverifikasi bidan
-        $verifiedDates = $balitaAktif->pengukuran()
-            ->whereHas('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+        $verifiedDates = $verifiedPengukuran
             ->pluck('tanggal_pengukuran')
             ->filter()
             ->map(fn ($date): string => Carbon::parse($date)->toDateString())
             ->unique()
             ->all();
 
-        $unverifiedMeasurementDates = $balitaAktif->pengukuran()
-            ->whereDoesntHave('verifikasi', fn ($q) => $q->where('status', 'terverifikasi'))
+        $unverifiedMeasurementDates = $allPengukuran
+            ->reject(fn ($p): bool => strtolower((string) ($p->verifikasi?->status ?? '')) === 'terverifikasi')
             ->pluck('tanggal_pengukuran')
             ->filter()
             ->map(fn ($date): string => Carbon::parse($date)->toDateString())
@@ -765,12 +771,12 @@ class AnakkuController extends Controller
                 'daftar_anak' => $daftarAnak,
                 'pengukuran' => $pengukuranList,
                 'pengukuran_meta' => [
-                    'current_page' => $paginatedPengukuran->currentPage(),
-                    'last_page' => $paginatedPengukuran->lastPage(),
-                    'per_page' => $paginatedPengukuran->perPage(),
-                    'total' => $paginatedPengukuran->total(),
-                    'from' => $paginatedPengukuran->firstItem() ?? 0,
-                    'to' => $paginatedPengukuran->lastItem() ?? 0,
+                    'current_page' => $currentPage,
+                    'last_page' => $pengukuranLastPage,
+                    'per_page' => $perPage,
+                    'total' => $pengukuranTotal,
+                    'from' => $pengukuranFrom,
+                    'to' => $pengukuranTo,
                 ],
                 'imunisasi' => $imunisasiPaged,
                 'imunisasi_meta' => [
