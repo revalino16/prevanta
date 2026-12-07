@@ -5,19 +5,69 @@
 @section('content')
 
 <main class="content measurement-form-page">
-    <div class="measurement-form-heading">
-        <a href="{{ route('kader.balita.kms', $balita) }}" class="kms-back-link">
-            <i class="fa-solid fa-arrow-left"></i>
-            Kembali ke Profil Balita
-        </a>
+    @php
+        $nameParts = array_values(array_filter(preg_split('/\s+/', trim((string) ($balita->nama ?? ''))) ?: []));
+        $childInitials = count($nameParts) >= 2
+            ? strtoupper(mb_substr($nameParts[0], 0, 1) . mb_substr($nameParts[1], 0, 1))
+            : strtoupper(mb_substr((string) ($nameParts[0] ?? 'B'), 0, 1));
+        $isBoy = strtoupper((string) $balita->jenis_kelamin) === 'L';
+        $latestStatusRaw = $latestMeasurement ? strtolower((string) ($latestMeasurement->status_pertumbuhan ?? '')) : '';
+        $latestStatusTone = str_contains($latestStatusRaw, 'sangat')
+            ? 'danger'
+            : (str_contains($latestStatusRaw, 'pendek') ? 'warning' : 'normal');
+    @endphp
 
-        <div class="measurement-page-meta">
+    <div class="measurement-form-heading">
+        <div class="pm-measure-top-row">
+            <a href="{{ route('kader.balita.kms', $balita) }}" class="kms-back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Kembali ke Profil Balita
+            </a>
+            <span class="pm-measure-code-pill web-mobile-only">{{ $childCode }}</span>
+        </div>
+
+        <div class="measurement-page-meta web-desktop-only">
             <span><i class="fa-solid fa-circle"></i> ID Rekam Medis KIA: <strong>{{ $childCode }}</strong></span>
             <span><i class="fa-solid fa-circle"></i> Tanggal default: hari ini</span>
         </div>
     </div>
 
-    <section class="child-profile-card measurement-child-card" aria-labelledby="child-name">
+    {{-- MOBILE COMPACT CHILD SUMMARY CARD (<= 1024px, selaras CatatPengukuranPage prevanta_mobile) --}}
+    <section class="pm-measure-child web-mobile-only" aria-label="Identitas balita">
+        <div class="pm-measure-avatar-wrap">
+            @if ($balita->foto_profil)
+                <img
+                    src="{{ asset($balita->foto_profil) }}"
+                    alt="Foto {{ $balita->nama }}"
+                    class="pm-measure-avatar-img"
+                >
+            @else
+                <div class="pm-measure-avatar-init">{{ $childInitials }}</div>
+            @endif
+            <span class="pm-measure-gender {{ $isBoy ? 'is-boy' : 'is-girl' }}">
+                {{ $isBoy ? 'L' : 'P' }}
+            </span>
+        </div>
+
+        <div class="pm-measure-child-info">
+            <h2 class="pm-measure-child-name">{{ $balita->nama }}</h2>
+            <div class="pm-measure-child-sub">{{ $currentAgeLabel }} &bull; {{ $childCode }}</div>
+            <div class="pm-measure-child-nik">NIK: {{ $balita->nik }}</div>
+
+            @if ($latestMeasurement)
+                <span class="pm-measure-status is-{{ $latestStatusTone }}">
+                    <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                    {{ str($latestStatusRaw)->title() }}
+                    @if ($latestMeasurement->z_score !== null)
+                        ({{ $latestMeasurement->z_score > 0 ? '+' : '' }}{{ $latestMeasurement->z_score }} SD)
+                    @endif
+                </span>
+            @endif
+        </div>
+    </section>
+
+    {{-- DESKTOP PROFILE CARD (>= 1025px, 100% Tetap Asli) --}}
+    <section class="child-profile-card measurement-child-card web-desktop-only" aria-labelledby="child-name">
         <div class="child-photo-wrap">
             <img
                 src="{{ $balita->foto_profil ? asset($balita->foto_profil) : $balita->foto_profil_url }}"

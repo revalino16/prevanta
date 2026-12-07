@@ -73,11 +73,13 @@
     <div class="section-head">
         <div class="section-title">
             <i class="fa-solid fa-book-open"></i>
-            <span>Artikel &amp; Panduan Bunda</span>
+            <span class="web-desktop-only">Artikel &amp; Panduan Bunda</span>
+            <span class="web-mobile-only">Artikel &amp; Panduan</span>
         </div>
 
         <div class="section-count">
-            {{ $edukasiList->count() }} Panduan Rekomendasi
+            <span class="web-desktop-only" data-count-desktop>{{ $edukasiList->count() }} Panduan Rekomendasi</span>
+            <span class="web-mobile-only" data-count-mobile>{{ $edukasiList->count() }} Artikel</span>
         </div>
     </div>
 
@@ -171,7 +173,8 @@
                                 data-date="{{ $item->created_at ? \Carbon\Carbon::parse($item->created_at) ->translatedFormat('d F Y') : '-' }}"
                                 data-id="{{ $item->id }}"
                             >
-                                <span>Baca Selengkapnya</span>
+                                <span class="web-desktop-only">Baca Selengkapnya</span>
+                                <span class="web-mobile-only">Baca</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
                         </div>
@@ -271,9 +274,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Update count
-        if (sectionCount) {
-            sectionCount.textContent = visible + ' Panduan Rekomendasi';
-        }
+        const countDesktop = sectionCount?.querySelector('[data-count-desktop]');
+        const countMobile  = sectionCount?.querySelector('[data-count-mobile]');
+        if (countDesktop) { countDesktop.textContent = visible + ' Panduan Rekomendasi'; }
+        if (countMobile)  { countMobile.textContent  = visible + ' Artikel'; }
 
         // Toggle empty state
         if (articlesGrid) { articlesGrid.style.display = visible > 0 ? '' : 'none'; }
@@ -341,6 +345,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 // time: btn.dataset.time,
                 date: btn.dataset.date
             });
+        });
+    });
+
+    document.querySelectorAll('.article-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button, a')) {
+                return;
+            }
+            card.querySelector('.btn-read-modal')?.click();
         });
     });
 
