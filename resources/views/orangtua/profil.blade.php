@@ -127,7 +127,7 @@
 
                                 <p class="op-identity-location">
                                     <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                                    <span>Terdaftar di Posyandu Mawar Melati &bull; RW 03</span>
+                                    <span>Terdaftar di Posyandu Jambu 77 &bull; RW 03</span>
                                 </p>
                             </div>
                         </div>
@@ -346,7 +346,7 @@
                                 rows="3"
                                 class="op-input op-textarea @error('alamat') is-invalid @enderror"
                                 data-initial="{{ $orangTua?->alamat ?? '' }}"
-                                placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju"
+                                placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 01, Desa Rowo Indah"
                                 minlength="5"
                                 maxlength="500"
                                 autocomplete="street-address"
@@ -365,7 +365,7 @@
                     <div class="op-domisili-box">
                         <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                         <span>
-                            Terkait domisili Posyandu aktif: <strong>Posyandu Mawar Melati</strong>.
+                            Terkait domisili Posyandu aktif: <strong>Posyandu Jambu 77</strong>.
                             Apabila pindah domisili atau pos pelayanan, hubungi kader Posyandu terkait.
                         </span>
                     </div>

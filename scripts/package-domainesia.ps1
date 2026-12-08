@@ -81,7 +81,7 @@ if (-not $IncludeLocalUploads) {
 
 $excludeFiles = @(
     ".env", ".env.backup", ".env.production", ".phpunit.result.cache",
-    "phpunit.xml", "AGENTS.md", "CLAUDE.md", "boost.json", "hot", "*.log"
+    "phpunit.xml", "AGENTS.md", "CLAUDE.md", "boost.json", "hot", "*.log", "*.sql"
 )
 
 $robocopyArgs = @($ProjectDir, $stagingDir, "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NC", "/NS", "/NP", "/XD") + $excludeDirs + @("/XF") + $excludeFiles

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description"
-        content="Prevanta - Posyandu Jambu 77 RW 03 Desa Sukamaju. Pemantauan tumbuh kembang anak, KMS digital standar WHO, dan pencegahan stunting terpadu.">
+        content="Prevanta - Posyandu Jambu 77 RW 03 Desa Rowo Indah. Pemantauan tumbuh kembang anak, KMS digital standar WHO, dan pencegahan stunting terpadu.">
 
     <title>Prevanta &bull; Pemantauan Tumbuh Kembang Posyandu Jambu 77</title>
 
@@ -177,7 +177,7 @@
                             <div class="hidden sm:block w-px h-10 bg-prevanta-200"></div>
                             <div>
                                 <span class="block text-xl sm:text-3xl font-extrabold text-stone-900">RW 03</span>
-                                <span class="block text-[11px] sm:text-xs text-stone-500 font-medium mt-0.5">Sukamaju Cikarang</span>
+                                <span class="block text-[11px] sm:text-xs text-stone-500 font-medium mt-0.5">Desa Rowo Indah</span>
                             </div>
                             <div class="hidden sm:block w-px h-10 bg-prevanta-200"></div>
                             <div>
@@ -219,7 +219,7 @@
                             </div>
                             <div>
                                 <span class="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Supervisi Medis</span>
-                                <span class="block text-xs font-bold text-stone-900">Bidan Desa Sukamaju</span>
+                                <span class="block text-xs font-bold text-stone-900">Bidan Desa Rowo Indah</span>
                             </div>
                         </div>
 
@@ -240,7 +240,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <span class="block text-[9px] font-bold text-emerald-700 uppercase tracking-wider truncate">Supervisi Medis</span>
-                                    <span class="block text-[11px] font-bold text-stone-900 truncate">Bidan Sukamaju</span>
+                                    <span class="block text-[11px] font-bold text-stone-900 truncate">Bidan Rowo Indah</span>
                                 </div>
                             </div>
                         </div>
@@ -265,7 +265,7 @@
                         Pusat Pelayanan Terpadu Garda Terdepan Keluarga
                     </h2>
                     <p class="mt-4 text-base text-stone-600 leading-relaxed font-normal">
-                        Posyandu Jambu 77 RW 03 Desa Sukamaju hadir di bawah binaan langsung Puskesmas Pembantu Sukamaju. Kami memastikan setiap anak mendapatkan pendampingan tumbuh kembang yang aman, terstandar, dan penuh kehangatan keluarga.
+                        Posyandu Jambu 77 RW 03 Desa Rowo Indah hadir di bawah binaan langsung Puskesmas Pembantu Rowo Indah. Kami memastikan setiap anak mendapatkan pendampingan tumbuh kembang yang aman, terstandar, dan penuh kehangatan keluarga.
                     </p>
                 </div>
 
@@ -294,7 +294,7 @@
                             </div>
                             <div>
                                 <span class="block text-[11px] font-bold text-stone-400 uppercase tracking-wider">Pembina Medis</span>
-                                <span class="block text-sm font-bold text-stone-800 mt-1">Pustu Sukamaju</span>
+                                <span class="block text-sm font-bold text-stone-800 mt-1">Pustu Rowo Indah</span>
                             </div>
                         </div>
                     </div>
@@ -596,13 +596,13 @@
                         </h2>
                     </div>
                     <span class="text-xs font-bold text-prevanta-900 bg-white border border-prevanta-200 px-4 py-2 rounded-full w-fit shadow-xs">
-                        6 Personel Terlatih Siaga di RW 03 Sukamaju
+                        6 Personel Terlatih Siaga di RW 03 Rowo Indah
                     </span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                    <!-- Person 1: Bidan Dewi -->
+                    <!-- Person 1: Bidan Yanti -->
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="50">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
@@ -611,19 +611,19 @@
                                 </div>
                                 <div>
                                     <span class="text-[10px] font-black text-prevanta-800 uppercase tracking-wider block">Penanggung Jawab Medis</span>
-                                    <h3 class="font-bold text-stone-900 text-base mt-0.5">Bdn. Dewi Anggraini, S.Tr.Keb</h3>
+                                    <h3 class="font-bold text-stone-900 text-base mt-0.5">Bidan Yanti</h3>
                                 </div>
                             </div>
                             <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                                Bidan Desa Sukamaju yang mengawasi tindakan klinis, vaksinasi, pemeriksaan kehamilan, dan verifikasi status gizi balita.
+                                Bidan Desa Rowo Indah yang mengawasi tindakan klinis, vaksinasi, pemeriksaan kehamilan, dan verifikasi status gizi balita.
                             </p>
                         </div>
                         <div class="mt-5 pt-3.5 border-t border-stone-100 text-xs font-bold text-prevanta-800">
-                            SIPB Aktif &bull; Pustu Sukamaju
+                            SIPB Aktif &bull; Pustu Rowo Indah
                         </div>
                     </div>
 
-                    <!-- Person 2: Ibu Siti Rahayu -->
+                    <!-- Person 2: Ibu Makrifah -->
                     <div class="bg-white rounded-3xl p-7 border border-prevanta-200/80 warm-card-shadow flex flex-col justify-between hover:-translate-y-1 transition duration-300" data-aos="fade-up" data-aos-delay="100">
                         <div>
                             <div class="flex items-center gap-4 mb-4">
@@ -632,7 +632,7 @@
                                 </div>
                                 <div>
                                     <span class="text-[10px] font-black text-emerald-800 uppercase tracking-wider block">Ketua Kader Posyandu</span>
-                                    <h3 class="font-bold text-stone-900 text-base mt-0.5">Ibu Siti Rahayu</h3>
+                                    <h3 class="font-bold text-stone-900 text-base mt-0.5">Ibu Makrifah</h3>
                                 </div>
                             </div>
                             <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
@@ -762,7 +762,7 @@
                                 <span class="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-prevanta-200">
                                     <i class="fa-solid fa-location-dot"></i>
                                 </span>
-                                <span><strong>Balai Warga RW 03</strong>, Desa Sukamaju</span>
+                                <span><strong>Balai Warga RW 03</strong>, Desa Rowo Indah</span>
                             </div>
                         </div>
                     </div>
@@ -804,7 +804,7 @@
                         <span class="text-xl font-bold text-white tracking-tight">Prevanta</span>
                     </div>
                     <p class="mt-4 text-xs sm:text-sm text-stone-400 leading-relaxed max-w-md font-normal">
-                        Platform Posyandu Terpadu untuk pemantauan tumbuh kembang anak, grafik KMS digital standar WHO, serta pencegahan stunting di Desa Sukamaju.
+                        Platform Posyandu Terpadu untuk pemantauan tumbuh kembang anak, grafik KMS digital standar WHO, serta pencegahan stunting di Desa Rowo Indah.
                     </p>
                 </div>
 
@@ -812,8 +812,8 @@
                 <div class="md:col-span-6 flex flex-col md:items-end justify-between text-xs text-stone-400">
                     <div class="space-y-1.5 text-left md:text-right">
                         <strong class="text-white block text-sm">Balai Warga RW 03</strong>
-                        <p>Jl. Kenanga Indah No. 12, Desa Sukamaju, Cikarang, Jawa Barat 17530</p>
-                        <p class="text-prevanta-300 font-bold">Binaan Resmi: Puskesmas Pembantu Sukamaju</p>
+                        <p>Rowo, Rowo Indah, Kec. Ajung, Kabupaten Jember, Jawa Timur 68175</p>
+                        <p class="text-prevanta-300 font-bold">Binaan Resmi: Puskesmas Pembantu Rowo Indah</p>
                     </div>
 
                     <a href="#top" class="mt-4 md:mt-0 inline-flex items-center gap-1.5 min-h-[44px] py-2 text-white font-bold hover:underline uppercase tracking-wider text-[11px]">
@@ -827,7 +827,7 @@
             <!-- Bottom Copyright -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 font-medium">
                 <p class="text-center sm:text-left">
-                    &copy; 2024–{{ date('Y') }} Prevanta &bull; Posyandu Jambu 77 RW 03 Desa Sukamaju. Seluruh hak cipta dilindungi.
+                    &copy; 2024–{{ date('Y') }} Prevanta &bull; Posyandu Jambu 77 RW 03 Desa Rowo Indah. Seluruh hak cipta dilindungi.
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-stone-400">
                     <span>KMS Digital Standar WHO</span>
@@ -905,13 +905,13 @@
             5: {
                 badge: "Meja 5 &bull; Supervisi Klinis Bidan",
                 title: "Layanan Medis, Imunisasi &amp; Konsultasi Bidan Desa",
-                desc: "Tahap evaluasi medis langsung bersama Bidan Desa Sukamaju: imunisasi wajib, pemberian kapsul Vitamin A &amp; obat cacing, pemeriksaan ibu hamil, dan rujukan Puskesmas jika diperlukan.",
+                desc: "Tahap evaluasi medis langsung bersama Bidan Desa Rowo Indah: imunisasi wajib, pemberian kapsul Vitamin A &amp; obat cacing, pemeriksaan ibu hamil, dan rujukan Puskesmas jika diperlukan.",
                 steps: [
                     "Pemberian vaksinasi dasar lengkap sesuai jadwal umur balita",
                     "Distribusi vitamin A biru/merah (Februari &amp; Agustus) serta tablet tambah darah",
                     "Pemeriksaan lingkar lengan ibu hamil &amp; penerbitan rujukan klinis bila diperlukan"
                 ],
-                picName: "Bdn. Dewi Anggraini, S.Tr.Keb",
+                picName: "Bidan Yanti",
                 picRole: "Penanggung Jawab Medis &bull; Bidan Desa",
                 picIcon: "fa-user-doctor",
                 tools: "Vaksin Coolbox, Spuit Steril, Kapsul Vitamin A, Tensimeter Digital",

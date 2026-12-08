@@ -216,7 +216,7 @@
                 <span>&bull;</span> --}}
                 <span id="modalDate"><i class="fa-regular fa-calendar"></i> Tanggal publikasi</span>
                 <span>&bull;</span>
-                <span>Posyandu Mawar Melati</span>
+                <span>Posyandu Jambu 77</span>
             </div>
 
             <div class="modal-content-text" id="modalContent"></div>

@@ -15,7 +15,7 @@
 
         <div class="hero-tag">
             <i class="fa-solid fa-circle" style="color:rgba(255,255,255,.6); font-size:7px;"></i>
-            POSYANDU MAWAR MELATI &bull; RW 03
+            POSYANDU JAMBU 77 &bull; RW 03
         </div>
 
         <div class="hero-title">
@@ -245,7 +245,7 @@
                 </div>
                 <div class="dash-card-title">Tren Prevalensi Stunting Bulanan</div>
                 <div class="dash-card-sub">
-                    Monitoring pergerakan persentase balita kategori stunting (TB/U &lt; &minus;2 SD) di Posyandu Mawar Melati
+                    Monitoring pergerakan persentase balita kategori stunting (TB/U &lt; &minus;2 SD) di Posyandu Jambu 77
                 </div>
             </div>
 
@@ -508,7 +508,7 @@
         <span>
             &copy; {{ date('Y') }} Prevanta &mdash; Sistem Integrasi Pencatatan Stunting Posyandu Generasi Emas Indonesia.
         </span>
-        <span>Versi Sistem Kader 2.4 &bull; Desa Sukamaju</span>
+        <span>Versi Sistem Kader 2.4 &bull; Desa Rowo Indah</span>
     </div>
 
 </main>

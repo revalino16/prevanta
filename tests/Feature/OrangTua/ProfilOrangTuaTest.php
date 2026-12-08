@@ -79,7 +79,7 @@ class ProfilOrangTuaTest extends TestCase
             ->assertSeeText('Akun Orang Tua Terverifikasi')
             ->assertSeeText('Orang Tua / Wali')
             ->assertSeeText('Perempuan')
-            ->assertSeeText('Posyandu Mawar Melati')
+            ->assertSeeText('Posyandu Jambu 77')
             ->assertDontSeeText('Ubah Kata Sandi')
             ->assertDontSeeText('Kata Sandi Saat Ini')
             ->assertDontSeeText('Kata Sandi Baru')

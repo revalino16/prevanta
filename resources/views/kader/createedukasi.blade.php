@@ -115,7 +115,7 @@
 
         <span class="session-chip">
             <i class="fa-solid fa-shield-halved"></i>
-            Posyandu Mawar Melati - Desa Sukamaju &bull; Sesi Aktif Kader
+            Posyandu Jambu 77 - Desa Rowo Indah &bull; Sesi Aktif Kader
         </span>
     </div>
 

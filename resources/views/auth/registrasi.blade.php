@@ -338,7 +338,7 @@
                 </span>
                 <textarea id="alamat" name="alamat" rows="2"
                     class="input-field resize-none @error('alamat') error @enderror"
-                    placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 01, Desa Sukamaju"
+                    placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 01, Desa Rowo Indah"
                     minlength="5" maxlength="500" autocomplete="street-address">{{ old('alamat') }}</textarea>
             </div>
             @error('alamat')
